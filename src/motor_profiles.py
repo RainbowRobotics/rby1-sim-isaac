@@ -42,12 +42,13 @@ JOINT_MOTOR_MODEL_PROFILES: Final[dict[str, dict[str, float]]] = {
         "viscous_nm_s_per_rad": 3.46067,
         "armature": 0.118914,
     },
+    # Converted from the core-unit identification (Kt 0.0837) to the real arm_6 Kt 0.0414.
     "arm_wrist2": {
         "joint_friction": 0.0,
-        "static_effort": 4.03049,
-        "dynamic_effort": 4.03049,
-        "viscous_nm_s_per_rad": 3.13564,
-        "armature": 0.303734,
+        "static_effort": 1.99358,
+        "dynamic_effort": 1.99358,
+        "viscous_nm_s_per_rad": 1.55096,
+        "armature": 0.150234,
     },
     "lower_torso": {
         "joint_friction": 0.0,

@@ -89,7 +89,9 @@ identified on an RB-Y1 Model A v1.2: stiffness `kp` as measured (about 2x the mo
 a per-group delay of the command (target, feedback gain and feedforward torque) and a D term on the undelayed joint
 velocity. The previous D term used a 10-sample moving-average velocity (~9 ms lag), which excited the elbow and
 wrist at the identified gains. Motor profiles (`src/motor_profiles.py`) and drive effort limits in the USD
-(shoulder 136.5, elbow 78, wrist roll 44 Nm = measured driver saturation) come from the same measurements.
+(shoulder 136.5, elbow 78, wrist roll 21.8 Nm = measured driver saturation) come from the same measurements.
+The arm_6 values (`arm_wrist2`) are converted to the real arm_6 torque constant 0.0414 N·m/A; the core used
+0.0837 when they were identified, so its reported arm_6 torque was twice the real one.
 
 Checked through the rby1 core in SDK mode (`0.11.0-a_v1.2-isaac6.2.0` image, rb_gripper mounted; the `-isaac6.1.0-r1` image gives the same numbers) against the same experiments on
 the robot:
