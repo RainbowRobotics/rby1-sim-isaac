@@ -43,10 +43,10 @@ cd rby1-sim-isaac
 Connects rby1-sdk with the Isaac Sim container to enable robot control via rby1 core.
 
 ```bash
-./docker/run_sdk.sh --image 0.11.0-a_v1.2-isaac6.2.0   # Model A v1.2
-./docker/run_sdk.sh --image 0.11.0-m_v1.2-isaac6.2.0   # Model M v1.2
-./docker/run_sdk.sh --image 0.11.0-a_v1.2-isaac6.2.0 --gripper --gripper-name rb_gripper
-HEADLESS=1 ./docker/run_sdk.sh --image 0.11.0-a_v1.2-isaac6.2.0   # no GUI window (faster lockstep)
+./docker/run_sdk.sh --image 0.12.0-a_v1.2-isaac6.2.0   # Model A v1.2
+./docker/run_sdk.sh --image 0.12.0-m_v1.2-isaac6.2.0   # Model M v1.2
+./docker/run_sdk.sh --image 0.12.0-a_v1.2-isaac6.2.0 --gripper --gripper-name rb_gripper
+HEADLESS=1 ./docker/run_sdk.sh --image 0.12.0-a_v1.2-isaac6.2.0   # no GUI window (faster lockstep)
 ```
 
 #### Standalone mode
@@ -54,9 +54,9 @@ HEADLESS=1 ./docker/run_sdk.sh --image 0.11.0-a_v1.2-isaac6.2.0   # no GUI windo
 Runs Isaac Sim only. The robot is controlled by the built-in PD trajectory in `RBY1Task`; no `app_main` process is started and the robot command/state UDP bridge is disabled.
 
 ```bash
-./docker/run.sh --image 0.11.0-a_v1.2-isaac6.2.0   # Model A v1.2
-./docker/run.sh --image 0.11.0-m_v1.2-isaac6.2.0   # Model M v1.2
-GRIPPER_NAME=rb_gripper ./docker/run.sh --image 0.11.0-m_v1.2-isaac6.2.0
+./docker/run.sh --image 0.12.0-a_v1.2-isaac6.2.0   # Model A v1.2
+./docker/run.sh --image 0.12.0-m_v1.2-isaac6.2.0   # Model M v1.2
+GRIPPER_NAME=rb_gripper ./docker/run.sh --image 0.12.0-m_v1.2-isaac6.2.0
 ```
 
 The default launch uses the no-gripper base USD. Additional arguments after
@@ -162,6 +162,8 @@ flag is required.
 
 | Tag | Model | Isaac Sim | rby1 core (`feature/isaac-sim`) |
 |-----|-------|-----------|------------|
+| `0.12.0-a_v1.2-isaac6.2.0` | Model A v1.2 | 6.2.0 | b76a5ce: 0.12.0 core (rby1-sdk 0.10.2: measured link masses, wider `torso_5`, `*_arm_6` and head ranges); needs the assets of this repository from this commit on, see below |
+| `0.12.0-m_v1.2-isaac6.2.0` | Model M v1.2 | 6.2.0 | b76a5ce |
 | `0.11.0-a_v1.2-isaac6.2.0` | Model A v1.2 | 6.2.0 | 70b17cc: 0.11.0 core (torso_3/4 coupled limit, friction compensation parameter, rby1-sdk 0.10.1) on the Isaac lockstep changes |
 | `0.11.0-m_v1.2-isaac6.2.0` | Model M v1.2 | 6.2.0 | 70b17cc |
 | `0.10.7-a_v1.2-isaac6.1.0-r1` | Model A v1.2 | 6.1.0 | df9d04d: hardware velocity estimation, `RBY1_HEADLESS`, lockstep without the core's period wait |
@@ -185,7 +187,7 @@ release:
 | `assets/` | rby1-sdk URDF | rby1 core in the image |
 |-----------|---------------|------------------------|
 | this commit | v0.10.2 (measured link masses, wider `torso_5`, `*_arm_6`, `head_0`, `head_1` ranges) | 0.12.0 or newer |
-| up to commit `b4547a7` | v0.10.1 | 0.11.0 and older (every image in the table above) |
+| up to commit `b4547a7` | v0.10.1 | 0.11.0 and older (the `0.11.0-*` and `0.10.7-*` images) |
 
 Mixing them shows as a steady position error and as faults at the joint limits. Measured in SDK mode on Model A
 v1.2 with the rb_gripper, holding torso (0, 30, -60, 30, 0, 0) deg and both arms raised 60 deg, as servo gain
@@ -199,8 +201,7 @@ times position error (`RBY1_FRICTION_MODEL=torque`, so that static friction does
 | 0.12.0 | v0.10.2 | -0.07 N·m | -0.05 N·m | -0.03 N·m | 0.07 N·m |
 
 With the 0.12.0 core and the older assets a command to `torso_5` 165 deg stops at the asset's 135 deg and the
-control manager faults; with these assets it is reached. The 0.12.0 rows were measured with a local image of the
-`feature/isaac-sim` core merged with core 0.12.0; no 0.12.0 image is published yet.
+control manager faults; with these assets it is reached.
 
 After an rby1-sdk URDF update, set `SDK_COMMIT` in the tool and run it (needs `usd-core` and `numpy`, not Isaac
 Sim):
@@ -220,7 +221,7 @@ torso_3-5 / arm_0-2 / arm_3 / arm_4-5 / arm_6), while the URDF value is the gear
 ```
 rainbowroboticsofficial/rby1-sim-isaac:<version>-<model>_v<model_version>[-isaac<isaac_version>][-r<rebuild>]
 
-e.g.) rainbowroboticsofficial/rby1-sim-isaac:0.11.0-a_v1.2-isaac6.2.0      # Model A v1.2, Isaac Sim 6.2.0
+e.g.) rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0      # Model A v1.2, Isaac Sim 6.2.0
       rainbowroboticsofficial/rby1-sim-isaac:0.10.7-a_v1.2-isaac6.1.0-r1   # Model A v1.2, Isaac Sim 6.1.0, rebuild 1
       rainbowroboticsofficial/rby1-sim-isaac:0.10.7-a_v1.2-isaac6.1.0      # Model A v1.2, Isaac Sim 6.1.0
       rainbowroboticsofficial/rby1-sim-isaac:0.10.7-a_v1.2                 # Model A v1.2, Isaac Sim 5.1.0
