@@ -203,6 +203,46 @@ The joint servo model of `src/` (torque command delays, real-time pacing) is fit
 older images the rby1 core phase-locks the lockstep loop to its own 2 ms clock, SDK clients see stretched state
 intervals under load, and joint impedance steps of the wrist and wrist roll overshoot more than on the robot.
 
+### Robot model data and the rby1 core
+
+The mass, center of mass, inertia and joint range of every link and joint in `assets/` are those of the
+rby1-sdk URDF, written by `tools/sync_urdf_to_usd.py`. The rby1 core computes gravity compensation and joint
+limits from the URDF of the rby1-sdk release it is built with, so the assets and the image must be of the same
+release:
+
+| `assets/` | rby1-sdk URDF | rby1 core in the image |
+|-----------|---------------|------------------------|
+| this commit | v0.10.2 (measured link masses, wider `torso_5`, `*_arm_6`, `head_0`, `head_1` ranges) | 0.12.0 or newer |
+| up to commit `b4547a7` | v0.10.1 | 0.11.0 and older (every image in the table above) |
+
+Mixing them shows as a steady position error and as faults at the joint limits. Measured in SDK mode on Model A
+v1.2 with the rb_gripper, holding torso (0, 30, -60, 30, 0, 0) deg and both arms raised 60 deg, as servo gain
+times position error (`RBY1_FRICTION_MODEL=torque`, so that static friction does not hide it):
+
+| core | assets | `torso_1` | `torso_3` | `right_arm_0` | largest joint |
+|------|--------|-----------|-----------|---------------|---------------|
+| 0.11.0 | v0.10.1 | -0.06 N·m | -0.05 N·m | -0.03 N·m | 0.06 N·m |
+| 0.11.0 | v0.10.2 | -6.77 N·m | -5.48 N·m | -2.61 N·m | 6.77 N·m |
+| 0.12.0 | v0.10.1 | 6.64 N·m | 5.38 N·m | 2.56 N·m | 6.64 N·m |
+| 0.12.0 | v0.10.2 | -0.07 N·m | -0.05 N·m | -0.03 N·m | 0.07 N·m |
+
+With the 0.12.0 core and the older assets a command to `torso_5` 165 deg stops at the asset's 135 deg and the
+control manager faults; with these assets it is reached. The 0.12.0 rows were measured with a local image of the
+`feature/isaac-sim` core merged with core 0.12.0; no 0.12.0 image is published yet.
+
+After an rby1-sdk URDF update, set `SDK_COMMIT` in the tool and run it (needs `usd-core` and `numpy`, not Isaac
+Sim):
+
+```bash
+python tools/sync_urdf_to_usd.py --check   # list the links and joints that differ, exit 1 if any
+python tools/sync_urdf_to_usd.py           # write the URDF values into assets/
+```
+
+The tool does not copy the URDF `effort`: `drive:*:physics:maxForce` in the assets is the measured servo
+saturation, which the simulation uses as its torque clip (841 / 369 / 136.5 / 78 / 70 / 44 N·m for torso_0-2 /
+torso_3-5 / arm_0-2 / arm_3 / arm_4-5 / arm_6), while the URDF value is the gear's momentary rating (647 / 232.3 /
+110 / 54 / 31 / 31 N·m). Joint speed limits, drive gains, colliders and meshes are not touched either.
+
 ## Docker image tag convention
 
 ```
