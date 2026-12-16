@@ -85,7 +85,8 @@ _MOTOR_PD_GAINS = {
     "arm_shoulder": (20377.9, 200.0),
     "arm_elbow": (9079.95, 50.0),
     "arm_wrist": (4043.89, 11.2),
-    "arm_wrist2": (13882.5, 10.0),
+    # arm_wrist2 was identified while the core used Kt 0.0837 for arm_6; values converted to the real Kt 0.0414.
+    "arm_wrist2": (6866.6, 4.946),
 }
 if SERVO_PROFILE not in ("delayed", "no_delay"):
     raise ValueError(f"Unknown RBY1_SERVO_PROFILE '{SERVO_PROFILE}'. Valid: 'delayed', 'no_delay'")

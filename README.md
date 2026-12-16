@@ -116,7 +116,9 @@ identified on an RB-Y1 Model A v1.2: stiffness `kp` as measured (about 2x the mo
 a per-group delay of the command (target, feedback gain and feedforward torque) and a D term on the undelayed joint
 velocity. The previous D term used a 10-sample moving-average velocity (~9 ms lag), which excited the elbow and
 wrist at the identified gains. Motor profiles (`src/motor_profiles.py`) and drive effort limits in the USD
-(shoulder 136.5, elbow 78, wrist roll 44 Nm = measured driver saturation) come from the same measurements.
+(shoulder 136.5, elbow 78, wrist roll 21.8 Nm = measured driver saturation) come from the same measurements.
+The arm_6 values (`arm_wrist2`) are converted to the real arm_6 torque constant 0.0414 N·m/A; the core used
+0.0837 when they were identified, so its reported arm_6 torque was twice the real one.
 
 Checked through the rby1 core in SDK mode (`0.11.0-a_v1.2-isaac6.2.0` image, rb_gripper mounted; the `-isaac6.1.0-r1` image gives the same numbers) against the same experiments on
 the robot:
@@ -241,8 +243,8 @@ python tools/sync_urdf_to_usd.py           # write the URDF values into assets/
 ```
 
 The tool does not copy the URDF `effort`: `drive:*:physics:maxForce` in the assets is the measured servo
-saturation, which the simulation uses as its torque clip (841 / 369 / 136.5 / 78 / 70 / 44 N·m for torso_0-2 /
-torso_3-5 / arm_0-2 / arm_3 / arm_4-5 / arm_6), while the URDF value is the gear's momentary rating (647 / 232.3 /
+saturation, which the simulation uses as its torque clip (841 / 369 / 136.5 / 78 / 70 / 21.8 N·m for torso_0-2 /
+torso_3-5 / arm_0-2 / arm_3 / arm_4-5 / arm_6; Model M v1.3 arm_6 70 N·m, see above), while the URDF value is the gear's momentary rating (647 / 232.3 /
 110 / 54 / 31 / 31 N·m). Joint speed limits, drive gains, colliders and meshes are not touched either.
 
 ## Docker image tag convention
