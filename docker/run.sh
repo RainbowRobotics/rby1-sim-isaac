@@ -5,14 +5,15 @@
 #
 # Usage:
 #   ./docker/run.sh                       # standalone, no gripper (default)
-#   ./docker/run.sh --image 0.10.7-a_v1.2
-#   ./docker/run.sh --image rainbowroboticsofficial/rby1-sim-isaac:0.10.7-a_v1.2
+#   ./docker/run.sh --image 0.12.0-m_v1.2-isaac6.2.0
+#   ./docker/run.sh --image rainbowroboticsofficial/rby1-sim-isaac:0.12.0-m_v1.2-isaac6.2.0
 #   ./docker/run.sh --gripper --gripper-name rb_gripper
 #   ./docker/run.sh --gripper --no-sim-gripper
 #   GRIPPER_NAME=rb_gripper ./docker/run.sh
 #
 # Optional environment variables:
-#   IMAGE_NAME       docker image (default: rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0)
+#   IMAGE_NAME       docker image (default: DEFAULT_IMAGE below)
+#   IMAGE_CHECK      0 = do not warn when the image is of another release than this checkout
 #   HEADLESS         1 = no GUI windows (simulation --headless, core RBY1_HEADLESS=1); recommended for SDK runs
 #   CPUSET           pin the container to CPU cores (docker --cpuset-cpus); give it 16+ cores
 #   CACHE_CHOWN      1 = chown the cache folders to 1234 (sudo) instead of granting uid 1234 an ACL
@@ -31,6 +32,24 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+# Image set the src/ and assets/ of this checkout are written for: the default image and the reference of the image
+# check below. A release changes only this line (README "Supported images" lists the matching repository tags).
+# Syncing assets/ to the URDF of a new rby1 core and bumping this line belong in the same commit; otherwise the
+# checkout no longer matches its own default image and the check cannot see it.
+DEFAULT_IMAGE="rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0"
+
+# Repository tag for an image reference: the image tag without the model part,
+# e.g. ".../rby1-sim-isaac:0.11.0-m_v1.3-isaac6.2.0" -> "v0.11.0-isaac6.2.0".
+# Prints nothing when the tag carries no rby1 core version (digest only, custom tag).
+_repo_tag_for_image() {
+    local ref="${1%%@*}"   # drop a digest
+    ref="${ref##*/}"       # name[:tag]; a registry port is always before a '/'
+    [[ "${ref}" == *:* ]] || return 0
+    if [[ "${ref#*:}" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-[a-z]+_v[0-9.]+(-.+)?$ ]]; then
+        echo "v${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+    fi
+}
 
 _IMAGE_NAME_ENV="${IMAGE_NAME:-}"
 CONTAINER_NAME="${CONTAINER_NAME:-rby1-sim-isaac}"
@@ -53,15 +72,14 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-IMAGE_NAME="${IMAGE_NAME:-rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0}"
-# Expand a bare version tag (e.g. "0.10.7-a_v1.2") to the full registry image name.
+IMAGE_NAME="${IMAGE_NAME:-${DEFAULT_IMAGE}}"
+# Expand a bare version tag (e.g. "0.12.0-m_v1.2-isaac6.2.0") to the full registry image name.
 if [[ "${IMAGE_NAME}" != */* && "${IMAGE_NAME}" != *:* ]]; then
     IMAGE_NAME="rainbowroboticsofficial/rby1-sim-isaac:${IMAGE_NAME}"
 fi
 if [[ $_IMAGE_EXPLICIT -eq 0 && -z "${_IMAGE_NAME_ENV}" ]]; then
     echo "[run] WARNING: No image tag specified. Using default (${IMAGE_NAME})." >&2
-    echo "[run]          To specify: ./docker/run.sh --image <TAG>" >&2
-    echo "[run]                     IMAGE_NAME=<TAG> ./docker/run.sh" >&2
+    echo "[run]          To specify: --image <TAG> or IMAGE_NAME=<TAG>" >&2
 fi
 
 # Path to rby1-sim-isaac repo (containing src/, assets/).
@@ -75,6 +93,35 @@ fi
 if [[ ! -d "${RBY1_ISAAC_DIR}/assets" ]]; then
     echo "[run] ERROR: ${RBY1_ISAAC_DIR}/assets directory not found." >&2
     exit 1
+fi
+
+# The image holds only the rby1 core, the UDP protocol module and the rby1_sdk wheel; src/ and assets/ come from
+# the checkout, so both must be of the same release (URDF masses and joint limits, UDP protocol, Isaac Sim API).
+# A mismatch only warns: the run goes on. DEFAULT_IMAGE describes the checkout of this script only, so the check is
+# skipped when RBY1_ISAAC_DIR mounts another one. Physical paths (pwd -P), so that the same checkout reached through
+# a symlink still counts as this one.
+_expected_tag="$(_repo_tag_for_image "${DEFAULT_IMAGE}")"
+if [[ "${IMAGE_CHECK:-1}" != "0" && -n "${_expected_tag}" ]]; then
+    if [[ "$(cd "${RBY1_ISAAC_DIR}" && pwd -P)" != "$(cd "${REPO_ROOT}" && pwd -P)" ]]; then
+        echo "[run] NOTE: image check skipped: RBY1_ISAAC_DIR (${RBY1_ISAAC_DIR}) is another checkout" \
+             "than the one of this script." >&2
+    else
+        _image_tag="$(_repo_tag_for_image "${IMAGE_NAME}")"
+        if [[ -z "${_image_tag}" ]]; then
+            echo "[run] NOTE: no rby1 core version in the tag of ${IMAGE_NAME};" \
+                 "this checkout is for ${_expected_tag}." >&2
+        elif [[ "${_image_tag}" != "${_expected_tag}" ]]; then
+            # Shell-quoted so that the suggested command can be pasted as is, also for a path with spaces.
+            printf -v _dir_q '%q' "${RBY1_ISAAC_DIR}"
+            echo "[run] WARNING: ${IMAGE_NAME} needs rby1-sim-isaac ${_image_tag}," >&2
+            echo "[run]          but ${RBY1_ISAAC_DIR} is for ${_expected_tag}" \
+                 "(expect position errors, joint-limit faults)." >&2
+            echo "[run]          To match: git -C ${_dir_q} fetch --tags" \
+                 "&& git -C ${_dir_q} checkout ${_image_tag}" >&2
+            echo "[run]          No such tag = unsupported image (README \"Supported images\")." \
+                 "To silence: IMAGE_CHECK=0" >&2
+        fi
+    fi
 fi
 
 # Isaac Sim cache/config directory (persists shader cache etc. on the host)

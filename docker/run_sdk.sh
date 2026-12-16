@@ -16,27 +16,25 @@
 #
 # Usage:
 #   ./docker/run_sdk.sh
-#   ./docker/run_sdk.sh --image 0.10.7-a_v1.2
-#   ./docker/run_sdk.sh --image rainbowroboticsofficial/rby1-sim-isaac:0.10.7-a_v1.2
-#   IMAGE_NAME=0.10.7-a_v1.2 ./docker/run_sdk.sh
+#   ./docker/run_sdk.sh --image 0.12.0-m_v1.2-isaac6.2.0
+#   ./docker/run_sdk.sh --image rainbowroboticsofficial/rby1-sim-isaac:0.12.0-m_v1.2-isaac6.2.0
+#   IMAGE_NAME=0.12.0-m_v1.2-isaac6.2.0 ./docker/run_sdk.sh
 #   ./docker/run_sdk.sh --gripper --gripper-name rb_gripper
 #   GRIPPER_NAME=rb_gripper ./docker/run_sdk.sh
 #
-# All arguments except --image are forwarded to simulation.py through docker/run.sh.
+# All arguments except --image are forwarded to simulation.py through docker/run.sh, which also supplies the default
+# image, expands a bare tag and checks that the image matches this checkout (IMAGE_CHECK).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-_IMAGE_NAME_ENV="${IMAGE_NAME:-}"
-_IMAGE_EXPLICIT=0
 SIM_ARGS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --image)
-            [[ $# -ge 2 ]] || { echo "[run_sdk] ERROR: a tag must be specified after --image." >&2; exit 1; }
-            IMAGE_NAME="$2"
-            _IMAGE_EXPLICIT=1
-            export IMAGE_NAME
+            # An empty value still selects the default image (as before); an option name is never taken as an image.
+            [[ $# -ge 2 && "$2" != -* ]] || { echo "[run_sdk] ERROR: a tag must be specified after --image." >&2; exit 1; }
+            export IMAGE_NAME="$2"
             shift 2
             ;;
         *)
@@ -46,18 +44,6 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 set -- "${SIM_ARGS[@]+"${SIM_ARGS[@]}"}"  # replace $@ with the remaining args after parsing
-
-IMAGE_NAME="${IMAGE_NAME:-0.12.0-a_v1.2-isaac6.2.0}"
-export IMAGE_NAME
-# Expand a bare version tag (e.g. "0.10.7-a_v1.2") to the full registry image name.
-if [[ "${IMAGE_NAME}" != */* && "${IMAGE_NAME}" != *:* ]]; then
-    IMAGE_NAME="rainbowroboticsofficial/rby1-sim-isaac:${IMAGE_NAME}"
-fi
-if [[ $_IMAGE_EXPLICIT -eq 0 && -z "${_IMAGE_NAME_ENV}" ]]; then
-    echo "[run_sdk] WARNING: No image tag specified. Using default (${IMAGE_NAME})." >&2
-    echo "[run_sdk]          To specify: ./docker/run_sdk.sh --image <TAG>" >&2
-    echo "[run_sdk]                     IMAGE_NAME=<TAG> ./docker/run_sdk.sh" >&2
-fi
 
 # Path to app_main inside the container (installed to /opt/rby1-sim-isaac/sdk/app/ in the Dockerfile)
 APP_MAIN_IN_CONTAINER="${APP_MAIN_IN_CONTAINER:-/opt/rby1-sim-isaac/sdk/app/app_main}"
