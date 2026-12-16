@@ -58,7 +58,7 @@ class Simulation:
         # Imports kept lazy: many of these depend on SimulationApp being initialised.
         from isaacsim.core.api import World
 
-        from rby1_task import RBY1Task, normalize_robot_model
+        from rby1_task import RBY1_MODEL_CONFIGS, RBY1Task, normalize_robot_model
         from rby1_udp_bridge import RBY1UdpBridge
 
         self.simulator = sim_app
@@ -100,7 +100,8 @@ class Simulation:
         if use_udp:
             try:
                 from rby1_sdk import create_robot
-                robot = create_robot("127.0.0.1:50051", self.robot_model)
+                # rby1_sdk takes the base model name ("a", "m"); it rejects a versioned key such as "m_v1.3".
+                robot = create_robot("127.0.0.1:50051", RBY1_MODEL_CONFIGS[self.robot_model].base_model)
                 if robot.connect():
                     self.grpc_robot = robot
                     print("[Simulation] Connected to C++ app_main gRPC server at 127.0.0.1:50051")
@@ -116,7 +117,6 @@ class Simulation:
         self.gripper_server = None
         if self.gripper_enabled:
             from gripper_servers import create_gripper_server
-            from rby1_task import RBY1_MODEL_CONFIGS
             server_kwargs = {}
             if self.gripper_name == "rb_gripper":
                 server_kwargs["open_sign"] = RBY1_MODEL_CONFIGS[self.robot_model].finger_open_sign

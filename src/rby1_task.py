@@ -47,7 +47,7 @@ class RBY1ModelConfig:
     cpp_joint_names: tuple[str, ...]
     mobility_dof: int
     reference_wheel_target: tuple[float, ...]
-    # Wheel/collision family RBY1Robot configures ("a" differential, "m" mecanum).
+    # Wheel/collision family RBY1Robot configures ("a" differential, "m" mecanum); also the rby1_sdk model name.
     base_model: str = ""
     # The base USD already carries the gripper bodies and finger joints (v1.3: the
     # end effector is not detachable), so --gripper drives them without mounting
