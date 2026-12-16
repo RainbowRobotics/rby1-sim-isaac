@@ -29,6 +29,7 @@ installed.
 ```bash
 git clone https://github.com/RainbowRobotics/rby1-sim-isaac.git
 cd rby1-sim-isaac
+# git checkout v0.11.0-isaac6.2.0   # only for an older image: the repository tag of your image, see "Supported images"
 ```
 
 ### 2. Run
@@ -104,6 +105,7 @@ motor model, servo gains, command delays and drive limit (70 N·m)
 | `RBY1_TIMING_LOG=1` | off | Print the time per lockstep step by part (physics, UDP wait, state, effort, render) every 500 steps. |
 | `RBY1_REALTIME` | on with `--udp`, off standalone | Pace the physics steps to wall-clock time (one step per 2 ms); a late step does not wait, so the loop catches up. `0` runs as fast as possible, `1` paces standalone runs too. |
 | `CPUSET` | - | Pin the container to CPU cores (`--cpuset-cpus`); give it 16+ cores, Kit runs a task thread per core. |
+| `IMAGE_CHECK=0` | on | `run.sh` (also through `run_sdk.sh`) warns when the image is of another release than the checkout (its tag without `-<model>_v<model_version>` differs from the repository tag of the checkout, see "Supported images"); `0` turns the warning off. The run goes on either way. Skipped, with a note, when `RBY1_ISAAC_DIR` mounts another checkout than the one of the script. |
 | `CACHE_CHOWN=1` | off | `run.sh` grants the container user (uid 1234) access to cache folders owned by the invoking user with an ACL (`setfacl`, no sudo); set this to chown them to 1234 with sudo instead. |
 
 The Isaac Sim 5.1 images (`0.10.7-*_v1.2`) crash in the RTX renderer (`librtx.scenedb`) at startup on an RTX 5090
@@ -177,7 +179,7 @@ For example, a user-provided hand can be tested by placing USD files under
 `assets/gripper/custom_gripper/` and launching:
 
 ```bash
-./docker/run.sh --image 0.10.7-a_v1.2 --gripper --gripper-name custom_gripper
+./docker/run.sh --image 0.12.0-a_v1.2-isaac6.2.0 --gripper --gripper-name custom_gripper
 ```
 
 User-provided USD files are not included in this repository; only the attachment
@@ -185,40 +187,53 @@ pattern and `gripper_servers/custom_gripper.py` adapter skeleton are provided.
 
 ## Supported images
 
-The following images are currently supported. Each image automatically loads the
-USD asset matching its model (via the `ROBOT_MODEL_NAME` env var), so no extra
-flag is required.
+An image holds only the rby1 core (`app_main`), the UDP protocol module and the `rby1_sdk` wheel; `src/` and
+`assets/` are mounted from your checkout of this repository. The two must be of the same release, so check out the
+repository tag of your image (`git checkout <repository tag>`); `docker/run.sh` of `v0.12.0-isaac6.2.0` and newer
+warns when they differ (the older tags do not have the check). Each image
+loads the USD asset matching its model (via the `ROBOT_MODEL_NAME` env var), so no extra flag is required.
 
-| Tag | Model | Isaac Sim | rby1 core (`feature/isaac-sim`) |
-|-----|-------|-----------|------------|
-| `0.12.0-a_v1.2-isaac6.2.0` | Model A v1.2 | 6.2.0 | b76a5ce: 0.12.0 core (rby1-sdk 0.10.2: measured link masses, wider `torso_5`, `*_arm_6` and head ranges); needs the assets of this repository from this commit on, see below |
-| `0.12.0-m_v1.2-isaac6.2.0` | Model M v1.2 | 6.2.0 | b76a5ce |
-| `0.12.0-m_v1.3-isaac6.2.0` | Model M v1.3 (built-in gripper) | 6.2.0 | b76a5ce |
-| `0.11.0-a_v1.2-isaac6.2.0` | Model A v1.2 | 6.2.0 | 70b17cc: 0.11.0 core (torso_3/4 coupled limit, friction compensation parameter, rby1-sdk 0.10.1) on the Isaac lockstep changes |
-| `0.11.0-m_v1.2-isaac6.2.0` | Model M v1.2 | 6.2.0 | 70b17cc |
-| `0.11.0-m_v1.3-isaac6.2.0` | Model M v1.3 (built-in gripper) | 6.2.0 | 70b17cc |
-| `0.10.7-a_v1.2-isaac6.1.0-r1` | Model A v1.2 | 6.1.0 | df9d04d: hardware velocity estimation, `RBY1_HEADLESS`, lockstep without the core's period wait |
-| `0.10.7-m_v1.2-isaac6.1.0-r1` | Model M v1.2 | 6.1.0 | df9d04d |
-| `0.10.7-a_v1.2-isaac6.1.0` | Model A v1.2 | 6.1.0 | ad75916 |
-| `0.10.7-m_v1.2-isaac6.1.0` | Model M v1.2 | 6.1.0 | ad75916 |
-| `0.10.7-a_v1.2` | Model A v1.2 | 5.1.0 | ad75916 |
-| `0.10.7-m_v1.2` | Model M v1.2 | 5.1.0 | ad75916 |
+The images marked unsupported are listed so that their tags can be recognized; no repository tag matches them.
+
+| Tag | Repository tag | Model | Isaac Sim | rby1 core (`feature/isaac-sim`) |
+|-----|----------------|-------|-----------|------------|
+| `0.12.0-a_v1.2-isaac6.2.0` | `v0.12.0-isaac6.2.0` (default image) | Model A v1.2 | 6.2.0 | b76a5ce: 0.12.0 core (rby1-sdk 0.10.2: measured link masses, wider `torso_5`, `*_arm_6` and head ranges); needs the v0.10.2 assets, see below |
+| `0.12.0-m_v1.2-isaac6.2.0` | `v0.12.0-isaac6.2.0` | Model M v1.2 | 6.2.0 | b76a5ce |
+| `0.12.0-m_v1.3-isaac6.2.0` | `v0.12.0-isaac6.2.0` | Model M v1.3 (built-in gripper) | 6.2.0 | b76a5ce |
+| `0.11.0-a_v1.2-isaac6.2.0` | `v0.11.0-isaac6.2.0` | Model A v1.2 | 6.2.0 | 70b17cc: 0.11.0 core (torso_3/4 coupled limit, friction compensation parameter, rby1-sdk 0.10.1) on the Isaac lockstep changes |
+| `0.11.0-m_v1.2-isaac6.2.0` | `v0.11.0-isaac6.2.0` | Model M v1.2 | 6.2.0 | 70b17cc |
+| `0.11.0-m_v1.3-isaac6.2.0` | `v0.11.0-isaac6.2.0` (known issue below) | Model M v1.3 (built-in gripper) | 6.2.0 | 70b17cc |
+| `0.10.7-a_v1.2-isaac6.1.0-r1` | `v0.10.7-isaac6.1.0-r1` | Model A v1.2 | 6.1.0 | df9d04d: hardware velocity estimation, `RBY1_HEADLESS`, lockstep without the core's period wait |
+| `0.10.7-m_v1.2-isaac6.1.0-r1` | `v0.10.7-isaac6.1.0-r1` | Model M v1.2 | 6.1.0 | df9d04d |
+| `0.10.7-a_v1.2-isaac6.1.0` | unsupported: use the `-r1` image (same release; `src/` is fitted to `-r1`, see below) | Model A v1.2 | 6.1.0 | ad75916 |
+| `0.10.7-m_v1.2-isaac6.1.0` | unsupported: use the `-r1` image | Model M v1.2 | 6.1.0 | ad75916 |
+| `0.10.7-a_v1.2` | unsupported: no repository tag; Isaac Sim 5.1 crashes at startup on an RTX 5090 (see "Run options"); use a 6.x image | Model A v1.2 | 5.1.0 | ad75916 |
+| `0.10.7-m_v1.2` | unsupported: use a 6.x image | Model M v1.2 | 5.1.0 | ad75916 |
 
 The joint servo model of `src/` (torque command delays, real-time pacing) is fitted with the `-r1` images. With the
 older images the rby1 core phase-locks the lockstep loop to its own 2 ms clock, SDK clients see stretched state
 intervals under load, and joint impedance steps of the wrist and wrist roll overshoot more than on the robot.
 
+The `rby1_sdk` wheel in the image is rby1-sdk 0.10.2 in the 0.12.0 images, 0.10.1 in the 0.11.0 images and 0.10.0
+in the 0.10.7 images; an rby1-sdk client on the host is safest with the same release.
+
+Known issue of `v0.11.0-isaac6.2.0`: on Model M v1.3 the simulator creates its rby1-sdk client with the model name
+`m_v1.3`, which rby1-sdk rejects (`Unknown model name: m_v1.3`), so a simulator reset does not disable the rby1
+core's control manager or power it off. From `v0.12.0-isaac6.2.0` on, the client is created with the base model
+name (`m`). On every model the reset reaches the rby1 core only if the simulator connected to it once at startup.
+
 ### Robot model data and the rby1 core
 
-The mass, center of mass, inertia and joint range of every link and joint in `assets/` are those of the
-rby1-sdk URDF, written by `tools/sync_urdf_to_usd.py`. The rby1 core computes gravity compensation and joint
+From `v0.12.0-isaac6.2.0` on, the mass, center of mass, inertia and joint range of every link and joint in
+`assets/` are those of the rby1-sdk URDF, written by `tools/sync_urdf_to_usd.py`; the older assets were set by hand
+(see the table). The rby1 core computes gravity compensation and joint
 limits from the URDF of the rby1-sdk release it is built with, so the assets and the image must be of the same
 release:
 
 | `assets/` | rby1-sdk URDF | rby1 core in the image |
 |-----------|---------------|------------------------|
-| this commit | v0.10.2 (measured link masses, wider `torso_5`, `*_arm_6`, `head_0`, `head_1` ranges) | 0.12.0 or newer |
-| up to commit `b4547a7` | v0.10.1 | 0.11.0 and older (the `0.11.0-*` and `0.10.7-*` images) |
+| `v0.12.0-isaac6.2.0` and newer | v0.10.2 (measured link masses, wider `torso_5`, `*_arm_6`, `head_0`, `head_1` ranges) | 0.12.0 or newer |
+| `v0.11.0-isaac6.2.0`, `v0.10.7-isaac6.1.0-r1` | v0.10.1 link masses, centers of mass and inertias; joint ranges set by hand (`torso_2` -150/90 deg, URDF -140/80 deg), the rby1 core applies its own URDF limits | 0.11.0 and older (the `0.11.0-*` and `0.10.7-*-r1` images) |
 
 Mixing them shows as a steady position error and as faults at the joint limits. Measured in SDK mode on Model A
 v1.2 with the rb_gripper, holding torso (0, 30, -60, 30, 0, 0) deg and both arms raised 60 deg, as servo gain
@@ -232,7 +247,10 @@ times position error (`RBY1_FRICTION_MODEL=torque`, so that static friction does
 | 0.12.0 | v0.10.2 | -0.07 N·m | -0.05 N·m | -0.03 N·m | 0.07 N·m |
 
 With the 0.12.0 core and the older assets a command to `torso_5` 165 deg stops at the asset's 135 deg and the
-control manager faults; with these assets it is reached.
+control manager faults; with the v0.10.2 assets it is reached.
+
+The `0.11.0-m_v1.3-isaac6.2.0` image needs `v0.11.0-isaac6.2.0` itself: commit `b4547a7` (the earlier `main`) has
+the same v0.10.1 assets but no Model M v1.3 USD, so it simulates the v1.2 Model M while the core runs the v1.3 URDF.
 
 After an rby1-sdk URDF update, set `SDK_COMMIT` in the tool and run it (needs `usd-core` and `numpy`, not Isaac
 Sim):
@@ -260,6 +278,11 @@ e.g.) rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0      # Mod
 
 -r<rebuild>: same release and Isaac Sim version, rebuilt with a newer rby1 core of the feature/isaac-sim branch.
 ```
+
+The repository tag of an image set is its image tag without `-<model>_v<model_version>`:
+`v<version>[-isaac<isaac_version>][-r<rebuild>]`, e.g. `0.11.0-m_v1.3-isaac6.2.0` -> `v0.11.0-isaac6.2.0`. It marks
+the commit whose `src/` and `assets/` belong to every model of that image set. A new image set gets a new
+repository tag; an existing tag is not moved.
 
 ## UDP ports
 
