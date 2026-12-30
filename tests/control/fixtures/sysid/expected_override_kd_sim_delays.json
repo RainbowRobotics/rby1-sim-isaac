@@ -1,0 +1,12 @@
+{
+  "joints": {
+    "torso_0": {"servo": {"kp": 1234.5, "kd": 35.5, "command_delay_ticks": 7, "feedforward_delay_ticks": 7}, "physics": {"armature": 12.25, "static_friction": 8.5, "dynamic_friction": 8.5, "viscous_friction": 90.0}},
+    "torso_1": {"servo": {"kp": 1234.5, "kd": 35.5, "command_delay_ticks": 7, "feedforward_delay_ticks": 7}, "physics": {"armature": 12.25, "static_friction": 8.5, "dynamic_friction": 8.5, "viscous_friction": 90.0}},
+    "torso_2": {"servo": {"kp": 1234.5, "kd": 35.5, "command_delay_ticks": 7, "feedforward_delay_ticks": 7}, "physics": {"armature": 12.25, "static_friction": 8.5, "dynamic_friction": 8.5, "viscous_friction": 90.0}},
+    "right_arm_3": {"servo": {"kp": 543.25, "torque_limit": 45.0, "kd": 5.5, "command_delay_ticks": 8, "feedforward_delay_ticks": 8}, "physics": {"armature": 0.375, "static_friction": 2.5, "dynamic_friction": 2.5, "viscous_friction": 4.5}},
+    "right_arm_6": {"servo": {"kp": 321.0, "kd": 1.5, "command_delay_ticks": 9, "feedforward_delay_ticks": 9}, "physics": {"armature": 0.3, "static_friction": 4.0, "dynamic_friction": 4.0}},
+    "left_arm_3": {"servo": {"kp": 543.25, "torque_limit": 45.0, "kd": 5.5, "command_delay_ticks": 8, "feedforward_delay_ticks": 8}, "physics": {"armature": 0.375, "static_friction": 2.5, "dynamic_friction": 2.5, "viscous_friction": 4.5}},
+    "left_arm_6": {"servo": {"kp": 321.0, "kd": 1.5, "command_delay_ticks": 9, "feedforward_delay_ticks": 9}, "physics": {"armature": 0.3, "static_friction": 4.0, "dynamic_friction": 4.0}}
+  },
+  "provenance": {"source": "identified", "assumed_from": null, "identification": {"result_sha256": "791a2e61e55d048fbc846186517d381906fe1c51f5294e36097be526cb43bbd7", "tool": "test"}}
+}

@@ -1,0 +1,8 @@
+{
+  "observation": {
+    "current": "ideal"
+  },
+  "protection": {
+    "enabled": false
+  }
+}

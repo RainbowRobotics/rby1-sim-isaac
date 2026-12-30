@@ -1,0 +1,132 @@
+# release.toml as of Core 0.12.0 (schema 1.0), frozen for the tests of the release.toml format, the image check and
+# the Docker Hub bump (tests/test_release.py, tests/image/test_verify.py, tests/ci/test_hub_bump.py). They edit this
+# text, not the checkout's live release.toml, so a release bump does not break them; tests that check the checkout
+# itself still read the live file. Do not update it with a release.
+#
+# Release pins of this checkout (contract `release.toml` 1.0, see docs/decisions.md).
+#
+# This file is the only place that holds them. After editing it, regenerate the derived files
+# and commit them together:
+#     python -m rby1_sim.release --write   # docker/release.env and the README "Supported images" table
+#     python -m rby1_sim.release --check   # exit 3 if a derived file or an asset hash is out of date
+# (run from the repository root with src/ on PYTHONPATH, or after `pip install -e .`)
+schema_version = "1.0"
+
+# rby1 core built into the pinned images.
+[core]
+version = "0.12.0"
+commit = "b76a5ce"
+summary = "0.12.0 core (rby1-sdk 0.10.2: measured link masses, wider `torso_5`, `*_arm_6` and head ranges); needs the v0.10.2 assets, see below"
+
+# rby1-sdk whose URDF the assets follow and whose wheel is in the images.
+[sdk]
+version = "0.10.2"
+commit = "dc2b2c3"
+
+[isaac]
+version = "6.2.0"
+
+[images]
+# Key "<robot>_<version>" of the image that docker/run.sh starts without --image / IMAGE_NAME.
+default = "a_1.2"
+
+# Images this checkout is written for, pinned by the digest their tag resolves to on Docker Hub.
+# An image released with this file sets repo_tag = "sim-vX.Y.Z", the repository tag of its src/ and
+# assets/ (DEC-13). The images below are older than this file, so their tag comes from [legacy].
+[[images.isaac]]
+robot = "a"
+version = "1.2"
+ref = "rainbowroboticsofficial/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0"
+digest = "sha256:cefc623416196be6489da91f47bc0090859a890eb2a64b9061027822b20b6625"
+
+[[images.isaac]]
+robot = "m"
+version = "1.2"
+ref = "rainbowroboticsofficial/rby1-sim-isaac:0.12.0-m_v1.2-isaac6.2.0"
+digest = "sha256:4ff2c72bc7d7a326d048838071c994f5baee0e1bd72d25dbe1c700cc89fc2775"
+
+[[images.isaac]]
+robot = "m"
+version = "1.3"
+ref = "rainbowroboticsofficial/rby1-sim-isaac:0.12.0-m_v1.3-isaac6.2.0"
+digest = "sha256:d39ce2244b60c7d694f52353118d51c8ecb4ff5018cfc38e7cd6af5fa95438b1"
+label = "built-in gripper"
+
+# sha256 of every USD the repository ships under assets/ (path relative to assets/): the layers of each robot
+# (robots/<robot>/<version>/isaac/, P5.04), the forwarding files at the old flat paths and the modular gripper;
+# user grippers in other assets/gripper/<name>/ directories are not checked.
+[assets]
+"model_v_1_2_a.usd" = "sha256:a789b1fa1abd6c1a77890947a80ffef58b3a13f7497275e5cc60d7fa4aee50e6"
+"model_v_1_2_m.usd" = "sha256:226b9beb970b179fabab4558a6ddd88be388942cfb7def41b2a45b18924968c2"
+"model_v_1_3_m.usd" = "sha256:bd6875a34d0c6cf987fb5ffcf4825fa3346c241d9bec3c8dda086eadba6914d4"
+"robots/a/1.2/isaac/interface.usda" = "sha256:6214400e36d6c0fdba05a9bc8e9ca03416a82d353d8db31419c09f30ea916c88"
+"robots/a/1.2/isaac/physics.usda" = "sha256:07cd4d0ff3ecffd378114aaad4ef8312d101c524017cd85f2e29bb3b4b8062ca"
+"robots/a/1.2/isaac/robot.usd" = "sha256:41699d254d0dc8985ce82549f2aa5490840764cc4135208cda8a25f5d0cf0b0d"
+"robots/a/1.2/isaac/urdf.usda" = "sha256:88192c37efde8ecc735f0720967f3087961b1b9c7eeada81f6ce9e0efb1800da"
+"robots/m/1.2/isaac/interface.usda" = "sha256:9a5e6103f5899205b1ee7645b0dee2aed3133bae1eb9b6ce20e3ed3417918d39"
+"robots/m/1.2/isaac/physics.usda" = "sha256:0c3e3af996f8b82821d7fb1c5caae1d4fe77cc894a14b7a76a4e11600d0db80e"
+"robots/m/1.2/isaac/robot.usd" = "sha256:8116c056eccd715c314b013cbc309722d9071e0b4ecde7726f3d9a58ba99fd81"
+"robots/m/1.2/isaac/urdf.usda" = "sha256:c228359e8de68d68fcd2b3a6dcce3b8d24d13e2a54e32401f83d49c8e51686e8"
+"robots/m/1.3/isaac/interface.usda" = "sha256:cce1c847a1ee1915901adf2902fa1fbc2c1681b70aea028105de9648850f2222"
+"robots/m/1.3/isaac/physics.usda" = "sha256:071b1e1ecfc2030c6d1536cf2c68cdbbf995aa565fbac8526cc4b58153acf7a6"
+"robots/m/1.3/isaac/robot.usd" = "sha256:5ab99c7433e050cd5823cb0e20f8ce25d681b4444e3563d79af3bb13a0049e1e"
+"robots/m/1.3/isaac/urdf.usda" = "sha256:e00370d297112394b23e938472a18a27b6be84a987e4bf0456ea08315dc9b1f0"
+"gripper/rb_gripper/rb_gripper_left.usd" = "sha256:1b38113e16291e0785e2f7cb57dc7aabd13332928c4d19ec58233c3ddde28617"
+"gripper/rb_gripper/rb_gripper_right.usd" = "sha256:9632dc89d25f83becdd582d5065a8a12e96a027f64a3980d560055cd23b097b5"
+
+# Images published before this file existed (DEC-13). repo_tags maps an image release, the image tag
+# without "-<robot>_v<version>", to the legacy repository tag whose src/ and assets/ belong to it.
+# Do not add releases here: a new image names its sim-vX.Y.Z tag in [[images.isaac]] repo_tag.
+[legacy]
+repo_tags = { "0.12.0-isaac6.2.0" = "v0.12.0-isaac6.2.0", "0.11.0-isaac6.2.0" = "v0.11.0-isaac6.2.0", "0.10.7-isaac6.1.0-r1" = "v0.10.7-isaac6.1.0-r1" }
+
+[[legacy.images]]
+tag = "0.11.0-a_v1.2-isaac6.2.0"
+isaac = "6.2.0"
+core = "70b17cc: 0.11.0 core (torso_3/4 coupled limit, friction compensation parameter, rby1-sdk 0.10.1) on the Isaac lockstep changes"
+
+[[legacy.images]]
+tag = "0.11.0-m_v1.2-isaac6.2.0"
+isaac = "6.2.0"
+core = "70b17cc"
+
+[[legacy.images]]
+tag = "0.11.0-m_v1.3-isaac6.2.0"
+isaac = "6.2.0"
+core = "70b17cc"
+label = "built-in gripper"
+note = "known issue below"
+
+[[legacy.images]]
+tag = "0.10.7-a_v1.2-isaac6.1.0-r1"
+isaac = "6.1.0"
+core = "df9d04d: hardware velocity estimation, `RBY1_HEADLESS`, lockstep without the core's period wait"
+
+[[legacy.images]]
+tag = "0.10.7-m_v1.2-isaac6.1.0-r1"
+isaac = "6.1.0"
+core = "df9d04d"
+
+[[legacy.images]]
+tag = "0.10.7-a_v1.2-isaac6.1.0"
+isaac = "6.1.0"
+core = "ad75916"
+unsupported = "use the `-r1` image (same release; `src/` is fitted to `-r1`, see below)"
+
+[[legacy.images]]
+tag = "0.10.7-m_v1.2-isaac6.1.0"
+isaac = "6.1.0"
+core = "ad75916"
+unsupported = "use the `-r1` image"
+
+[[legacy.images]]
+tag = "0.10.7-a_v1.2"
+isaac = "5.1.0"
+core = "ad75916"
+unsupported = "no repository tag; Isaac Sim 5.1 crashes at startup on an RTX 5090 (see \"Run options\"); use a 6.x image"
+
+[[legacy.images]]
+tag = "0.10.7-m_v1.2"
+isaac = "5.1.0"
+core = "ad75916"
+unsupported = "use a 6.x image"

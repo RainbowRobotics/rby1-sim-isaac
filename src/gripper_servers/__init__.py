@@ -1,23 +1,6 @@
-"""Gripper server adapters used by the Isaac Sim task."""
-from __future__ import annotations
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+"""Deprecated name of :mod:`rby1_sim.devices.gripper_servers`; see :mod:`rby1_sim._compat`."""
+from rby1_sim._compat import alias_flat_module
 
-from .base import BaseGripperServer
-from .custom_gripper import CustomGripperServer
-from .rb_gripper import RbGripperServer
-
-
-def create_gripper_server(gripper_name: str, **kwargs) -> BaseGripperServer:
-    """Create the server adapter for a gripper asset name."""
-    if gripper_name == "rb_gripper":
-        return RbGripperServer(**kwargs)
-    if gripper_name == "custom_gripper":
-        return CustomGripperServer(**kwargs)
-    raise ValueError(f"Unsupported gripper server for gripper '{gripper_name}'.")
-
-
-__all__ = [
-    "BaseGripperServer",
-    "CustomGripperServer",
-    "RbGripperServer",
-    "create_gripper_server",
-]
+alias_flat_module(__name__, "rby1_sim.devices.gripper_servers", submodules=("base", "custom_gripper", "rb_gripper"))

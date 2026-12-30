@@ -1,0 +1,39 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Front = {
+                double3 position = (5, 0, 0)
+                double radius = 5
+            }
+            dictionary Perspective = {
+                double3 position = (2.5528652323050953, 1.2560769117829589, 1.4700407848716173)
+                double3 target = (-23.178976605542136, -12.308412724088374, -6.228617471429871)
+            }
+            dictionary Right = {
+                double3 position = (0, -5, 0)
+                double radius = 5
+            }
+            dictionary Top = {
+                double3 position = (0, 0, 5)
+                double radius = 5
+            }
+            string boundCamera = "/OmniverseKit_Persp"
+        }
+        dictionary renderSettings = {
+        }
+    }
+    defaultPrim = "RBY1_M_v1_2"
+    doc = "RB-Y1 Model M v1.2: open or reference this layer. It composes urdf.usda, physics.usda and the frozen base robot.usd (strongest first)."
+    endTimeCode = 1000000
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @./urdf.usda@,
+        @./physics.usda@,
+        @./robot.usd@
+    ]
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+

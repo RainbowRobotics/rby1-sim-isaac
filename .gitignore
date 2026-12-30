@@ -4,6 +4,11 @@ __pycache__/
 *.pyo
 *.pyd
 
+# Python packaging output
+build/
+dist/
+*.egg-info/
+
 # Native build artifacts (e.g. Cython output that should never be committed)
 *.so
 *.c
@@ -12,6 +17,12 @@ __pycache__/
 assets/gripper/*/
 !assets/gripper/rb_gripper/
 !assets/gripper/rb_gripper/**
+assets/grippers/*/
+!assets/grippers/rb_gripper/
+!assets/grippers/rb_gripper/**
+
+# Checkouts CI and the tests fetch (rby1-sdk models and sources)
+_deps/
 
 # Virtual environments
 .venv/
@@ -21,6 +32,8 @@ env/
 # Environment / secrets
 .env
 *.env
+# Generated from release.toml (the pins for shell scripts); holds no secrets.
+!docker/release.env
 
 # Editor
 .vscode/

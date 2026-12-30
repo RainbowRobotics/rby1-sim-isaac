@@ -1,0 +1,658 @@
+{
+ "schema": "rby1.golden.manifest",
+ "schema_version": "1.0",
+ "root": "tests/golden",
+ "total_bytes": 12326598,
+ "files": [
+  {
+   "path": "servo/a_1.2/S01__fitted.f64",
+   "size": 100480,
+   "sha256": "dc064897c841613f25a41c343ff4f670500b5d84da1f5fdfd1e35c18f8069014"
+  },
+  {
+   "path": "servo/a_1.2/S01__fitted.json",
+   "size": 5527,
+   "sha256": "c86e33bb0109afe7a68bdb308c4205b1f39d734532531348bfe3d0c9ee05c54f"
+  },
+  {
+   "path": "servo/a_1.2/S02__equal.f64",
+   "size": 150720,
+   "sha256": "45c7b0dfdd3fda96a266a1325881d9cc6ad403078d9359369b33e9e87b8832a5"
+  },
+  {
+   "path": "servo/a_1.2/S02__equal.json",
+   "size": 5556,
+   "sha256": "baaf04dbcbea83745f662768b34e795cb0edf55bc7abee9d7d9749c642e14d3c"
+  },
+  {
+   "path": "servo/a_1.2/S02__fitted.f64",
+   "size": 150720,
+   "sha256": "45c7b0dfdd3fda96a266a1325881d9cc6ad403078d9359369b33e9e87b8832a5"
+  },
+  {
+   "path": "servo/a_1.2/S02__fitted.json",
+   "size": 5560,
+   "sha256": "30fb825c3a683d0af3eb1b0b8561202cb1bed3ce9215fc71b1263cae67336ca4"
+  },
+  {
+   "path": "servo/a_1.2/S02__measured.f64",
+   "size": 150720,
+   "sha256": "45c7b0dfdd3fda96a266a1325881d9cc6ad403078d9359369b33e9e87b8832a5"
+  },
+  {
+   "path": "servo/a_1.2/S02__measured.json",
+   "size": 5568,
+   "sha256": "20a964c69c05bda71b00d8f6a153f86674caf9d3fe4622ebcafc466fad2ad536"
+  },
+  {
+   "path": "servo/a_1.2/S02__no_delay.f64",
+   "size": 150720,
+   "sha256": "fe207361cb50ba3af0faaf29bfaa0e4b2cc9d7be363b1436805546736eda3691"
+  },
+  {
+   "path": "servo/a_1.2/S02__no_delay.json",
+   "size": 5534,
+   "sha256": "d4ce3472a6a6dbb8903349e5ef0066b2af148f7121a1232eea99306c2e2863e4"
+  },
+  {
+   "path": "servo/a_1.2/S03__fitted.f64",
+   "size": 376800,
+   "sha256": "7e1aa5eb08a041c57290d551182ad9a3fdb4b209af617af27fef0a2a087ef87d"
+  },
+  {
+   "path": "servo/a_1.2/S03__fitted.json",
+   "size": 5552,
+   "sha256": "f71e5d7dacfeaf67fc7c76e4c0d44e4fd8104f6e92a9443b09a7e2c65cbc7bc9"
+  },
+  {
+   "path": "servo/a_1.2/S04__equal.f64",
+   "size": 200960,
+   "sha256": "b7e4ea3641d6b24912572b7dab83052611130b560f722ea9eee9cdbfcea73f95"
+  },
+  {
+   "path": "servo/a_1.2/S04__equal.json",
+   "size": 5546,
+   "sha256": "546014202c0b5016008ce3d13843e556507930b55ca729b440dc4edc0b894c9e"
+  },
+  {
+   "path": "servo/a_1.2/S04__fitted.f64",
+   "size": 200960,
+   "sha256": "4d20a1931becfd579abc89a4e1274cb06d294916f3cf2c7d3851279f476a4af5"
+  },
+  {
+   "path": "servo/a_1.2/S04__fitted.json",
+   "size": 5550,
+   "sha256": "3f351d210f53e63f187f8089670dd1d08ddd9a79689a6e5fc9f4452895957277"
+  },
+  {
+   "path": "servo/a_1.2/S04__measured.f64",
+   "size": 200960,
+   "sha256": "db086bd1b9ed9d4e2771557b9eb1d1a0c3aa3c1b0d43bb3fc386da7e2429baf1"
+  },
+  {
+   "path": "servo/a_1.2/S04__measured.json",
+   "size": 5558,
+   "sha256": "135aa64489234e0bb2377923af139dcac97eb5600fdb284ea332a56b4c8887b0"
+  },
+  {
+   "path": "servo/a_1.2/S04__no_delay.f64",
+   "size": 200960,
+   "sha256": "4be72a94005236ac3624cad4a23d3f29d3bfbc8872e52c6d41b8897cd68611d6"
+  },
+  {
+   "path": "servo/a_1.2/S04__no_delay.json",
+   "size": 5524,
+   "sha256": "6c5b24e8ba741c64178db8b182f92d9bbd4a836b0013558cdfd4f0e712bd5421"
+  },
+  {
+   "path": "servo/a_1.2/S05__fitted.f64",
+   "size": 100480,
+   "sha256": "65ab46e8d1772f18950a25bac53ffbe2f631689a6f8c8ea600f3e488656ab413"
+  },
+  {
+   "path": "servo/a_1.2/S05__fitted.json",
+   "size": 5548,
+   "sha256": "e4f31aea695a5dfa4ba584665d2f0960718ee9a8aa6e7fda9b093d541c402fff"
+  },
+  {
+   "path": "servo/a_1.2/S06__fitted.f64",
+   "size": 150720,
+   "sha256": "d430a72980cdafb31dae8e6092c2bfbdab430d05a56942bcd864d8b925740e03"
+  },
+  {
+   "path": "servo/a_1.2/S06__fitted.json",
+   "size": 5527,
+   "sha256": "1740f7673af49b9e3c2aacebcf37b4d079c4f003969b595f21ca4476e6103ceb"
+  },
+  {
+   "path": "servo/a_1.2/S07__fitted.f64",
+   "size": 175840,
+   "sha256": "d7b40aa4e8033f1c5f4378e3f76ad19069885ae45217eb4ad5b9aa45d9f98454"
+  },
+  {
+   "path": "servo/a_1.2/S07__fitted.json",
+   "size": 5604,
+   "sha256": "97c9657ddcb2d6f6f52338f6db6e2f1d937bd6387908c57d6a636c81496e2e7a"
+  },
+  {
+   "path": "servo/a_1.2/S08__fitted.f64",
+   "size": 200960,
+   "sha256": "43579b71ce29837808d5b66aa83635fd0175ad4fcc5cf5298adfd4a17a508b37"
+  },
+  {
+   "path": "servo/a_1.2/S08__fitted.json",
+   "size": 5561,
+   "sha256": "279ac66eed1c4b73e1f6becf7f1b2b523e44a81b0968ab2ad56209be18f2ef4a"
+  },
+  {
+   "path": "servo/a_1.2/S09__fitted.f64",
+   "size": 125600,
+   "sha256": "e12eb515c97c2d0c9a82d593110ec27a2b08a8deee3a9241e7dfe205663c7dcb"
+  },
+  {
+   "path": "servo/a_1.2/S09__fitted.json",
+   "size": 5558,
+   "sha256": "da75a83a8ac1f74d2055fb45d42e834ab9c685ac57301c1fdde06744652d2d41"
+  },
+  {
+   "path": "servo/a_1.2/S10__fitted.f64",
+   "size": 30144,
+   "sha256": "29fee3e840c5af4b3c5cdabb2ef2ed1da7614c1ef3dcd3e8a733a1edc348a9d8"
+  },
+  {
+   "path": "servo/a_1.2/S10__fitted.json",
+   "size": 5543,
+   "sha256": "e060e63265749fb37b27da0f9cf42b6bf5f203cdcc0cd7a2d0baa20d23d6a830"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted-w10.f64",
+   "size": 100480,
+   "sha256": "673c6f46362b6ef8278ee6a55ebeec5a6879d206ab7fea47afd5c098c68eb67c"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted-w10.json",
+   "size": 5564,
+   "sha256": "95e3591b8082ceafa49e5f404b06b09f68b5eb26f1923e6623ac947044e433e4"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted-w3.f64",
+   "size": 100480,
+   "sha256": "6a2b91723c0ff81b2cbd824903c96e787f132bdb64947b5ef7ea680ac47cfbce"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted-w3.json",
+   "size": 5561,
+   "sha256": "8f46414a44dca585556f473b6410070ec7751f0c45294a756a492c1dc5f4a0ae"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted.f64",
+   "size": 100480,
+   "sha256": "4b0d7f8242c995adb7baed253b99408af6323a680e8a762f3840a2152d38be2e"
+  },
+  {
+   "path": "servo/a_1.2/S11__fitted.json",
+   "size": 5523,
+   "sha256": "5576052fb4fa4071e3d131841f039507dfe916ce3b0fb397f22d3c07847ac15c"
+  },
+  {
+   "path": "servo/a_1.2/S12__fitted.f64",
+   "size": 251200,
+   "sha256": "3090b6af4bf68791edc8e6ad3515bfd56ddc7fbe36345d8b3f0fca0cfa677589"
+  },
+  {
+   "path": "servo/a_1.2/S12__fitted.json",
+   "size": 5560,
+   "sha256": "c5706ccf6851bfeee5abd5c71e9fdc5851339f0fbddc5c7798979ef8c1d8f6fe"
+  },
+  {
+   "path": "servo/a_1.2/S12b__fitted.f64",
+   "size": 251200,
+   "sha256": "096fe5d0f7cee6eb37d8b33a4ce54910638e1f87d99408e8a466874c4713e6a3"
+  },
+  {
+   "path": "servo/a_1.2/S12b__fitted.json",
+   "size": 5597,
+   "sha256": "d220bf059926587784794aa5e18cc49836303c2834abc9d93bff2e582193327e"
+  },
+  {
+   "path": "servo/a_1.2/S12c__fitted.f64",
+   "size": 150720,
+   "sha256": "6b4783e150988ffb7536ac9a812db3b482bcaffb15371ef4a30011a3367c5972"
+  },
+  {
+   "path": "servo/a_1.2/S12c__fitted.json",
+   "size": 5629,
+   "sha256": "08694bda0a9498647a3632be28529c4c898e1975e12be0ceace9f892cf30d6de"
+  },
+  {
+   "path": "servo/a_1.2/S13__fitted.f64",
+   "size": 150720,
+   "sha256": "9d23403c11d4eaf7b777f8c69d050c585f8985b2d60af42cdad09a3ef5345536"
+  },
+  {
+   "path": "servo/a_1.2/S13__fitted.json",
+   "size": 5556,
+   "sha256": "df82822a5ab6bd0920fbc49211e0366dcc9908b147519bce4a4c3919f3d80a80"
+  },
+  {
+   "path": "servo/a_1.2/S14__fitted-torque_eps0p01.f64",
+   "size": 251200,
+   "sha256": "6e445a75cf53890453ab48ab932b5fa6649d1f48fa15d25e31fabad75b305611"
+  },
+  {
+   "path": "servo/a_1.2/S14__fitted-torque_eps0p01.json",
+   "size": 5883,
+   "sha256": "fb4bf1021b045ce1fc0de08255e29dd9bec4e4a91436bb36e39a79c2d9a850fe"
+  },
+  {
+   "path": "servo/a_1.2/S14__fitted-torque_eps0p03.f64",
+   "size": 251200,
+   "sha256": "b41c5cb1a18a7d12d2430028ea7d591d7971e52b106740d7e27d7d4afdd81bdf"
+  },
+  {
+   "path": "servo/a_1.2/S14__fitted-torque_eps0p03.json",
+   "size": 5883,
+   "sha256": "147adffe79bf63dfc19d5b66207864bdf2438d0bc07ce7939399726a8fbedef5"
+  },
+  {
+   "path": "servo/a_1.2/S16__fitted.f64",
+   "size": 125600,
+   "sha256": "f141ef4e8d07265a7277e41057b30b6b490e2112b12f420aa32bcdd35fbba4bb"
+  },
+  {
+   "path": "servo/a_1.2/S16__fitted.json",
+   "size": 5585,
+   "sha256": "d114a32ef2648d0c346dea1b80e8740548d8ce99b11d072beb56888ad3f3cb78"
+  },
+  {
+   "path": "servo/m_1.2/S02__equal.f64",
+   "size": 163200,
+   "sha256": "dc62aafb76489a636676a5a16e014ba9a5b4a9765aab99b4f9569cb5a67b4641"
+  },
+  {
+   "path": "servo/m_1.2/S02__equal.json",
+   "size": 5761,
+   "sha256": "881d692fd485e1754eb3fbc3001d48049b422b5a62dbc37a5b17ea925bbd9e4d"
+  },
+  {
+   "path": "servo/m_1.2/S02__fitted.f64",
+   "size": 163200,
+   "sha256": "dc62aafb76489a636676a5a16e014ba9a5b4a9765aab99b4f9569cb5a67b4641"
+  },
+  {
+   "path": "servo/m_1.2/S02__fitted.json",
+   "size": 5765,
+   "sha256": "db4adf5fd643e46b35a1b5d845492bd7441f3fa940ef2d4d0fe3dcf2d6e091bf"
+  },
+  {
+   "path": "servo/m_1.2/S02__measured.f64",
+   "size": 163200,
+   "sha256": "dc62aafb76489a636676a5a16e014ba9a5b4a9765aab99b4f9569cb5a67b4641"
+  },
+  {
+   "path": "servo/m_1.2/S02__measured.json",
+   "size": 5773,
+   "sha256": "9c23ccd4a9784ebf4a377f014bac38b55345c243cc99a096a0fcaa92fdaae3cb"
+  },
+  {
+   "path": "servo/m_1.2/S02__no_delay.f64",
+   "size": 163200,
+   "sha256": "f63424b2cf3f9494e954c4b784306e9b256d25e9cbc980168273f3a144dc031b"
+  },
+  {
+   "path": "servo/m_1.2/S02__no_delay.json",
+   "size": 5739,
+   "sha256": "2f245eec2798773f087450039891d8264a21e98a6f51ac90570c25cc23164d32"
+  },
+  {
+   "path": "servo/m_1.2/S03__fitted.f64",
+   "size": 408000,
+   "sha256": "c68e302c937cd5874c791e84d7578a5c89f5a9079eafb8134a19ecf27318a197"
+  },
+  {
+   "path": "servo/m_1.2/S03__fitted.json",
+   "size": 5757,
+   "sha256": "ecdf1a3aedde5baf32ff81af8b6c0d86f091b840a2551dcf0813c564a5b9a907"
+  },
+  {
+   "path": "servo/m_1.2/S04__equal.f64",
+   "size": 217600,
+   "sha256": "2f48bcf1fdb08930a078a735944bc4abf97595d620241112f49d403445f699e8"
+  },
+  {
+   "path": "servo/m_1.2/S04__equal.json",
+   "size": 5751,
+   "sha256": "38ed1890083fb09d59f44226f9e2801aa9083d2505f488d0ce9f747f5a85d80b"
+  },
+  {
+   "path": "servo/m_1.2/S04__fitted.f64",
+   "size": 217600,
+   "sha256": "7b002a1f206892c24a82803ff6e2664f69ffecdc196490c7e29aa32378c82b05"
+  },
+  {
+   "path": "servo/m_1.2/S04__fitted.json",
+   "size": 5755,
+   "sha256": "fdf9b735ce441c40a492605810cdcafdf212e7b1c32365be1f4e2fb6feec7958"
+  },
+  {
+   "path": "servo/m_1.2/S04__measured.f64",
+   "size": 217600,
+   "sha256": "0251043592e7899f3cdbbf6f48939d317daf4dc9dc80dc7ceccb6dd3114f743c"
+  },
+  {
+   "path": "servo/m_1.2/S04__measured.json",
+   "size": 5763,
+   "sha256": "1eca0476d40a1059214e39f25184f494fbf302abfc22b4ad41e8e777bb6b97c3"
+  },
+  {
+   "path": "servo/m_1.2/S04__no_delay.f64",
+   "size": 217600,
+   "sha256": "5ffb9bb6c78584eb2cf2bda015a4253d86cfe30d314bb87bbc38baf9f18a5322"
+  },
+  {
+   "path": "servo/m_1.2/S04__no_delay.json",
+   "size": 5729,
+   "sha256": "de303101d20fbc52532bbbde378a02bde2459665ed619437eece9866a0a06061"
+  },
+  {
+   "path": "servo/m_1.2/S07__fitted.f64",
+   "size": 190400,
+   "sha256": "25a5f9da5bc70ee4da6435e77eb955b487734d25c8c477ede15ee3753fb90f04"
+  },
+  {
+   "path": "servo/m_1.2/S07__fitted.json",
+   "size": 5809,
+   "sha256": "dd2a0294ec195fdd670632b374e9a0f0b1fa8af99dd621ee776e82b60d4ba8af"
+  },
+  {
+   "path": "servo/m_1.2/S08__fitted.f64",
+   "size": 217600,
+   "sha256": "4c6624b806a8477b53375277ec77dee9083960c357ddc50d07393ea384753d4c"
+  },
+  {
+   "path": "servo/m_1.2/S08__fitted.json",
+   "size": 5766,
+   "sha256": "d9db59aea907d1d5a12eb4540666af0433673ff9b55466027fbdc95d707053d9"
+  },
+  {
+   "path": "servo/m_1.2/S09__fitted.f64",
+   "size": 136000,
+   "sha256": "8b4652b79632621eae3f8fb0c1ea6af0706d0ce4a2e2cc72d3fdf8fb5c878269"
+  },
+  {
+   "path": "servo/m_1.2/S09__fitted.json",
+   "size": 5763,
+   "sha256": "01792107c15275d523421e944af9423cd87fa5ec52762154c7162ad5bb839f34"
+  },
+  {
+   "path": "servo/m_1.2/S12__fitted.f64",
+   "size": 272000,
+   "sha256": "8f2b39ceab8d094a63f8897c1b1130d4a45c358ec913155da9d27a38914c786b"
+  },
+  {
+   "path": "servo/m_1.2/S12__fitted.json",
+   "size": 5765,
+   "sha256": "8be88ea58cc87edd6c0eed1305a4c5759ae495186b6a90d306e2d4544ce580de"
+  },
+  {
+   "path": "servo/m_1.2/S12b__fitted.f64",
+   "size": 272000,
+   "sha256": "0c5856a9f9a52887658048c9b6840835abb8ab2459c24cf365688ac1c0ee06ab"
+  },
+  {
+   "path": "servo/m_1.2/S12b__fitted.json",
+   "size": 5802,
+   "sha256": "ed755b6af9f233955d337023bd66b47696dd7ac976cbdcbb62a410f82fef7d5d"
+  },
+  {
+   "path": "servo/m_1.2/S12c__fitted.f64",
+   "size": 163200,
+   "sha256": "e94a77311ee1bdcfebad1915ca81da9fd6c1132c71b2e58d8cfd5a8b4aaa068d"
+  },
+  {
+   "path": "servo/m_1.2/S12c__fitted.json",
+   "size": 5834,
+   "sha256": "45489f9f88d2291ce27305f7916fd880a0e4b6fce28f6cf2743f5c56a644db27"
+  },
+  {
+   "path": "servo/m_1.2/S14__fitted-torque_eps0p01.f64",
+   "size": 272000,
+   "sha256": "dc92d270554397a16c7d886a35931e91824b9beac87dfa49deb1d982e9ac3054"
+  },
+  {
+   "path": "servo/m_1.2/S14__fitted-torque_eps0p01.json",
+   "size": 6088,
+   "sha256": "21e09fc69ed85366a44ac5204fedba4374e84b0127b26cd0c83d407d673ebc5e"
+  },
+  {
+   "path": "servo/m_1.2/S14__fitted-torque_eps0p03.f64",
+   "size": 272000,
+   "sha256": "54626ab8122ab9e42e9a49ab9be6d206780d7e75ee2f0711ef79ba624cc86919"
+  },
+  {
+   "path": "servo/m_1.2/S14__fitted-torque_eps0p03.json",
+   "size": 6088,
+   "sha256": "416802a854f985c6c6fa9b4925008ea072c1c9fbf6a80f8194cb3409c522497a"
+  },
+  {
+   "path": "servo/m_1.2/S15__fitted.f64",
+   "size": 272800,
+   "sha256": "83b9ab6109c71f394c77adebde14d693599de5aba37438b16035c2da1375f60b"
+  },
+  {
+   "path": "servo/m_1.2/S15__fitted.json",
+   "size": 5996,
+   "sha256": "4b9a66a292bf7a7220f78dd451957e1bb4026f34fab1ac03598f5ab0c270429c"
+  },
+  {
+   "path": "servo/m_1.3/S02__equal.f64",
+   "size": 163200,
+   "sha256": "29aac0316e7f9eedf3390b38efe215a8a011f74a006afe6b80db77c4e366d762"
+  },
+  {
+   "path": "servo/m_1.3/S02__equal.json",
+   "size": 5739,
+   "sha256": "38afce793dec767b250a202b2c03579b8768e6bfc6a751f83a0596a6b6b3e15d"
+  },
+  {
+   "path": "servo/m_1.3/S02__fitted.f64",
+   "size": 163200,
+   "sha256": "29aac0316e7f9eedf3390b38efe215a8a011f74a006afe6b80db77c4e366d762"
+  },
+  {
+   "path": "servo/m_1.3/S02__fitted.json",
+   "size": 5743,
+   "sha256": "e68135d184c740dad7955ea13bf168e84d7ceb07b539100290bcdf9a6ca2f708"
+  },
+  {
+   "path": "servo/m_1.3/S02__measured.f64",
+   "size": 163200,
+   "sha256": "29aac0316e7f9eedf3390b38efe215a8a011f74a006afe6b80db77c4e366d762"
+  },
+  {
+   "path": "servo/m_1.3/S02__measured.json",
+   "size": 5751,
+   "sha256": "978c9a5a37c1035f0bd46d3bfecdbe0857bd58e04d4ca4cb0e0ed785da251da0"
+  },
+  {
+   "path": "servo/m_1.3/S02__no_delay.f64",
+   "size": 163200,
+   "sha256": "d219d51a3d3686d6d48c4db92b5c4d51f3fef31acde2eaddcb31bb99059692c3"
+  },
+  {
+   "path": "servo/m_1.3/S02__no_delay.json",
+   "size": 5717,
+   "sha256": "1604ecd8986cc5c961a820e3ffb706d7e2e6feb7021de9bd5c8ce49ce0366346"
+  },
+  {
+   "path": "servo/m_1.3/S03__fitted.f64",
+   "size": 408000,
+   "sha256": "63803a144df935ecbd597568cfbfc47708c1a06b0b162ef06076093546df75c4"
+  },
+  {
+   "path": "servo/m_1.3/S03__fitted.json",
+   "size": 5735,
+   "sha256": "d622fde56b087dea8c25f699863b50eca3ba253454d7ad0066ca76c7a0788971"
+  },
+  {
+   "path": "servo/m_1.3/S04__equal.f64",
+   "size": 217600,
+   "sha256": "0ccf58494a69072658fb30476df7619f0cf71a50f18b829dba5e89fa56d5b6d6"
+  },
+  {
+   "path": "servo/m_1.3/S04__equal.json",
+   "size": 5729,
+   "sha256": "ed4984b7a28b587630d15978fd4fd87e544a2ed58f6b607d59366d569d485348"
+  },
+  {
+   "path": "servo/m_1.3/S04__fitted.f64",
+   "size": 217600,
+   "sha256": "50f19be396850f72fa0edad42366e8fb5a12cca897a9c1c6835da414fad270b8"
+  },
+  {
+   "path": "servo/m_1.3/S04__fitted.json",
+   "size": 5733,
+   "sha256": "fbcdfb6fa09e33c605e95b56ed3d0c8433f775141a7fad702cfc684f175fc219"
+  },
+  {
+   "path": "servo/m_1.3/S04__measured.f64",
+   "size": 217600,
+   "sha256": "23b4e3938dea70365908e5e86427c0bb126360eedc4dfffe7cff818fcf0765d4"
+  },
+  {
+   "path": "servo/m_1.3/S04__measured.json",
+   "size": 5741,
+   "sha256": "354e298581fe92a760485ca22b0c08e6785230eb14e49abaf17b33c88364df89"
+  },
+  {
+   "path": "servo/m_1.3/S04__no_delay.f64",
+   "size": 217600,
+   "sha256": "dfd32f6917c4a0047d262ecc86de9211f042f9006f7fa024fb46fd931d866e32"
+  },
+  {
+   "path": "servo/m_1.3/S04__no_delay.json",
+   "size": 5707,
+   "sha256": "eb95ab31890204d1a1d4afe696d07023bae9b6d39ad7f1cb1ded56609d216490"
+  },
+  {
+   "path": "servo/m_1.3/S07__fitted.f64",
+   "size": 190400,
+   "sha256": "94f34b27c2cb99934aeddeeb6333b2038a02d041ddf0b844a439659ebc9e094e"
+  },
+  {
+   "path": "servo/m_1.3/S07__fitted.json",
+   "size": 5787,
+   "sha256": "44ad679867d764b21edc4b7f84e0d85154ada83c9a2dec5d8b02ec54d3193c52"
+  },
+  {
+   "path": "servo/m_1.3/S12__fitted.f64",
+   "size": 272000,
+   "sha256": "ea72eb577318612719e8041511baad1e91fdcc93d542ec19ee0bc1d3a92edac9"
+  },
+  {
+   "path": "servo/m_1.3/S12__fitted.json",
+   "size": 5743,
+   "sha256": "e82a403823aed1d815add9b57f1560170cef3ffdb692c35aea0bfd5409d12e3a"
+  },
+  {
+   "path": "servo/m_1.3/S12b__fitted.f64",
+   "size": 272000,
+   "sha256": "0bc815c18cbb34ddec38aca04d8e2310d94a7e42120b5ef919f5ba500ba1c709"
+  },
+  {
+   "path": "servo/m_1.3/S12b__fitted.json",
+   "size": 5780,
+   "sha256": "c40c8f29d4647a63ef84443b6e0c3cbc9f8fc7dc7890d08693b9fd1b75e5ae52"
+  },
+  {
+   "path": "servo/m_1.3/S12c__fitted.f64",
+   "size": 163200,
+   "sha256": "b62404e30c3fea6a44e99ec71b7664718f26f53ba2287304577f36ae4c988973"
+  },
+  {
+   "path": "servo/m_1.3/S12c__fitted.json",
+   "size": 5812,
+   "sha256": "fb66c2515c05b1826723f46fa1812b599c9747e315e53fa784222e704407be16"
+  },
+  {
+   "path": "servo/m_1.3/S14__fitted-torque_eps0p01.f64",
+   "size": 272000,
+   "sha256": "6870e7846ee23f86e5e1eaf6bca3172fd6d4ce32817c5faa61be23b150b868b1"
+  },
+  {
+   "path": "servo/m_1.3/S14__fitted-torque_eps0p01.json",
+   "size": 6066,
+   "sha256": "b93c6bff665a3335a44f2f96dc47c22a1b15b742219e3562c872fdf89f735fb8"
+  },
+  {
+   "path": "servo/m_1.3/S14__fitted-torque_eps0p03.f64",
+   "size": 272000,
+   "sha256": "3ef70f3fb61e82a7c993b0ce2c97ae69054c66cbfe8d01601576351e439770ed"
+  },
+  {
+   "path": "servo/m_1.3/S14__fitted-torque_eps0p03.json",
+   "size": 6066,
+   "sha256": "79852d26cb89cc988d0b32e73c9409f94a2da5e582b36e20b25fdd2c9bb186c5"
+  },
+  {
+   "path": "servo/params/a_1.2__equal.json",
+   "size": 17499,
+   "sha256": "f66fe673e162fb8017e752a62adf58c41c28f8b8b15ce7a2d1abae1238b06c3f"
+  },
+  {
+   "path": "servo/params/a_1.2__fitted.json",
+   "size": 17502,
+   "sha256": "847f45053618f9ec65314b30cfa885ddc1c5ffef8e544f8dbc3cc09389383796"
+  },
+  {
+   "path": "servo/params/a_1.2__measured.json",
+   "size": 17468,
+   "sha256": "028618cdeb5be78e3a26807dc7e5457cf2bcfe1eb18e2a7bb7d053317b2b69b2"
+  },
+  {
+   "path": "servo/params/a_1.2__no_delay.json",
+   "size": 17415,
+   "sha256": "466134addb7123c915ee8a72a772c846984005e339254dcbe06ac0286ec07e14"
+  },
+  {
+   "path": "servo/params/m_1.2__equal.json",
+   "size": 18437,
+   "sha256": "a6edd1141b2f20fdd446773a77e1d56af0a4212c1d7dd768dff6eb178e9808c3"
+  },
+  {
+   "path": "servo/params/m_1.2__fitted.json",
+   "size": 18440,
+   "sha256": "383bbb78fc86109dd46c0b9b57facf0c787434bd9b56b43f865f329f3561bdf8"
+  },
+  {
+   "path": "servo/params/m_1.2__measured.json",
+   "size": 18446,
+   "sha256": "d868948264e78d2d309dce9979dfcf6d5a1593c980ed1354084e4cc44c003095"
+  },
+  {
+   "path": "servo/params/m_1.2__no_delay.json",
+   "size": 18413,
+   "sha256": "d44bc4f0411aa1656d56e52410516b49dceb0b6359b3511b74d553edaee0aa57"
+  },
+  {
+   "path": "servo/params/m_1.3__equal.json",
+   "size": 18314,
+   "sha256": "a2bed1556933455c29c42078f4dbc9578d7c00d48b8a824b7a3f78a6d9999848"
+  },
+  {
+   "path": "servo/params/m_1.3__fitted.json",
+   "size": 18317,
+   "sha256": "c7a14ce883b8f876b0435c3139d9d6ced6308e726d609a0aac3d3ba772471c7d"
+  },
+  {
+   "path": "servo/params/m_1.3__measured.json",
+   "size": 18323,
+   "sha256": "f2541eb33692bae45e96dac45b18b9e2da717256a1035571646bf72207cb019d"
+  },
+  {
+   "path": "servo/params/m_1.3__no_delay.json",
+   "size": 18290,
+   "sha256": "043f30d9450bb0481b22c84b8fafebdbdf114aa0d831c34672beb4ef86decb6d"
+  }
+ ]
+}

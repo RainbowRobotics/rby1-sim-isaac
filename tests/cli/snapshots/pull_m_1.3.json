@@ -1,0 +1,26 @@
+{
+  "format": "rby1.sim.session-plan",
+  "format_version": "1.4",
+  "command": "pull",
+  "rby1_sim_version": "<rby1_sim version>",
+  "robot": {
+    "model": "m",
+    "version": "1.3"
+  },
+  "image": {
+    "engine": "isaac",
+    "ref": "example/rby1-sim-isaac:0.12.0-m_v1.3-isaac6.2.0",
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "pinned_ref": "example/rby1-sim-isaac:0.12.0-m_v1.3-isaac6.2.0@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "repo_tag": "sim-v1.0.0",
+    "core_version": "0.12.0",
+    "core_commit": "0000000",
+    "sdk_version": "0.10.2",
+    "isaac_version": "6.2.0"
+  },
+  "docker": [
+    "docker",
+    "pull",
+    "example/rby1-sim-isaac:0.12.0-m_v1.3-isaac6.2.0@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+}

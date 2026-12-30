@@ -1,0 +1,6 @@
+{
+  "joints": {
+    "right_arm_6": {"protection": {"trip_behavior": "brake"}},
+    "torso_3": {"protection": {"enabled": false}, "servo": {"kp": 1500.0}}
+  }
+}

@@ -1,0 +1,309 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+
+# What a GitHub-hosted runner can check without a GPU or Isaac Sim. The GPU release gates (P0 harness,
+# P1.14) run by hand on a development PC: tools/golden/harness.md.
+#
+# Every job runs as plain commands, so each can be reproduced locally from the same lines.
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+# a newer push to the same ref makes the run of the older one pointless
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Without an explicit shell a run: step is `bash -e {0}`, which has no pipefail: a failing command before a pipe
+# would not fail its step. `shell: bash` runs `bash --noprofile --norc -eo pipefail {0}`.
+defaults:
+  run:
+    shell: bash
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  lint:
+    name: lint (ruff, shellcheck, actionlint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # pinned so that a new linter release cannot turn CI red on its own
+      - run: python -m pip install ruff==0.17.8 shellcheck-py==0.12.0.1 actionlint-py==1.7.12.25
+      - run: ruff check --output-format=github .
+      # every severity (unquoted expansions are only "info"); SC1091 only says a sourced file was not followed
+      - run: git ls-files -z '*.sh' | xargs -0 shellcheck --exclude=SC1091
+      # The launch scripts promise bash 3.2 (macOS /bin/bash): parse them with it. tests/launch runs them under
+      # the runner's bash; shellcheck does not know bash versions.
+      - name: Launch scripts parse under bash 3.2
+        env:
+          BASH32_IMAGE: bash:3.2@sha256:cf0cad9724a4ef6abc3a94e83bb3b7622770ed3063f4a4827339c0ab62d2b643
+        run: >-
+          docker run --rm --network none -v "$PWD:/w:ro" -w /w "$BASH32_IMAGE"
+          bash -c 'for f in docker/*.sh docker/lib/*.sh; do bash -n "$f" || exit 1; done'
+      - run: actionlint -color
+
+  unit:
+    name: unit (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.10 is the oldest Python the package supports (pyproject requires-python), 3.12 the one of Isaac Sim 6
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The servo goldens regenerate from the 4bb8828 sources and the last P1 package servo in git history
+          # (tests/golden/conftest.py); a depth-1 clone would skip them.
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      # codec, link on ephemeral ports, registry, release, shims, import boundaries, servo goldens (P0.04/P0.05
+      # and the P1.13 regression: regeneration from the git-history servo sources and the replay through
+      # tools/golden/reference_servo.py), GPU-harness units and the CI checks themselves. The C++ codec
+      # cross-check is skipped here and runs in codec-cpp. RBY1_SIM_REQUIRE_GIT_HISTORY turns a missing servo
+      # source into a failure instead of a skip.
+      - run: RBY1_SIM_REQUIRE_GIT_HISTORY=1 python -m pytest -ra
+
+  cli-hosts:
+    name: rby1-sim command on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # P3.08: the host command plans sessions where Isaac Sim's window cannot open (it forces headless there).
+        # Linux runs the same tests in unit.
+        os: [macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # the host install: the package (standard library, tomli, numpy) and pytest, nothing of the dev extra
+      - run: python -m pip install -e . pytest
+      - run: rby1-sim run --dry-run
+      - run: rby1-sim run --dry-run --model m_v1.3 --gripper --session ci --sdk-port 50681
+      - run: rby1-sim pull --dry-run --model m_v1.2
+      - name: A misspelled command and a misspelled flag exit 2 (DEC-08)
+        run: |
+          set +e
+          rby1-sim rnu; test $? -eq 2 || exit 1
+          rby1-sim run --dry-runn; test $? -eq 2 || exit 1
+      # Hosted runners have no engine image (and macOS/Windows no Docker), so checks fail: exit 3 with a
+      # complete document is the expected result there, exit 0 on a host that has everything.
+      - name: doctor prints its JSON document and exits 0 or 3
+        run: |
+          set +e
+          rby1-sim doctor --json > doctor.json; code=$?
+          test $code -eq 0 -o $code -eq 3 || exit 1
+          python -c "import json; d = json.load(open('doctor.json')); assert d['format'] == 'rby1.sim.doctor' and d['checks'], d"
+      - run: python -m pytest -ra tests/cli
+
+  reset-sdk:
+    name: simulator reset against the real rby1-sdk client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,sdk]"
+      # P1.08: a fake Core gRPC server records every call, so "never powers off a foreign Core" is checked on
+      # the wire. RBY1_SIM_REQUIRE_SDK turns a missing client into a failure instead of a skip.
+      - run: RBY1_SIM_REQUIRE_SDK=1 python -m pytest -ra tests/reset
+
+  codec-cpp:
+    name: codec bit-exact against the rby1-sdk C++ codec
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - id: sdk
+        run: python tools/ci/sdk_pin.py --github-output
+      # only the two protocol files are compiled; the header includes export.h
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RainbowRobotics/rby1-sdk
+          ref: ${{ steps.sdk.outputs.commit }}
+          path: _deps/rby1-sdk
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /include/rby1-sdk/export.h
+            /include/rby1-sdk/net/real_time_control_protocol.h
+            /src/net/real_time_control_protocol.cpp
+      - name: Check the rby1-sdk checkout is the pinned commit
+        env:
+          EXPECTED: ${{ steps.sdk.outputs.commit }}
+        run: test "$(git -C _deps/rby1-sdk rev-parse HEAD)" = "$EXPECTED"
+      - run: tools/codec/cpp_crosscheck/run.sh _deps/rby1-sdk -ra
+
+  assets:
+    name: assets match the rby1-sdk URDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # the sync tool needs only pxr and numpy; the pin helper needs only the standard library and src/
+      - run: python -m pip install usd-core numpy
+      - id: sdk
+        run: python tools/ci/sdk_pin.py --github-output
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RainbowRobotics/rby1-sdk
+          ref: ${{ steps.sdk.outputs.commit }}
+          path: _deps/rby1-sdk
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /models/*/urdf/*.urdf
+      - name: Check the rby1-sdk checkout is the pinned commit
+        env:
+          EXPECTED: ${{ steps.sdk.outputs.commit }}
+        run: test "$(git -C _deps/rby1-sdk rev-parse HEAD)" = "$EXPECTED"
+      # --check exits 1 on any difference, including a stale assets/robots/urdf_names.json (the names the offline
+      # layer tests rely on). The tool skips a USD that is missing, so every target must also be reported
+      # identical. No pipe, so the exit status does not depend on the shell's pipefail.
+      - name: Compare every USD target with the URDF
+        run: |
+          status=0
+          python tools/sync_urdf_to_usd.py --check --sdk-dir _deps/rby1-sdk > sync.log || status=$?
+          cat sync.log
+          targets=$(python -c 'import sys; sys.path.insert(0, "tools"); import sync_urdf_to_usd; print(len(sync_urdf_to_usd.TARGETS))')
+          identical=$(grep -c ': identical (' sync.log || true)
+          echo "sync_urdf_to_usd exit $status, $identical of $targets USD targets identical"
+          if [ "$status" -ne 0 ] || [ "$identical" -ne "$targets" ]; then exit 1; fi
+      # The gate itself (P5.05): a mass edited by hand into urdf.usda (a value the URDF does not give) or into the
+      # frozen base (a value shadowed by urdf.usda, caught by the layer check) must turn --check red.
+      - name: The check fails on an injected mass
+        run: |
+          for layer in urdf.usda robot.usd; do
+            rm -rf _injected && cp -R assets _injected
+            python - "_injected/robots/a/1.2/isaac/$layer" <<'EOF'
+          import sys
+          from pxr import Sdf
+          layer = Sdf.Layer.FindOrOpen(sys.argv[1])
+          prim = layer.GetPrimAtPath("/RBY1_A_v1_2/link_torso_5")
+          mass = prim.attributes.get("physics:mass") or Sdf.AttributeSpec(prim, "physics:mass", Sdf.ValueTypeNames.Float)
+          mass.default = 99.0
+          layer.Save()
+          EOF
+            if python tools/sync_urdf_to_usd.py --check --sdk-dir _deps/rby1-sdk --assets-dir _injected > injected.log; then
+              cat injected.log
+              echo "--check passed with a mass injected into $layer"
+              exit 1
+            fi
+            grep -E 'DIFFERENT|LAYER PROBLEMS' injected.log
+          done
+
+  mujoco:
+    name: MuJoCo plant against Core's physics dumps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # the mujoco extra pins the MuJoCo version built into Core (DEC-11); tests/mujoco_plant checks the installed one
+      - run: python -m pip install -e ".[dev,mujoco]"
+      # every pin of the rby1-sdk commit agrees, so the fetch below reads the MJCF of the release pin
+      - run: python tools/ci/sdk_pin.py
+      # P4.01: the host path itself, a sparse fetch of models/*/mujoco/ at the pinned commit
+      - run: python -m rby1_sim.mujoco.sdk_models --dest _deps/rby1-sdk
+      # P4.01 load and bind, P4.02 bit-for-bit parity with Core's --dump-physics of all eight variants, P4.06 guard.
+      # RBY1_SIM_REQUIRE_MUJOCO turns a missing mujoco package or checkout into a failure instead of a skip.
+      - run: RBY1_SIM_REQUIRE_MUJOCO=1 RBY1_SIM_SDK_DIR=_deps/rby1-sdk python -m pytest -ra tests/mujoco_plant
+
+  release-consistency:
+    name: release.toml and its derived files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # docker/release.env, the README image table and the [assets] sha256 pins
+      - run: PYTHONPATH=src python -m rby1_sim.release --check
+      # the rby1-sdk commit of the asset sync tool is the release pin
+      - run: python tools/ci/sdk_pin.py
+      # P3.05: the vendored control JSON schema and fixtures are unchanged copies of Core's
+      - run: python tools/ci/control_snapshot.py
+      # P1.15: relative links of every Markdown file resolve; CHANGELOG.md agrees with the package version
+      - run: python tools/ci/check_docs.py
+      # P3.01: the vendored plant protocol snapshot matches its sha256 pins and passes its own test vectors.
+      # The byte comparison with Core needs the private Core repository; see DEC-67.
+      - run: python tools/ci/plant_protocol_snapshot.py check
+
+  public-boundary:
+    name: public boundary (tracked file content)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # pxr decodes the USD layers: a binary crate file compresses its strings, so a raw scan alone misses repeats
+      - run: python -m pip install usd-core
+      # file contents only; commit authors are not checked (DEC-27)
+      - run: python tools/ci/public_boundary.py
+
+  # Not marked continue-on-error: a release needs it green (docs/RELEASING.md).
+  license:
+    name: license files and SPDX headers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python tools/ci/check_license.py

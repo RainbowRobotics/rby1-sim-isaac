@@ -1,0 +1,277 @@
+{
+  "contract": "rby1.sim.control",
+  "note": "Byte-identical snapshot of the control JSON schema and its shared test fixtures, owned by rby1 Core (private repository, directory core/sim/control; images install the schema in <exe_dir>/sim/control/schema/). Do not edit the files; take a new snapshot with tools/ci/control_snapshot.py --update.",
+  "source_commit": "44330c6ab34888cf6f9326c19ebb96197e1c27b2",
+  "files": [
+    {
+      "path": "src/rby1_sim/models/control_contract/rby1.sim.control.v1.schema.json",
+      "source": "schema/rby1.sim.control.v1.schema.json",
+      "sha256": "6a4c13fc707d7bc324314b8438bfa29e93b3ce2e71598baf556dbda0ffdd85d0"
+    },
+    {
+      "path": "tests/control/fixtures/canonical_vectors.json",
+      "source": "tests/fixtures/canonical_vectors.json",
+      "sha256": "dbbd0780377a49c7f4a30a54d3bea1cb0833f942f0167e23e6973e332a08537b"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/delay_beyond_ring.json",
+      "source": "tests/fixtures/invalid/delay_beyond_ring.json",
+      "sha256": "f8473761f1898b21e2b4890a1002992742b5ccfb9f982ae1ddce7b254166d209"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/duplicate_key.json",
+      "source": "tests/fixtures/invalid/duplicate_key.json",
+      "sha256": "1dc2a1bb2e5aded673c35422cedabf6f8d7db128e1803813e6e1e8ea745a5ee6"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/firmware_threshold_key.json",
+      "source": "tests/fixtures/invalid/firmware_threshold_key.json",
+      "sha256": "7e43c4e71101c287e31addc7fd3fc5e0f5f9ebd48cdf9f17535bda918ace0e2f"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/float32_integer_not_exact.json",
+      "source": "tests/fixtures/invalid/float32_integer_not_exact.json",
+      "sha256": "661e60e0a883058afaed4a81ba368e328ff1814eb0302f263de7db5bf6467e22"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/float32_not_exact.json",
+      "source": "tests/fixtures/invalid/float32_not_exact.json",
+      "sha256": "a1a03418931de55807a694a77d9f974b9beb6d4c3d93a95e0d96f90edb283c9a"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/friction_physx_alias.json",
+      "source": "tests/fixtures/invalid/friction_physx_alias.json",
+      "sha256": "25f00eeaf19171bf47054fdaa2dc10f844e8f007face91cc5b4ec96dbef0dab6"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/huge_major_version.json",
+      "source": "tests/fixtures/invalid/huge_major_version.json",
+      "sha256": "c08bd89f97d4144e9360d1396f699e65d6f7dcbdb9bfa86475d5c39621083b40"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/integer_overflow.json",
+      "source": "tests/fixtures/invalid/integer_overflow.json",
+      "sha256": "8bc38ecf52cdd2dfaf76abf31c4a97a4a2661e368f50dbfa8ad027429764ff1f"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/joint_missing.json",
+      "source": "tests/fixtures/invalid/joint_missing.json",
+      "sha256": "415ce63bc99ae06cc5f83dafe24db207e70c1ea969f227d66132ea121ecabfa7"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/joint_of_other_family.json",
+      "source": "tests/fixtures/invalid/joint_of_other_family.json",
+      "sha256": "76f28df32200b14f85587ebb7dc1a7825a949efd494e490b3cbf9498e8fb25eb"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/joint_order_short.json",
+      "source": "tests/fixtures/invalid/joint_order_short.json",
+      "sha256": "713a900289cb51bed71a99514a2f79e482cd7f486cdecd3e05016c5628c4fc69"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/joint_order_swapped.json",
+      "source": "tests/fixtures/invalid/joint_order_swapped.json",
+      "sha256": "be39a7be2b044354c1125f330a748c4c6b102f035d737d90cbd962b96d7ff347"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/lone_surrogate.json",
+      "source": "tests/fixtures/invalid/lone_surrogate.json",
+      "sha256": "0a6afddb22770adb4f2398880e440e5aeba92198fdef545035315c80c17fb4c1"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/major_version.json",
+      "source": "tests/fixtures/invalid/major_version.json",
+      "sha256": "b347b60dd0be2a8276e140ca59b960291ad4f29c579d26f8778b055c662ff19f"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/malformed_version.json",
+      "source": "tests/fixtures/invalid/malformed_version.json",
+      "sha256": "baac4d51f143e8793b8c47ef96db221aab584154d60fae44a12e12a8d29efc4d"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/missing_physics_key.json",
+      "source": "tests/fixtures/invalid/missing_physics_key.json",
+      "sha256": "7fad36b45f4cc389735c08b37f85c2ca97ac05eba0c906bc6289439f9a4bae1a"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/nan_literal.json",
+      "source": "tests/fixtures/invalid/nan_literal.json",
+      "sha256": "d764a26b9d204798763c48136382953e1f3026761d366100e1ddb6ade37e8b9a"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/negative_delay.json",
+      "source": "tests/fixtures/invalid/negative_delay.json",
+      "sha256": "f96cd2a5396d65fb29ab4757ac3d4eb510d4076cb71b6647ddd168c783c2866e"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/negative_kp.json",
+      "source": "tests/fixtures/invalid/negative_kp.json",
+      "sha256": "be2b6fb8f1a2c8c4c344b1fee3640ec16473eddc11d82a6346e9625c397d0dcd"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/newer_minor_version.json",
+      "source": "tests/fixtures/invalid/newer_minor_version.json",
+      "sha256": "3e2d82f14aaabd3cbafd8525b1340dc98e9be4a83daae9519c6194454725cffa"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/number_overflow.json",
+      "source": "tests/fixtures/invalid/number_overflow.json",
+      "sha256": "b20ef779a2526974bb187489efef8d1f5cf3183fcf92f387643baffa52c265c5"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/observation_bad_enum.json",
+      "source": "tests/fixtures/invalid/observation_bad_enum.json",
+      "sha256": "8f8d2bdbbee6af9d41931d2065deccc0e21fc695e6f3766e0ea0697ef1c66abc"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/other_tick.json",
+      "source": "tests/fixtures/invalid/other_tick.json",
+      "sha256": "ae2ae3b3ecf8e6e35301a89c930161af6bac578df3371ec28e5c561afa63ee0e"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/pid_integral_key.json",
+      "source": "tests/fixtures/invalid/pid_integral_key.json",
+      "sha256": "17acbe3ea71614d33f93874fb9f3f3694d1b89969e0260a26629e1d325ce55aa"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/private_key_installed.json",
+      "source": "tests/fixtures/invalid/private_key_installed.json",
+      "sha256": "00c660cd63c66956f60a0a020241780f2da9c5af9d7461ce1554891c7cfa7956"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/python_group_name.json",
+      "source": "tests/fixtures/invalid/python_group_name.json",
+      "sha256": "94c72cc7a36a8273e4ba499c8438b2bc560bae83bfbf89b3b2971a230f89f888"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/trip_behavior_bad_enum.json",
+      "source": "tests/fixtures/invalid/trip_behavior_bad_enum.json",
+      "sha256": "9b669ed29a9517af85a2727db29259af8a737c2cba2f90dd4f0df3ab9385df97"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/unknown_top_level_key.json",
+      "source": "tests/fixtures/invalid/unknown_top_level_key.json",
+      "sha256": "621a7870e25a85a20fcf24266459f06c3fb0a7dcade745ad6d32f98d5c1c1212"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/version_not_in_family.json",
+      "source": "tests/fixtures/invalid/version_not_in_family.json",
+      "sha256": "6b0a18df58cfc003037b3ed5dbc8eefcaa9ea4243bd88ff6e1da388919fddae0"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/wrong_type.json",
+      "source": "tests/fixtures/invalid/wrong_type.json",
+      "sha256": "a5921d94d4288cddf241921dadbb2e6c494021f4867f7cbd145e63aa5a44574a"
+    },
+    {
+      "path": "tests/control/fixtures/invalid/zero_torque_limit.json",
+      "source": "tests/fixtures/invalid/zero_torque_limit.json",
+      "sha256": "f90f3ac7c7f77ba534b76c8111ebc29601df4d3d3a10b0c04b234aebd311e7f0"
+    },
+    {
+      "path": "tests/control/fixtures/manifest.json",
+      "source": "tests/fixtures/manifest.json",
+      "sha256": "630d1ba7f4457876966b5262d590862e18c57a3795e2244e1934c07540f685de"
+    },
+    {
+      "path": "tests/control/fixtures/merge_patch_rfc7386.json",
+      "source": "tests/fixtures/merge_patch_rfc7386.json",
+      "sha256": "8e2232a737161ff36844dbaf2cf3764eb0207347036e17b2c2eff6178877a59b"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/golden_replay.json",
+      "source": "tests/fixtures/overrides/golden_replay.json",
+      "sha256": "8659931092d622fb564bdcd9853451fcf41b95ed771ee67a5a803c92e5b35e90"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/identity_key.json",
+      "source": "tests/fixtures/overrides/identity_key.json",
+      "sha256": "8c9f1e7480267a95babe33ab8d73dddc1e59e4c5152b4223a3232f3f3861e7a1"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/joint_test_config.json",
+      "source": "tests/fixtures/overrides/joint_test_config.json",
+      "sha256": "c00edefda4f82d267f93da30f30e0d38617d33c9594b141695b74d921c2280a0"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/not_an_object.json",
+      "source": "tests/fixtures/overrides/not_an_object.json",
+      "sha256": "657285512f508594cb66aebafeccc2a112e45a4bcca9ff34764778f30d256d63"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/protection_off.json",
+      "source": "tests/fixtures/overrides/protection_off.json",
+      "sha256": "146bdd224548836d51caf6955aee133bc55740741864899fc340b5de2570a04c"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/remove_required.json",
+      "source": "tests/fixtures/overrides/remove_required.json",
+      "sha256": "70c3fce6e2dc59095717c6265dd2891822d988bf2247705232d07fe4991096ba"
+    },
+    {
+      "path": "tests/control/fixtures/overrides/unknown_key.json",
+      "source": "tests/fixtures/overrides/unknown_key.json",
+      "sha256": "34dd8b7741e67396526f61379a4f9e82a53d481185d20c1d7166532c879ff1a7"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/expected_override_arm_wrist.json",
+      "source": "tests/fixtures/sysid/expected_override_arm_wrist.json",
+      "sha256": "41adc5f2554bc3cdc42b4d1480e8bfd8d7ee780d7d7e66b341e23f02960352fb"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/expected_override_assumed_base.json",
+      "source": "tests/fixtures/sysid/expected_override_assumed_base.json",
+      "sha256": "709dec97ab2dc6fbc786c2a891afa7e684e7ad37b87a87388294f0e0c16f0d98"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/expected_override_default.json",
+      "source": "tests/fixtures/sysid/expected_override_default.json",
+      "sha256": "86b146c9e6fe10e96ba66f6dc49f478cd1d4c1672819ead2ac2ec71f42c16e2f"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/expected_override_kd_sim_delays.json",
+      "source": "tests/fixtures/sysid/expected_override_kd_sim_delays.json",
+      "sha256": "46f8f74bea75f70e1f3e205b95372e5f2ab59685be521efe97b2ec00404a3917"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/identified_params.arm_wrist.test.json",
+      "source": "tests/fixtures/sysid/identified_params.arm_wrist.test.json",
+      "sha256": "83bcf45f878c058ee8e3b40abf78cc6e6449dcbb0d6dd8268bd93909aaa50b0c"
+    },
+    {
+      "path": "tests/control/fixtures/sysid/identified_params.test.json",
+      "source": "tests/fixtures/sysid/identified_params.test.json",
+      "sha256": "791a2e61e55d048fbc846186517d381906fe1c51f5294e36097be526cb43bbd7"
+    },
+    {
+      "path": "tests/control/fixtures/valid/full_m_1.3.json",
+      "source": "tests/fixtures/valid/full_m_1.3.json",
+      "sha256": "1967d9ac84bbb2785ee130f27f64745d855829ae9483c21ef1e94d80eacd4ee6"
+    },
+    {
+      "path": "tests/control/fixtures/valid/minimal_a_1.0.json",
+      "source": "tests/fixtures/valid/minimal_a_1.0.json",
+      "sha256": "0cb081cf7b6386d9ca5f78653816f3f8ba03f66c3b1d2fca8f449f1f5c4a6f9d"
+    },
+    {
+      "path": "tests/control/fixtures/valid/minimal_a_1.2.json",
+      "source": "tests/fixtures/valid/minimal_a_1.2.json",
+      "sha256": "d928b9986606d53e1530326b6ef355f64f7198270d6b07678d67be7000a88a7c"
+    },
+    {
+      "path": "tests/control/fixtures/valid/minimal_a_1.2_explicit_defaults.json",
+      "source": "tests/fixtures/valid/minimal_a_1.2_explicit_defaults.json",
+      "sha256": "39cb7a5b80d37fceab8b553d9820bbb8a38cdf9442ed46e20e9eaed509df2968"
+    },
+    {
+      "path": "tests/control/fixtures/valid/minimal_a_1.2_integer_literals.json",
+      "source": "tests/fixtures/valid/minimal_a_1.2_integer_literals.json",
+      "sha256": "3bbb7ab5f0500f23bfcb301face358c4c964878b57a6785305d96779e75bee34"
+    },
+    {
+      "path": "tests/control/fixtures/valid/minimal_ub_1.0.json",
+      "source": "tests/fixtures/valid/minimal_ub_1.0.json",
+      "sha256": "8a989c746b1f054d80721081e9b4d730d4dc8c43364769a803114750a838cd42"
+    }
+  ]
+}

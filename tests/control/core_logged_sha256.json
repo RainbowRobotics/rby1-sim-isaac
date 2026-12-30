@@ -1,0 +1,137 @@
+{
+  "note": "Effective sha256 values logged by rby1 Core app_main (isaac mode, Model M v1.3 build of Core commit 45ef6ef0d4da, 2026-12-20, line '[App] Control JSON: ... (effective sha256 ...)') for these documents (sysid_override_*: the identified overrides of Core's sysid fixtures, which carry non-public provenance keys). Test data, not robot parameters. 'effective': Core read the effective document the plant wrote (EffectiveControl.core_arguments); 'core-merge': Core merged the single override itself.",
+  "robot": "m",
+  "model_version": "1.3",
+  "cases": [
+    {
+      "id": "fixture_full",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [],
+      "core_runs": [
+        "file"
+      ],
+      "core_sha256": "33f6e9a7d3d2c79dddeb07626ac73548addc494ea6948558b8e7b5f91f503c26"
+    },
+    {
+      "id": "fixture_protection_off",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\n  \"protection\": {\n    \"enabled\": false\n  }\n}\n"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "87eccd621818cc074abf802cc6d0eaaa647680cf84b919d06d0eac2c2428122e"
+    },
+    {
+      "id": "fixture_observation_firmware",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\"observation\": {\"current\": \"firmware\"}}"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "d1439737b5d7ee690dc6c5f53cea31217097470bc5cf5ca49dba652e3b82fcbc"
+    },
+    {
+      "id": "fixture_joint_test_config",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\n  \"joints\": {\n    \"right_arm_6\": {\"protection\": {\"trip_behavior\": \"brake\"}},\n    \"torso_3\": {\"protection\": {\"enabled\": false}, \"servo\": {\"kp\": 1500.0}}\n  }\n}\n"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "d8016ee64ea059c0ff68fdd0e4d92daeaeed730259c53abad705c3902720cac4"
+    },
+    {
+      "id": "fixture_spelling",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\"pd_velocity_window\": 1.0, \"friction\": {\"model\": \"engine\", \"velocity_eps\": 3e-2}, \"joints\": {\"torso_1\": {\"servo\": {\"kp\": 4.0e3}}}}"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "5c9f682bdaf7f56dbccf1f4113d07de0a62117788f297b9dbb7790e970d9e9dc"
+    },
+    {
+      "id": "fixture_unicode_note",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\"provenance\": {\"note\": \"caf\\u00e9 / \\u0001 \\ud55c \\\"q\\\" \\\\ \\t tab\"}}"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "3837fa6b006c2cf79b6ed6dc0d34a2ab0525ba450d34152034490b01bc8040bc"
+    },
+    {
+      "id": "fixture_delete_recreate",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\"observation\": null}",
+        "{\"observation\": {\"current\": \"ideal\"}}"
+      ],
+      "core_runs": [
+        "effective"
+      ],
+      "core_sha256": "205f18cd63e615b3cebb0dd8841c876d3a0ed01ec66ed392f891b06e2b76bbe8"
+    },
+    {
+      "id": "fixture_three_layers",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\"joints\": {\"right_arm_6\": {\"physics\": {\"armature\": 0.125}}}}",
+        "{\"protection\": {\"enabled\": false}}",
+        "{\"joints\": {\"right_arm_6\": {\"physics\": {\"armature\": 0.1}}, \"head_0\": {\"servo\": {\"kd\": 1e-7}}}}"
+      ],
+      "core_runs": [
+        "effective"
+      ],
+      "core_sha256": "1aa36f3c485e3f2413cbe71ccba355b46a60f6d51ee7c0595e29cdd47b4de346"
+    },
+    {
+      "id": "sysid_override_arm_wrist",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\n  \"joints\": {\n    \"right_arm_4\": {\"servo\": {\"kp\": 150.5}, \"physics\": {\"armature\": 0.25, \"static_friction\": 1.75, \"dynamic_friction\": 1.75, \"viscous_friction\": 3.5}},\n    \"right_arm_5\": {\"servo\": {\"kp\": 150.5}, \"physics\": {\"armature\": 0.25, \"static_friction\": 1.75, \"dynamic_friction\": 1.75, \"viscous_friction\": 3.5}},\n    \"left_arm_4\": {\"servo\": {\"kp\": 150.5}, \"physics\": {\"armature\": 0.25, \"static_friction\": 1.75, \"dynamic_friction\": 1.75, \"viscous_friction\": 3.5}},\n    \"left_arm_5\": {\"servo\": {\"kp\": 150.5}, \"physics\": {\"armature\": 0.25, \"static_friction\": 1.75, \"dynamic_friction\": 1.75, \"viscous_friction\": 3.5}}\n  },\n  \"provenance\": {\"source\": \"identified\", \"identification\": {\"result_sha256\": \"83bcf45f878c058ee8e3b40abf78cc6e6449dcbb0d6dd8268bd93909aaa50b0c\", \"tool\": \"test\"}}\n}\n"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "f4e3546808a5a178d58759ac31cb1552744adb0d22e7024ae4a3f021538eb7e4"
+    },
+    {
+      "id": "sysid_override_default",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\n  \"joints\": {\n    \"torso_0\": {\"servo\": {\"kp\": 1234.5}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"torso_1\": {\"servo\": {\"kp\": 1234.5}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"torso_2\": {\"servo\": {\"kp\": 1234.5}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"right_arm_3\": {\"servo\": {\"kp\": 543.25, \"torque_limit\": 45.0}, \"physics\": {\"armature\": 0.375, \"static_friction\": 2.5, \"dynamic_friction\": 2.5, \"viscous_friction\": 4.5}},\n    \"right_arm_6\": {\"servo\": {\"kp\": 321.0}, \"physics\": {\"armature\": 0.3, \"static_friction\": 4.0, \"dynamic_friction\": 4.0}},\n    \"left_arm_3\": {\"servo\": {\"kp\": 543.25, \"torque_limit\": 45.0}, \"physics\": {\"armature\": 0.375, \"static_friction\": 2.5, \"dynamic_friction\": 2.5, \"viscous_friction\": 4.5}},\n    \"left_arm_6\": {\"servo\": {\"kp\": 321.0}, \"physics\": {\"armature\": 0.3, \"static_friction\": 4.0, \"dynamic_friction\": 4.0}}\n  },\n  \"provenance\": {\"source\": \"identified\", \"identification\": {\"result_sha256\": \"791a2e61e55d048fbc846186517d381906fe1c51f5294e36097be526cb43bbd7\", \"tool\": \"test\"}}\n}\n"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "1acecd96c1a6119de41b14f30ae6244d917b33b7e032bb3eab405be3a6f22e4c"
+    },
+    {
+      "id": "sysid_override_kd_sim_delays",
+      "base": "fixtures/valid/full_m_1.3.json",
+      "overrides": [
+        "{\n  \"joints\": {\n    \"torso_0\": {\"servo\": {\"kp\": 1234.5, \"kd\": 35.5, \"command_delay_ticks\": 7, \"feedforward_delay_ticks\": 7}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"torso_1\": {\"servo\": {\"kp\": 1234.5, \"kd\": 35.5, \"command_delay_ticks\": 7, \"feedforward_delay_ticks\": 7}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"torso_2\": {\"servo\": {\"kp\": 1234.5, \"kd\": 35.5, \"command_delay_ticks\": 7, \"feedforward_delay_ticks\": 7}, \"physics\": {\"armature\": 12.25, \"static_friction\": 8.5, \"dynamic_friction\": 8.5, \"viscous_friction\": 90.0}},\n    \"right_arm_3\": {\"servo\": {\"kp\": 543.25, \"torque_limit\": 45.0, \"kd\": 5.5, \"command_delay_ticks\": 8, \"feedforward_delay_ticks\": 8}, \"physics\": {\"armature\": 0.375, \"static_friction\": 2.5, \"dynamic_friction\": 2.5, \"viscous_friction\": 4.5}},\n    \"right_arm_6\": {\"servo\": {\"kp\": 321.0, \"kd\": 1.5, \"command_delay_ticks\": 9, \"feedforward_delay_ticks\": 9}, \"physics\": {\"armature\": 0.3, \"static_friction\": 4.0, \"dynamic_friction\": 4.0}},\n    \"left_arm_3\": {\"servo\": {\"kp\": 543.25, \"torque_limit\": 45.0, \"kd\": 5.5, \"command_delay_ticks\": 8, \"feedforward_delay_ticks\": 8}, \"physics\": {\"armature\": 0.375, \"static_friction\": 2.5, \"dynamic_friction\": 2.5, \"viscous_friction\": 4.5}},\n    \"left_arm_6\": {\"servo\": {\"kp\": 321.0, \"kd\": 1.5, \"command_delay_ticks\": 9, \"feedforward_delay_ticks\": 9}, \"physics\": {\"armature\": 0.3, \"static_friction\": 4.0, \"dynamic_friction\": 4.0}}\n  },\n  \"provenance\": {\"source\": \"identified\", \"identification\": {\"result_sha256\": \"791a2e61e55d048fbc846186517d381906fe1c51f5294e36097be526cb43bbd7\", \"tool\": \"test\"}}\n}\n"
+      ],
+      "core_runs": [
+        "effective",
+        "core-merge"
+      ],
+      "core_sha256": "5d56f84588e42ffa87a417ddef97f79313b779d892df61e7beb533d1a0b42dba"
+    }
+  ]
+}

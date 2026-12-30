@@ -1,0 +1,410 @@
+#usda 1.0
+(
+    doc = "RB-Y1 Model M v1.3: mass, center of mass, inertia and joint limits of the rby1-sdk URDF (models/rby1m/urdf/model_v1.3.urdf). Written by tools/sync_urdf_to_usd.py; do not edit by hand."
+    metersPerUnit = 1
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+over "RBY1_M_v1_3"
+{
+    over "base"
+    {
+        point3f physics:centerOfMass = (-0.05361531, -0.00279946, 0.13500266)
+        float3 physics:diagonalInertia = (2.5378253, 4.377031, 5.931908)
+        float physics:mass = 89.66044
+        quatf physics:principalAxes = (0.9986068, 0.0047538946, 0.05243452, -0.0035253305)
+    }
+
+    over "link_torso_0"
+    {
+        point3f physics:centerOfMass = (-0.09350012, 0.00306558, 4.6e-7)
+        float3 physics:diagonalInertia = (0.009000791, 0.013696949, 0.01757117)
+        float physics:mass = 2.19
+        quatf physics:principalAxes = (0.7353151, 0.000010608407, -0.0000047586427, -0.6777254)
+    }
+
+    over "joints"
+    {
+        over "torso_0"
+        {
+            float physics:lowerLimit = -15
+            float physics:upperLimit = 15
+        }
+
+        over "torso_1"
+        {
+            float physics:lowerLimit = -30
+            float physics:upperLimit = 90
+        }
+
+        over "torso_2"
+        {
+            float physics:lowerLimit = -140
+            float physics:upperLimit = 80
+        }
+
+        over "torso_3"
+        {
+            float physics:lowerLimit = -45
+            float physics:upperLimit = 90
+        }
+
+        over "torso_4"
+        {
+            float physics:lowerLimit = -30
+            float physics:upperLimit = 30
+        }
+
+        over "torso_5"
+        {
+            float physics:lowerLimit = -170
+            float physics:upperLimit = 170
+        }
+
+        over "head_0"
+        {
+            float physics:lowerLimit = -170
+            float physics:upperLimit = 170
+        }
+
+        over "head_1"
+        {
+            float physics:lowerLimit = -120
+            float physics:upperLimit = 120
+        }
+
+        over "left_arm_0"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "left_arm_1"
+        {
+            float physics:lowerLimit = -0.99999994
+            float physics:upperLimit = 180
+        }
+
+        over "left_arm_2"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "left_arm_3"
+        {
+            float physics:lowerLimit = -149.99998
+            float physics:upperLimit = 0.99999994
+        }
+
+        over "left_arm_4"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "left_arm_5"
+        {
+            float physics:lowerLimit = -50
+            float physics:upperLimit = 50
+        }
+
+        over "left_arm_6"
+        {
+            float physics:lowerLimit = -90
+            float physics:upperLimit = 90
+        }
+
+        over "right_arm_0"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "right_arm_1"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 0.99999994
+        }
+
+        over "right_arm_2"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "right_arm_3"
+        {
+            float physics:lowerLimit = -149.99998
+            float physics:upperLimit = 0.99999994
+        }
+
+        over "right_arm_4"
+        {
+            float physics:lowerLimit = -180
+            float physics:upperLimit = 180
+        }
+
+        over "right_arm_5"
+        {
+            float physics:lowerLimit = -50
+            float physics:upperLimit = 50
+        }
+
+        over "right_arm_6"
+        {
+            float physics:lowerLimit = -90
+            float physics:upperLimit = 90
+        }
+
+        over "gripper_finger_r1"
+        {
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 0.05
+        }
+
+        over "gripper_finger_r2"
+        {
+            float physics:lowerLimit = -0.05
+            float physics:upperLimit = 0
+        }
+
+        over "gripper_finger_l1"
+        {
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 0.05
+        }
+
+        over "gripper_finger_l2"
+        {
+            float physics:lowerLimit = -0.05
+            float physics:upperLimit = 0
+        }
+    }
+
+    over "link_torso_1"
+    {
+        point3f physics:centerOfMass = (0.00727385, -0.01701364, 0.06564474)
+        float3 physics:diagonalInertia = (0.03343464, 0.1421047, 0.15063335)
+        float physics:mass = 9.954
+        quatf physics:principalAxes = (-0.022044275, -0.6749421, 0.05339017, 0.7356064)
+    }
+
+    over "link_torso_2"
+    {
+        point3f physics:centerOfMass = (0.00650341, -0.01765522, 0.0552474)
+        float3 physics:diagonalInertia = (0.031753205, 0.12451821, 0.13046499)
+        float physics:mass = 10.077
+        quatf physics:principalAxes = (-0.017785855, -0.6728547, 0.063891634, 0.7367958)
+    }
+
+    over "link_torso_3"
+    {
+        point3f physics:centerOfMass = (-0.00578688, -0.01723323, 0.00005661)
+        float3 physics:diagonalInertia = (0.009122566, 0.010381476, 0.010480078)
+        float physics:mass = 4.592
+        quatf physics:principalAxes = (0.97754633, 0.06967847, -0.013131477, -0.19843285)
+    }
+
+    over "link_torso_4"
+    {
+        point3f physics:centerOfMass = (-0.09057471, 0.00005022, 0.02506847)
+        float3 physics:diagonalInertia = (0.011499335, 0.030182464, 0.03036398)
+        float physics:mass = 5.48
+        quatf physics:principalAxes = (-0.016601114, 0.9530406, 0.0046079415, 0.30235204)
+    }
+
+    over "link_torso_5"
+    {
+        point3f physics:centerOfMass = (-0.02348446, 0.00034775, -0.02659367)
+        float3 physics:diagonalInertia = (0.17554154, 0.21485549, 0.2520119)
+        float physics:mass = 14.97
+        quatf physics:principalAxes = (0.0084209535, 0.79860806, 0.003040788, -0.6017848)
+    }
+
+    over "link_head_0"
+    {
+        point3f physics:centerOfMass = (0.00008238, 0.00062575, -0.01838562)
+        float3 physics:diagonalInertia = (0.00022256588, 0.0004064469, 0.00040916723)
+        float physics:mass = 0.64
+        quatf physics:principalAxes = (0.058183305, -0.70031124, 0.09674805, 0.70485365)
+    }
+
+    over "link_head_1"
+    {
+        point3f physics:centerOfMass = (-0.00036502, 0.00289207, -0.00537201)
+        float3 physics:diagonalInertia = (0.00041386066, 0.0005333409, 0.00066088844)
+        float physics:mass = 0.68
+        quatf physics:principalAxes = (0.4675255, 0.52625823, -0.4781131, -0.52524287)
+    }
+
+    over "link_head_2"
+    {
+        point3f physics:centerOfMass = (0, 0.04482717, 0.01558681)
+        float3 physics:diagonalInertia = (0.00006412336, 0.000117746364, 0.00012585027)
+        float physics:mass = 0.14
+        quatf physics:principalAxes = (-0.22943659, 0.6691821, 0.23279673, -0.66735286)
+    }
+
+    over "link_left_arm_0"
+    {
+        point3f physics:centerOfMass = (-0.00355726, -0.02984003, -0.01086166)
+        float3 physics:diagonalInertia = (0.0022985868, 0.004628166, 0.004719807)
+        float physics:mass = 1.31
+        quatf physics:principalAxes = (0.8082793, -0.5811212, -0.07834085, 0.053342786)
+    }
+
+    over "link_left_arm_1"
+    {
+        point3f physics:centerOfMass = (-0.0026396, 0.00202146, -0.01563632)
+        float3 physics:diagonalInertia = (0.003010829, 0.0044383365, 0.0049413745)
+        float physics:mass = 2.5
+        quatf physics:principalAxes = (-0.4827215, 0.45791584, 0.4948487, 0.55894345)
+    }
+
+    over "link_left_arm_2"
+    {
+        point3f physics:centerOfMass = (0.00133269, 0.00164254, -0.16276146)
+        float3 physics:diagonalInertia = (0.0036116682, 0.010426744, 0.011104468)
+        float physics:mass = 2.726
+        quatf physics:principalAxes = (-0.67684466, -0.021166116, 0.7355273, 0.020806018)
+    }
+
+    over "link_left_arm_3"
+    {
+        point3f physics:centerOfMass = (-0.01625705, 0.00611018, -0.04711006)
+        float3 physics:diagonalInertia = (0.0021121127, 0.009556921, 0.009806505)
+        float physics:mass = 2.444
+        quatf physics:principalAxes = (0.61242574, 0.087992765, 0.7605214, -0.19697517)
+    }
+
+    over "link_left_arm_4"
+    {
+        point3f physics:centerOfMass = (0.00006159, -0.00402933, 0.09539632)
+        float3 physics:diagonalInertia = (0.0032735618, 0.0025227556, 0.0018678125)
+        float physics:mass = 1.4937328
+        quatf physics:principalAxes = (0.99990714, 0.013358965, -0.00009851945, -0.0026929397)
+    }
+
+    over "link_left_arm_5"
+    {
+        point3f physics:centerOfMass = (0.00178191, 0.00092083, 0.00006831)
+        float3 physics:diagonalInertia = (0.0004698308, 0.00056916464, 0.0006762146)
+        float physics:mass = 0.8716378
+        quatf physics:principalAxes = (0.99397457, -0.0011637147, -0.005468074, 0.10946853)
+    }
+
+    over "link_left_arm_6"
+    {
+        point3f physics:centerOfMass = (0.00706872, -0.00102308, -0.08649522)
+        float3 physics:diagonalInertia = (0.0020188463, 0.0016014596, 0.0010082641)
+        float physics:mass = 0.7444818
+        quatf physics:principalAxes = (0.98088753, -0.016749252, 0.19099422, -0.03317158)
+    }
+
+    over "link_right_arm_0"
+    {
+        point3f physics:centerOfMass = (-0.00355726, 0.02984003, -0.01086166)
+        float3 physics:diagonalInertia = (0.0022985868, 0.004628166, 0.004719807)
+        float physics:mass = 1.31
+        quatf physics:principalAxes = (-0.5811212, 0.8082793, -0.053342786, 0.07834085)
+    }
+
+    over "link_right_arm_1"
+    {
+        point3f physics:centerOfMass = (-0.0026396, -0.00202146, -0.01563632)
+        float3 physics:diagonalInertia = (0.003010829, 0.0044383365, 0.0049413745)
+        float physics:mass = 2.5
+        quatf physics:principalAxes = (-0.45791584, 0.4827215, 0.55894345, 0.4948487)
+    }
+
+    over "link_right_arm_2"
+    {
+        point3f physics:centerOfMass = (0.00133269, -0.00164254, -0.16276146)
+        float3 physics:diagonalInertia = (0.0036116682, 0.010426744, 0.011104468)
+        float physics:mass = 2.726
+        quatf physics:principalAxes = (0.021166116, 0.67684466, 0.020806018, 0.7355273)
+    }
+
+    over "link_right_arm_3"
+    {
+        point3f physics:centerOfMass = (-0.01625705, -0.00611018, -0.04711006)
+        float3 physics:diagonalInertia = (0.0021121127, 0.009556921, 0.009806505)
+        float physics:mass = 2.444
+        quatf physics:principalAxes = (0.61242574, -0.087992765, 0.7605214, 0.19697517)
+    }
+
+    over "link_right_arm_4"
+    {
+        point3f physics:centerOfMass = (-0.00006159, 0.00402933, 0.09539632)
+        float3 physics:diagonalInertia = (0.0032735618, 0.0025227556, 0.0018678125)
+        float physics:mass = 1.4937328
+        quatf physics:principalAxes = (0.99990714, -0.013358965, 0.00009851945, -0.0026929397)
+    }
+
+    over "link_right_arm_5"
+    {
+        point3f physics:centerOfMass = (0.00178191, 0.00092083, 0.00006831)
+        float3 physics:diagonalInertia = (0.0004698308, 0.00056916464, 0.0006762146)
+        float physics:mass = 0.8716378
+        quatf physics:principalAxes = (0.99397457, -0.0011637147, 0.005468074, -0.10946853)
+    }
+
+    over "link_right_arm_6"
+    {
+        point3f physics:centerOfMass = (0.00706872, -0.00102308, -0.08649522)
+        float3 physics:diagonalInertia = (0.0020188463, 0.0016014596, 0.0010082641)
+        float physics:mass = 0.7444818
+        quatf physics:principalAxes = (0.98088753, -0.016749252, 0.19099422, -0.03317158)
+    }
+
+    over "ee_right"
+    {
+        point3f physics:centerOfMass = (0.00041345, 0.00160451, -0.02702162)
+        float3 physics:diagonalInertia = (0.0005329728, 0.00030869583, 0.0006028913)
+        float physics:mass = 0.47470075
+        quatf physics:principalAxes = (0.99894494, -0.015205496, 0.008291836, 0.042533077)
+    }
+
+    over "ee_finger_r1"
+    {
+        point3f physics:centerOfMass = (0.00278346, -0.00000329, -0.02570112)
+        float3 physics:diagonalInertia = (0.000012327487, 0.00001066, 0.0000022225129)
+        float physics:mass = 0.03326999
+        quatf physics:principalAxes = (0.9997836, 0, 0.020804305, 0)
+    }
+
+    over "ee_finger_r2"
+    {
+        point3f physics:centerOfMass = (0.00278346, -0.00000329, -0.02570112)
+        float3 physics:diagonalInertia = (0.000012327487, 0.00001066, 0.0000022225129)
+        float physics:mass = 0.03326999
+        quatf physics:principalAxes = (0.9997836, 0, 0.020804305, 0)
+    }
+
+    over "ee_left"
+    {
+        point3f physics:centerOfMass = (0.00041345, 0.00160451, -0.02702162)
+        float3 physics:diagonalInertia = (0.0005329728, 0.00030869583, 0.0006028913)
+        float physics:mass = 0.47470075
+        quatf physics:principalAxes = (0.99894494, -0.015205496, 0.008291836, 0.042533077)
+    }
+
+    over "ee_finger_l1"
+    {
+        point3f physics:centerOfMass = (0.00278346, -0.00000329, -0.02570112)
+        float3 physics:diagonalInertia = (0.000012327487, 0.00001066, 0.0000022225129)
+        float physics:mass = 0.03326999
+        quatf physics:principalAxes = (0.9997836, 0, 0.020804305, 0)
+    }
+
+    over "ee_finger_l2"
+    {
+        point3f physics:centerOfMass = (0.00278346, -0.00000329, -0.02570112)
+        float3 physics:diagonalInertia = (0.000012327487, 0.00001066, 0.0000022225129)
+        float physics:mass = 0.03326999
+        quatf physics:principalAxes = (0.9997836, 0, 0.020804305, 0)
+    }
+}
+

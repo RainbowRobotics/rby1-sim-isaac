@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+
+# P3.15b: poll Docker Hub for a newer rby1 Core image (repository `rby1-sim`) and, once every model release.toml pins
+# has one, push a bump branch and start the CPU CI on it. No secret is used: the tag list and the image labels are
+# public, and the branch push and the CI start use the run's own GITHUB_TOKEN.
+#
+# A push made with GITHUB_TOKEN starts no workflow run (GitHub's guard against recursive runs); workflow_dispatch is
+# the exception. So the CI run on the new branch is started explicitly, which needs `actions: write`.
+#
+# The bump pins the new Core images and nothing else (tools/ci/hub_bump.py). Before the branch can be merged, the
+# engine images are built from those Core images and promoted by digest (DEC-17), outside this workflow. Nothing
+# here pushes an image, opens a pull request or merges.
+#
+# The same steps run locally: tools/ci/hub_bump.py poll --tags-file/--labels-file, then tools/ci/hub_bump_push.sh.
+name: Core image bump
+
+on:
+  schedule:
+    - cron: "41 2 * * *" # daily
+  workflow_dispatch:
+
+# two polls at once would race for the same branch
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  bump:
+    name: poll Docker Hub, push a bump branch, start CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the bump branch
+      actions: write # start ci.yml on it (workflow_dispatch)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # hub_bump_push.sh passes the token to its own git calls only
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # standard library and src/ only; exit 3 when Docker Hub cannot be read, 4 when an image contradicts its tag
+      - id: poll
+        run: python tools/ci/hub_bump.py poll --plan "$RUNNER_TEMP/bump.json" --github-output
+      - id: push
+        if: steps.poll.outputs.bump == 'true'
+        env:
+          PLAN: ${{ runner.temp }}/bump.json
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: tools/ci/hub_bump_push.sh
+      - name: Start the CPU CI on the bump branch
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          BRANCH: ${{ steps.push.outputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+      - name: Nothing newer
+        if: steps.poll.outputs.bump == 'false'
+        run: echo "No rby1 Core image newer than release.toml's, for every pinned model." >> "$GITHUB_STEP_SUMMARY"

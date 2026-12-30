@@ -1,0 +1,7 @@
+#:schema ../profile.schema.json
+# Invalid: per-joint protection is on/off only. Numbers such as thresholds
+# are not public (DEC-33), so a number is a type error (exit 3).
+schema_version = "1.0"
+
+[protection.joints]
+right_arm_6 = 2.5

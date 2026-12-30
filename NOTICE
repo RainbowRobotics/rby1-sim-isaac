@@ -1,0 +1,22 @@
+RB-Y1 simulator (rby1-sim)
+Copyright (c) 2026 Rainbow Robotics
+
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Portions of this software derive from the examples of NVIDIA Isaac Sim:
+Copyright (c) 2020-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+They are licensed under the Apache License, Version 2.0, and were modified by Rainbow Robotics. The files are:
+
+  * src/rby1_sim/common/constants.py
+  * src/rby1_sim/common/udp_link.py
+  * src/rby1_sim/devices/sim_dynamixel_bus.py
+  * src/rby1_sim/isaac/app.py
+  * src/rby1_sim/isaac/force_ui.py
+  * src/rby1_sim/isaac/robot.py
+  * src/rby1_sim/isaac/task.py
+  * tools/golden/reference_servo.py
+
+Third-party files in this repository under another license (one entry per line, the path first): none.
+
+The engine images combine this software with other parts. Their notices are in docker/isaac/NOTICE.md and
+docker/mujoco/NOTICE.md.

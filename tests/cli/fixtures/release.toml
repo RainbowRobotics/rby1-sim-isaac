@@ -1,0 +1,42 @@
+# release.toml of the CLI tests: the real layout with made-up digests, so a release bump does not churn the
+# dry-run snapshots. tests/cli/test_console_script.py runs the command on the checkout's real release.toml.
+schema_version = "1.0"
+
+[core]
+version = "0.12.0"
+commit = "0000000"
+summary = "test pins"
+
+[sdk]
+version = "0.10.2"
+commit = "1111111"
+
+[isaac]
+version = "6.2.0"
+
+[images]
+default = "a_1.2"
+
+[[images.isaac]]
+robot = "a"
+version = "1.2"
+ref = "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0"
+digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+repo_tag = "sim-v1.0.0"
+
+[[images.isaac]]
+robot = "m"
+version = "1.2"
+ref = "example/rby1-sim-isaac:0.12.0-m_v1.2-isaac6.2.0"
+digest = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+repo_tag = "sim-v1.0.0"
+
+[[images.isaac]]
+robot = "m"
+version = "1.3"
+ref = "example/rby1-sim-isaac:0.12.0-m_v1.3-isaac6.2.0"
+digest = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+repo_tag = "sim-v1.0.0"
+label = "built-in gripper"
+
+[assets]

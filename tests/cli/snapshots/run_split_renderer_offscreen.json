@@ -1,0 +1,331 @@
+{
+  "format": "rby1.sim.session-plan",
+  "format_version": "1.4",
+  "command": "run",
+  "rby1_sim_version": "<rby1_sim version>",
+  "host": {
+    "platform": "linux"
+  },
+  "session": {
+    "name": "ci",
+    "container": "rby1-sim-ci",
+    "sdk_endpoint": "127.0.0.1:50688",
+    "network": "rby1-sim-ci",
+    "image_ref": "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_dir": "<tmp>/.local/state/rby1-sim/ci",
+    "ready_file": "<tmp>/.local/state/rby1-sim/ci/ready.json",
+    "published": [
+      {
+        "purpose": "sdk",
+        "host": "127.0.0.1:50688",
+        "container": "50051/tcp"
+      }
+    ],
+    "gripper": null,
+    "gripper_asset": null,
+    "volumes": [
+      {
+        "name": "rby1-sim-ci-cache",
+        "target": "/isaac-sim/.cache",
+        "shared": false
+      },
+      {
+        "name": "rby1-isaac-cache-6.2.0-compute-cache",
+        "target": "/isaac-sim/.nv/ComputeCache",
+        "shared": true
+      },
+      {
+        "name": "rby1-isaac-cache-6.2.0-kit-cache",
+        "target": "/isaac-sim/kit/cache",
+        "shared": true
+      },
+      {
+        "name": "rby1-sim-ci-ov-data",
+        "target": "/isaac-sim/.local/share/ov/data",
+        "shared": false
+      },
+      {
+        "name": "rby1-sim-ci-ov-pkg",
+        "target": "/isaac-sim/.local/share/ov/pkg",
+        "shared": false
+      },
+      {
+        "name": "rby1-sim-ci-logs",
+        "target": "/isaac-sim/.nvidia-omniverse/logs",
+        "shared": false
+      },
+      {
+        "name": "rby1-sim-ci-config",
+        "target": "/isaac-sim/.nvidia-omniverse/config",
+        "shared": false
+      }
+    ],
+    "x11": null,
+    "privacy_consent": false,
+    "renderer": {
+      "container": "rby1-sim-ci-renderer",
+      "network": "container:rby1-sim-ci",
+      "mode": "offscreen",
+      "render_hz": 30.0,
+      "keep_running_without_viewer": false,
+      "volumes": [
+        {
+          "name": "rby1-sim-ci-renderer-cache",
+          "target": "/isaac-sim/.cache",
+          "shared": false
+        },
+        {
+          "name": "rby1-isaac-cache-6.2.0-renderer-compute-cache",
+          "target": "/isaac-sim/.nv/ComputeCache",
+          "shared": true
+        },
+        {
+          "name": "rby1-isaac-cache-6.2.0-renderer-kit-cache",
+          "target": "/isaac-sim/kit/cache",
+          "shared": true
+        },
+        {
+          "name": "rby1-sim-ci-renderer-ov-data",
+          "target": "/isaac-sim/.local/share/ov/data",
+          "shared": false
+        },
+        {
+          "name": "rby1-sim-ci-renderer-ov-pkg",
+          "target": "/isaac-sim/.local/share/ov/pkg",
+          "shared": false
+        },
+        {
+          "name": "rby1-sim-ci-renderer-logs",
+          "target": "/isaac-sim/.nvidia-omniverse/logs",
+          "shared": false
+        },
+        {
+          "name": "rby1-sim-ci-renderer-config",
+          "target": "/isaac-sim/.nvidia-omniverse/config",
+          "shared": false
+        }
+      ],
+      "run_volume": {
+        "name": "rby1-sim-ci-run",
+        "target": "/tmp/rby1-sim"
+      }
+    },
+    "docker": {
+      "network": [
+        "network",
+        "create",
+        "--driver",
+        "bridge",
+        "--label",
+        "com.rainbow-robotics.rby1.session=ci",
+        "rby1-sim-ci"
+      ],
+      "run": [
+        "run",
+        "--detach",
+        "--pull",
+        "never",
+        "--name",
+        "rby1-sim-ci",
+        "--network",
+        "rby1-sim-ci",
+        "--label",
+        "com.rainbow-robotics.rby1.session=ci",
+        "--label",
+        "com.rainbow-robotics.rby1.session.sdk_port=50688",
+        "--gpus",
+        "all",
+        "--shm-size",
+        "2g",
+        "--stop-timeout",
+        "30",
+        "--publish",
+        "127.0.0.1:50688:50051/tcp",
+        "--env",
+        "ACCEPT_EULA=Y",
+        "--env",
+        "PRIVACY_CONSENT=N",
+        "--env",
+        "OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1",
+        "--env",
+        "PYTHONUNBUFFERED=1",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-cache,target=/isaac-sim/.cache",
+        "--mount",
+        "type=volume,source=rby1-isaac-cache-6.2.0-compute-cache,target=/isaac-sim/.nv/ComputeCache",
+        "--mount",
+        "type=volume,source=rby1-isaac-cache-6.2.0-kit-cache,target=/isaac-sim/kit/cache",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-ov-data,target=/isaac-sim/.local/share/ov/data",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-ov-pkg,target=/isaac-sim/.local/share/ov/pkg",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-logs,target=/isaac-sim/.nvidia-omniverse/logs",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-config,target=/isaac-sim/.nvidia-omniverse/config",
+        "--mount",
+        "type=bind,source=<tmp>/.local/state/rby1-sim/ci/profile.toml,target=/run/rby1-sim/profile.toml,readonly",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-run,target=/tmp/rby1-sim",
+        "--ulimit",
+        "rtprio=80",
+        "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--profile",
+        "/run/rby1-sim/profile.toml",
+        "--udp",
+        "--physics-thread",
+        "--fifo-priority",
+        "80"
+      ],
+      "core": [
+        "exec",
+        "--workdir",
+        "/opt/rby1/core/app",
+        "rby1-sim-ci",
+        "./app_main",
+        "isaac",
+        "--headless"
+      ],
+      "renderer": [
+        "run",
+        "--detach",
+        "--pull",
+        "never",
+        "--name",
+        "rby1-sim-ci-renderer",
+        "--network",
+        "container:rby1-sim-ci",
+        "--label",
+        "com.rainbow-robotics.rby1.session=ci",
+        "--label",
+        "com.rainbow-robotics.rby1.session.role=renderer",
+        "--gpus",
+        "all",
+        "--shm-size",
+        "2g",
+        "--stop-timeout",
+        "30",
+        "--env",
+        "ACCEPT_EULA=Y",
+        "--env",
+        "PRIVACY_CONSENT=N",
+        "--env",
+        "OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1",
+        "--env",
+        "PYTHONUNBUFFERED=1",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-renderer-cache,target=/isaac-sim/.cache",
+        "--mount",
+        "type=volume,source=rby1-isaac-cache-6.2.0-renderer-compute-cache,target=/isaac-sim/.nv/ComputeCache",
+        "--mount",
+        "type=volume,source=rby1-isaac-cache-6.2.0-renderer-kit-cache,target=/isaac-sim/kit/cache",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-renderer-ov-data,target=/isaac-sim/.local/share/ov/data",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-renderer-ov-pkg,target=/isaac-sim/.local/share/ov/pkg",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-renderer-logs,target=/isaac-sim/.nvidia-omniverse/logs",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-renderer-config,target=/isaac-sim/.nvidia-omniverse/config",
+        "--mount",
+        "type=volume,source=rby1-sim-ci-run,target=/tmp/rby1-sim",
+        "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "renderer",
+        "--run-dir",
+        "/tmp/rby1-sim",
+        "--render-hz",
+        "30",
+        "--watchdog-s",
+        "10.5",
+        "--wait-s",
+        "1500",
+        "--headless"
+      ]
+    },
+    "nvidia_eula": {
+      "accepted": false,
+      "consent_file": "<tmp>/config/rby1-sim/consent.toml"
+    }
+  },
+  "robot": {
+    "model": "a",
+    "version": "1.2",
+    "display_name": "Model A v1.2"
+  },
+  "image": {
+    "engine": "isaac",
+    "ref": "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pinned_ref": "example/rby1-sim-isaac:0.12.0-a_v1.2-isaac6.2.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "repo_tag": "sim-v1.0.0",
+    "core_version": "0.12.0",
+    "core_commit": "0000000",
+    "sdk_version": "0.10.2",
+    "isaac_version": "6.2.0"
+  },
+  "profile": null,
+  "settings": {
+    "engine": {
+      "name": "isaac",
+      "physics_device": "gpu",
+      "headless": true,
+      "render_hz": 0.0,
+      "realtime": true,
+      "kit_args": []
+    },
+    "link": {
+      "state_port": 5005,
+      "cmd_port": 5006,
+      "inline_recv": true,
+      "plant_protocol": "auto",
+      "core_restart_ok": true
+    },
+    "core": {
+      "grpc_address": "127.0.0.1:50051",
+      "reset_settle_s": 0.5,
+      "allow_shared_host": false,
+      "sdk_port": 50688,
+      "sdk_host": "127.0.0.1"
+    },
+    "gripper": {
+      "enabled": false,
+      "name": "rb_gripper",
+      "bridge": true,
+      "cmd_port": 5007,
+      "state_port": 5008,
+      "dir": null
+    },
+    "debug": {
+      "timing_log": false
+    }
+  },
+  "control_overrides": [],
+  "sources": {
+    "core.allow_shared_host": "default",
+    "core.grpc_address": "default",
+    "core.reset_settle_s": "default",
+    "core.sdk_host": "default",
+    "core.sdk_port": "cli --sdk-port",
+    "debug.timing_log": "default",
+    "engine.headless": "cli --headless",
+    "engine.kit_args": "default",
+    "engine.name": "default",
+    "engine.physics_device": "default",
+    "engine.realtime": "default",
+    "engine.render_hz": "default",
+    "gripper.bridge": "default",
+    "gripper.cmd_port": "default",
+    "gripper.dir": "default",
+    "gripper.enabled": "default",
+    "gripper.name": "default",
+    "gripper.state_port": "default",
+    "link.cmd_port": "default",
+    "link.core_restart_ok": "default",
+    "link.inline_recv": "default",
+    "link.plant_protocol": "default",
+    "link.state_port": "default",
+    "robot.model": "cli --model",
+    "robot.version": "cli --model"
+  },
+  "notices": []
+}

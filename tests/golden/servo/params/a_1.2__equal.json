@@ -1,0 +1,736 @@
+{
+ "schema": "rby1.servo.params",
+ "schema_version": "1.0",
+ "scenario": "S00",
+ "robot": "a",
+ "model_version": "1.2",
+ "variant": "equal",
+ "servo_model": "v1",
+ "env": {
+  "RBY1_SERVO_PROFILE": "delayed",
+  "RBY1_FRICTION_MODEL": "torque",
+  "RBY1_FF_DELAY": "equal"
+ },
+ "dt": 0.002,
+ "servo_profile": "delayed",
+ "ff_delay_mode": "equal",
+ "history_depth": 9,
+ "pd_velocity_window": 1,
+ "state_velocity_window": 10,
+ "mobility_dof": 2,
+ "friction": {
+  "default_model": "engine",
+  "velocity_eps": 0.03,
+  "torque_mode": "tau_out = tau_drive - (friction_coulomb * tanh(dq_pd / velocity_eps) + friction_viscous * dq_pd), after the clip; wheels 0; static_effort unused"
+ },
+ "motor_group_overrides": {},
+ "joint_names": [
+  "right_wheel",
+  "left_wheel",
+  "torso_0",
+  "torso_1",
+  "torso_2",
+  "torso_3",
+  "torso_4",
+  "torso_5",
+  "right_arm_0",
+  "right_arm_1",
+  "right_arm_2",
+  "right_arm_3",
+  "right_arm_4",
+  "right_arm_5",
+  "right_arm_6",
+  "left_arm_0",
+  "left_arm_1",
+  "left_arm_2",
+  "left_arm_3",
+  "left_arm_4",
+  "left_arm_5",
+  "left_arm_6",
+  "head_0",
+  "head_1"
+ ],
+ "joints": [
+  {
+   "name": "right_wheel",
+   "group": "wheel",
+   "kp": 262.79998779296875,
+   "kd": 7.510000228881836,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0,
+   "torque_limit": 100.0,
+   "friction_coulomb": 0.0,
+   "friction_viscous": 0.0,
+   "physx_profile": {
+    "key": "default",
+    "joint_friction": 0.0,
+    "static_effort": 2.0,
+    "dynamic_effort": 2.0,
+    "viscous_nm_s_per_rad": 3.0,
+    "armature": 0.5
+   },
+   "provenance": {
+    "gains": "assumed",
+    "delays": "assumed",
+    "friction": "assumed",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_wheel",
+   "group": "wheel",
+   "kp": 262.79998779296875,
+   "kd": 7.510000228881836,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0,
+   "torque_limit": 100.0,
+   "friction_coulomb": 0.0,
+   "friction_viscous": 0.0,
+   "physx_profile": {
+    "key": "default",
+    "joint_friction": 0.0,
+    "static_effort": 2.0,
+    "dynamic_effort": 2.0,
+    "viscous_nm_s_per_rad": 3.0,
+    "armature": 0.5
+   },
+   "provenance": {
+    "gains": "assumed",
+    "delays": "assumed",
+    "friction": "assumed",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_0",
+   "group": "lower_torso",
+   "kp": 198373.0,
+   "kd": 3557.0,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0,
+   "torque_limit": 841.0,
+   "friction_coulomb": 9.11269,
+   "friction_viscous": 89.1002,
+   "physx_profile": {
+    "key": "lower_torso",
+    "joint_friction": 0.0,
+    "static_effort": 9.11269,
+    "dynamic_effort": 9.11269,
+    "viscous_nm_s_per_rad": 89.1002,
+    "armature": 8.8327
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_1",
+   "group": "lower_torso",
+   "kp": 198373.0,
+   "kd": 3557.0,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0,
+   "torque_limit": 841.0,
+   "friction_coulomb": 9.11269,
+   "friction_viscous": 89.1002,
+   "physx_profile": {
+    "key": "lower_torso",
+    "joint_friction": 0.0,
+    "static_effort": 9.11269,
+    "dynamic_effort": 9.11269,
+    "viscous_nm_s_per_rad": 89.1002,
+    "armature": 8.8327
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_2",
+   "group": "lower_torso",
+   "kp": 198373.0,
+   "kd": 3557.0,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0,
+   "torque_limit": 841.0,
+   "friction_coulomb": 9.11269,
+   "friction_viscous": 89.1002,
+   "physx_profile": {
+    "key": "lower_torso",
+    "joint_friction": 0.0,
+    "static_effort": 9.11269,
+    "dynamic_effort": 9.11269,
+    "viscous_nm_s_per_rad": 89.1002,
+    "armature": 8.8327
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_3",
+   "group": "upper_torso",
+   "kp": 27229.0,
+   "kd": 250.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 369.0,
+   "friction_coulomb": 7.97434,
+   "friction_viscous": 34.6797,
+   "physx_profile": {
+    "key": "upper_torso",
+    "joint_friction": 0.0,
+    "static_effort": 7.97434,
+    "dynamic_effort": 7.97434,
+    "viscous_nm_s_per_rad": 34.6797,
+    "armature": 2.12243
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_4",
+   "group": "upper_torso",
+   "kp": 27229.0,
+   "kd": 250.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 369.0,
+   "friction_coulomb": 7.97434,
+   "friction_viscous": 34.6797,
+   "physx_profile": {
+    "key": "upper_torso",
+    "joint_friction": 0.0,
+    "static_effort": 7.97434,
+    "dynamic_effort": 7.97434,
+    "viscous_nm_s_per_rad": 34.6797,
+    "armature": 2.12243
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "torso_5",
+   "group": "upper_torso",
+   "kp": 27229.0,
+   "kd": 250.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 369.0,
+   "friction_coulomb": 7.97434,
+   "friction_viscous": 34.6797,
+   "physx_profile": {
+    "key": "upper_torso",
+    "joint_friction": 0.0,
+    "static_effort": 7.97434,
+    "dynamic_effort": 7.97434,
+    "viscous_nm_s_per_rad": 34.6797,
+    "armature": 2.12243
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_0",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_1",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_2",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_3",
+   "group": "arm_elbow",
+   "kp": 9079.9501953125,
+   "kd": 50.0,
+   "delay_ticks": 5,
+   "ff_delay_ticks": 5,
+   "torque_limit": 78.0,
+   "friction_coulomb": 2.1804,
+   "friction_viscous": 4.65157,
+   "physx_profile": {
+    "key": "arm_elbow",
+    "joint_friction": 0.0,
+    "static_effort": 2.1804,
+    "dynamic_effort": 2.1804,
+    "viscous_nm_s_per_rad": 4.65157,
+    "armature": 0.242567
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_4",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_5",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "right_arm_6",
+   "group": "arm_wrist2",
+   "kp": 6866.60009765625,
+   "kd": 4.946000099182129,
+   "delay_ticks": 8,
+   "ff_delay_ticks": 8,
+   "torque_limit": 21.76300048828125,
+   "friction_coulomb": 1.99358,
+   "friction_viscous": 1.55096,
+   "physx_profile": {
+    "key": "arm_wrist2",
+    "joint_friction": 0.0,
+    "static_effort": 1.99358,
+    "dynamic_effort": 1.99358,
+    "viscous_nm_s_per_rad": 1.55096,
+    "armature": 0.150234
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_0",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_1",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_2",
+   "group": "arm_shoulder",
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2,
+   "torque_limit": 136.52169799804688,
+   "friction_coulomb": 3.33369,
+   "friction_viscous": 6.92762,
+   "physx_profile": {
+    "key": "arm_shoulder",
+    "joint_friction": 0.0,
+    "static_effort": 3.33369,
+    "dynamic_effort": 3.33369,
+    "viscous_nm_s_per_rad": 6.92762,
+    "armature": 1.00397
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_3",
+   "group": "arm_elbow",
+   "kp": 9079.9501953125,
+   "kd": 50.0,
+   "delay_ticks": 5,
+   "ff_delay_ticks": 5,
+   "torque_limit": 78.0,
+   "friction_coulomb": 2.1804,
+   "friction_viscous": 4.65157,
+   "physx_profile": {
+    "key": "arm_elbow",
+    "joint_friction": 0.0,
+    "static_effort": 2.1804,
+    "dynamic_effort": 2.1804,
+    "viscous_nm_s_per_rad": 4.65157,
+    "armature": 0.242567
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_4",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_5",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "left_arm_6",
+   "group": "arm_wrist2",
+   "kp": 6866.60009765625,
+   "kd": 4.946000099182129,
+   "delay_ticks": 8,
+   "ff_delay_ticks": 8,
+   "torque_limit": 21.76300048828125,
+   "friction_coulomb": 1.99358,
+   "friction_viscous": 1.55096,
+   "physx_profile": {
+    "key": "arm_wrist2",
+    "joint_friction": 0.0,
+    "static_effort": 1.99358,
+    "dynamic_effort": 1.99358,
+    "viscous_nm_s_per_rad": 1.55096,
+    "armature": 0.150234
+   },
+   "provenance": {
+    "gains": "identified",
+    "delays": "identified",
+    "friction": "identified",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "head_0",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "assumed",
+    "delays": "assumed",
+    "friction": "assumed",
+    "torque_limit": "assumed"
+   }
+  },
+  {
+   "name": "head_1",
+   "group": "arm_wrist",
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7,
+   "torque_limit": 70.0,
+   "friction_coulomb": 1.63119,
+   "friction_viscous": 3.46067,
+   "physx_profile": {
+    "key": "arm_wrist",
+    "joint_friction": 0.0,
+    "static_effort": 1.63119,
+    "dynamic_effort": 1.63119,
+    "viscous_nm_s_per_rad": 3.46067,
+    "armature": 0.118914
+   },
+   "provenance": {
+    "gains": "assumed",
+    "delays": "assumed",
+    "friction": "assumed",
+    "torque_limit": "assumed"
+   }
+  }
+ ],
+ "groups": {
+  "arm_elbow": {
+   "kp": 9079.9501953125,
+   "kd": 50.0,
+   "delay_ticks": 5,
+   "ff_delay_ticks": 5
+  },
+  "arm_shoulder": {
+   "kp": 20377.900390625,
+   "kd": 200.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2
+  },
+  "arm_wrist": {
+   "kp": 4043.889892578125,
+   "kd": 11.199999809265137,
+   "delay_ticks": 7,
+   "ff_delay_ticks": 7
+  },
+  "arm_wrist2": {
+   "kp": 6866.60009765625,
+   "kd": 4.946000099182129,
+   "delay_ticks": 8,
+   "ff_delay_ticks": 8
+  },
+  "lower_torso": {
+   "kp": 198373.0,
+   "kd": 3557.0,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0
+  },
+  "upper_torso": {
+   "kp": 27229.0,
+   "kd": 250.0,
+   "delay_ticks": 2,
+   "ff_delay_ticks": 2
+  },
+  "wheel": {
+   "kp": 262.79998779296875,
+   "kd": 7.510000228881836,
+   "delay_ticks": 0,
+   "ff_delay_ticks": 0
+  }
+ },
+ "provenance": {
+  "source": "rby1-sim-isaac 4bb8828 (src/rby1_task.py _MOTOR_PD_GAINS, src/config.py delay tables, src/motor_profiles.py), USD drive:angular:physics:maxForce",
+  "identified_on": "RB-Y1 Model A v1.2 with rb_gripper, 2026-10",
+  "model_m": "Model M v1.2 and v1.3 reuse the Model A v1.2 values (assumed); M v1.3 arm_6 uses arm_wrist",
+  "torque_limit_source": "USD maxForce of the model asset (URDF effort limit), float32",
+  "levels": {
+   "identified": "value fitted on the identified robot for this joint group",
+   "measured": "value measured on a robot (driver delay)",
+   "assumed": "value taken from another joint group or robot model, not identified for this joint"
+  }
+ },
+ "generator": {
+  "commit": "4bb8828370bf3be8ef714099dd6f1acecaef0c21",
+  "source_blob_shas": {
+   "src/config.py": "7995fbd29507c6312f9da14088172329f1440206",
+   "src/motor_profiles.py": "a06fafd5c89243a7c153ca1e5d1cfdd399472a0b",
+   "src/rby1_controller.py": "60da1d825efde4d2d53951dd8eaec1c218ea86fd",
+   "src/rby1_task.py": "4ed2dee707fb97625dd2eee5b7cdf4bb20228b61"
+  },
+  "tool_blob_shas": {
+   "tools/golden/dump_servo_params.py": "cc1bbd66768680d6efa3943b4b51bc7b42e372b4",
+   "tools/golden/servo_harness.py": "0d60cbe07e2eb540a9422e49f5d39c5188ed5f14",
+   "tools/golden/golden_provenance.py": "8def0620e4958de26f9956db6bb97755d02e3aa6",
+   "tools/golden/golden_format.py": "d34447b57dc087d211323c8d7256b1ad868028d2"
+  },
+  "python_version": "3.12.15",
+  "numpy_version": "2.5.5",
+  "machine": "x86_64",
+  "cpu_flags": [
+   "sse2",
+   "sse4_2",
+   "avx",
+   "avx2",
+   "fma"
+  ],
+  "byteorder": "little"
+ }
+}

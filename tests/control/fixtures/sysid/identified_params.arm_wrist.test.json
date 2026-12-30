@@ -1,0 +1,22 @@
+{
+  "note": "Test data for the schema checks. Not robot parameters.",
+  "urdf": "test.urdf",
+  "groups": {
+    "arm_wrist": {
+      "joints": [
+        "right_arm_4",
+        "right_arm_5",
+        "left_arm_4",
+        "left_arm_5"
+      ],
+      "kp": 150.5,
+      "kd": 0.25,
+      "kd_sim": 3.0,
+      "delay_ms": 13.0,
+      "armature": 0.25,
+      "coulomb": 1.75,
+      "viscous": 3.5,
+      "effort_limit": null
+    }
+  }
+}

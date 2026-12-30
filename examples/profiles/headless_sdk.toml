@@ -1,0 +1,16 @@
+#:schema ../../docs/schemas/profile.schema.json
+# Headless run for SDK clients (docs/profile-schema.md): no GUI, no rendering, real-time pacing.
+#   python src/simulation.py --udp --profile examples/profiles/headless_sdk.toml
+# Print what a run would use, with the source of every value:
+#   python src/simulation.py --udp --profile examples/profiles/headless_sdk.toml --print-config
+schema_version = "1.0"
+
+[engine]
+headless = true
+# CPU PhysX: no measured speed difference for this single articulation, and the GPU stays free.
+physics_device = "cpu"
+realtime = true
+
+[gripper]
+enabled = true
+name = "rb_gripper"

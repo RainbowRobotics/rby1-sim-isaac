@@ -1,0 +1,6 @@
+{
+  "protection": {
+    "enabled": false,
+    "jam_limit": 1.0
+  }
+}

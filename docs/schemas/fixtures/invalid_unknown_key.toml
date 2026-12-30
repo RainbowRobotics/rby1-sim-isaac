@@ -1,0 +1,7 @@
+#:schema ../profile.schema.json
+# Invalid: "physics_devcie" is a typo of engine.physics_device.
+# Unknown keys are errors at every level (exit 3).
+schema_version = "1.0"
+
+[engine]
+physics_devcie = "cpu"

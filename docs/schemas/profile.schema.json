@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rainbowrobotics:rby1-sim:profile:1.1",
+  "title": "rby1-sim typed profile 1.1",
+  "description": "Run profile for the RB-Y1 simulator (contract rby1.sim.profile 1.1). Written in TOML 1.0 and validated as the equivalent JSON value. Unknown keys are errors at every level. See docs/profile-schema.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "if": {
+    "properties": { "schema_version": { "const": "1.0" } }
+  },
+  "then": {
+    "$comment": "Keys that 1.1 added.",
+    "properties": {
+      "core": { "properties": { "sdk_host": false } }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "description": "Contract version of this file, as a string. Readers check it before schema validation (DEC-20).",
+      "enum": ["1.0", "1.1"]
+    },
+    "robot": {
+      "description": "Robot model and hardware version to simulate.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "description": "Robot model.",
+          "enum": ["a", "m", "ub"]
+        },
+        "version": {
+          "description": "Hardware version, as a string (\"1.2\", not 1.2).",
+          "enum": ["1.0", "1.1", "1.2", "1.3"]
+        }
+      },
+      "dependentRequired": {
+        "version": ["model"]
+      }
+    },
+    "engine": {
+      "description": "Physics engine that hosts the plant.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "isaac: Isaac Sim plant. mujoco: Python MuJoCo plant. core_mujoco: MuJoCo built into Core.",
+          "enum": ["isaac", "mujoco", "core_mujoco"]
+        },
+        "physics_device": {
+          "description": "USD readback of the physics state (Isaac only, DEC-23): cpu keeps it, gpu turns it off. The dynamics run on the CPU with both.",
+          "enum": ["gpu", "cpu"]
+        },
+        "headless": {
+          "description": "Run without GUI windows.",
+          "type": "boolean"
+        },
+        "render_hz": {
+          "description": "Render rate in Hz. 0 never renders.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "realtime": {
+          "description": "Pace physics steps to wall-clock time.",
+          "type": "boolean"
+        },
+        "kit_args": {
+          "description": "Extra arguments passed unchanged to the Isaac Sim application (Isaac only).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "required": ["name"],
+        "properties": {
+          "name": { "enum": ["mujoco", "core_mujoco"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "physics_device": false,
+          "kit_args": false
+        }
+      }
+    },
+    "link": {
+      "description": "Real-time UDP link between the plant and Core.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state_port": {
+          "description": "UDP port Core receives state on (plant to Core).",
+          "$ref": "#/$defs/port"
+        },
+        "cmd_port": {
+          "description": "UDP port the plant receives commands on (Core to plant).",
+          "$ref": "#/$defs/port"
+        },
+        "inline_recv": {
+          "description": "Read commands in the simulation thread instead of a receive thread.",
+          "type": "boolean"
+        },
+        "plant_protocol": {
+          "description": "Plant protocol mode passed to Core (DEC-05).",
+          "enum": ["auto", "legacy", "torque"]
+        },
+        "core_restart_ok": {
+          "description": "When Core is lost, stop physics and wait for a new handshake instead of exiting with code 5.",
+          "type": "boolean"
+        }
+      }
+    },
+    "core": {
+      "description": "Core (app_main) settings visible to users.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sdk_port": {
+          "description": "Host port of the SDK gRPC endpoint, published on sdk_host (DEC-09).",
+          "$ref": "#/$defs/port"
+        },
+        "sdk_host": {
+          "description": "Since 1.1. Address of the host that the SDK port is published on, an IPv4 or IPv6 literal without brackets; 127.0.0.1 when absent, this host only. gRPC has no authentication: whoever reaches the address can command the simulator (DEC-87). The reader also checks that an IPv6 literal is valid and refuses link-local, IPv4-mapped, multicast and broadcast addresses.",
+          "type": "string",
+          "pattern": "^(?:(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|[0-9A-Fa-f.]*:[0-9A-Fa-f.]*:[0-9A-Fa-f:.]*)$"
+        },
+        "grpc_address": {
+          "description": "host:port the plant reaches Core's SDK gRPC server at, from where the plant runs; a simulator reset uses it to disable the control manager and power off. IPv6 literals go in brackets; the reader also checks that such a literal is a valid IPv6 address.",
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\\[[0-9A-Fa-f:.]+\\]):(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$"
+        },
+        "reset_settle_s": {
+          "description": "Seconds to wait after a Core reset before physics resumes.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "allow_shared_host": {
+          "description": "Let a simulator reset power off a Core the plant cannot show runs in its own container (a Core in another container or on another machine).",
+          "type": "boolean"
+        }
+      }
+    },
+    "gripper": {
+      "description": "Simulated gripper.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Load a gripper.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Gripper name: a bundled gripper, an installed rby1_sim.devices entry point or a folder under gripper.dir.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "maxLength": 64
+        },
+        "bridge": {
+          "description": "Serve gripper commands from the SDK (SimDynamixelBus).",
+          "type": "boolean"
+        },
+        "cmd_port": {
+          "description": "Host UDP port for gripper commands.",
+          "$ref": "#/$defs/port"
+        },
+        "state_port": {
+          "description": "Host UDP port for gripper state.",
+          "$ref": "#/$defs/port"
+        },
+        "dir": {
+          "description": "Extra directory with user gripper folders.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "debug": {
+      "description": "Diagnostics.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timing_log": {
+          "description": "Print per-step timing every 500 steps.",
+          "type": "boolean"
+        }
+      }
+    },
+    "protection": {
+      "description": "Simulated joint protection (DEC-31, DEC-33). On/off only: thresholds are not public.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Master switch. false turns protection off on every joint.",
+          "type": "boolean"
+        },
+        "joints": {
+          "description": "Per-joint on/off. Joints not listed keep their default.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/joint_name" },
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
+    "control_override": {
+      "description": "Merge patch (RFC 7386) over the image's control JSON. Only public keys are allowed; the content is validated against the control JSON schema vendored from the Core image. Protection is set in [protection], not here.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "not": { "const": "protection" }
+      }
+    }
+  },
+  "$defs": {
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "joint_name": {
+      "description": "Union of the joint names of all supported models. The resolver checks the name against the selected robot.",
+      "enum": [
+        "right_wheel", "left_wheel",
+        "wheel_fr", "wheel_fl", "wheel_rr", "wheel_rl",
+        "torso_hp", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Servo golden tools (P0.04/P0.05). The golden files regenerate byte for byte only
+# with the versions they were made with; see tests/golden/servo/README.md.
+numpy==2.5.5
+pytest==9.2.0
+# Only dump_servo_params.py needs it (reads USD maxForce); everything else runs without it.
+usd-core==26.11

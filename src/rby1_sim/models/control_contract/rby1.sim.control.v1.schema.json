@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RB-Y1 simulator control JSON (rby1.sim.control 1.x)",
+  "description": "Servo, observation, protection and joint physics parameters of the simulated Core virtual joint driver for one (robot, model version). Documented in ../README.md. Annotations: x-rby1-public (may ship in an installed file and in public docs), x-rby1-override (may be changed by an RFC 7386 override, default true), x-rby1-unit, x-rby1-float32 (seed values are float32-exact, DEC-39).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "robot", "model_version", "dt", "joint_order", "joints"],
+  "properties": {
+    "schema": {
+      "description": "Contract name.",
+      "const": "rby1.sim.control",
+      "x-rby1-public": true,
+      "x-rby1-override": false
+    },
+    "schema_version": {
+      "description": "Contract version MAJOR.MINOR (DEC-20). This schema reads 1.0. Each additive minor release appends its version to the enum.",
+      "enum": ["1.0"],
+      "x-rby1-public": true,
+      "x-rby1-override": false
+    },
+    "robot": {
+      "description": "Robot family the file is for. Core accepts only its compile-time model.",
+      "enum": ["a", "m", "ub"],
+      "x-rby1-public": true,
+      "x-rby1-override": false
+    },
+    "model_version": {
+      "description": "Robot model version. Core accepts only its compile-time version. UB has no version macro and uses 1.0.",
+      "enum": ["1.0", "1.1", "1.2", "1.3"],
+      "x-rby1-public": true,
+      "x-rby1-override": false
+    },
+    "dt": {
+      "description": "Driver tick, equal to RobotModel::kControlPeriod.",
+      "const": 0.002,
+      "x-rby1-public": true,
+      "x-rby1-override": false,
+      "x-rby1-unit": "s"
+    },
+    "joint_order": {
+      "description": "Joint names in RobotModel::kRobotJointNames order. Fixed per robot family.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/joint_name" },
+      "uniqueItems": true,
+      "x-rby1-public": true,
+      "x-rby1-override": false
+    },
+    "provenance": {
+      "description": "Where the values come from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "x-rby1-public": true,
+      "properties": {
+        "source": {
+          "description": "Value provenance vocabulary shared with build_info.json.",
+          "enum": ["identified", "measured", "assumed"],
+          "x-rby1-public": true
+        },
+        "assumed_from": {
+          "description": "File whose values an assumed variant copies, as <robot>_<version>. Only for source assumed: an override that sets source to identified deletes it with null (RFC 7386), as from-sysid does.",
+          "type": "string",
+          "pattern": "^(a_1\\.[0-2]|m_1\\.[0-3]|ub_1\\.0)$",
+          "x-rby1-public": true
+        },
+        "generator": {
+          "description": "Tool name and version that wrote the file. No paths, hosts or people.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "x-rby1-public": true
+        },
+        "input_sha256": {
+          "description": "sha256 of the generator input (for seed files: the P0.04 dump).",
+          "$ref": "#/$defs/sha256",
+          "x-rby1-public": true
+        },
+        "note": {
+          "description": "Free text.",
+          "type": "string",
+          "maxLength": 500,
+          "x-rby1-public": true
+        },
+        "identification": {
+          "description": "Reference to a system-identification result (private override files only, DEC-25, DEC-28).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result_sha256"],
+          "x-rby1-public": false,
+          "properties": {
+            "tool": {
+              "description": "Identification tool and version.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "x-rby1-public": false
+            },
+            "result_sha256": {
+              "description": "sha256 of the identification result file.",
+              "$ref": "#/$defs/sha256",
+              "x-rby1-public": false
+            },
+            "records": {
+              "description": "Identification record names the result was fitted from.",
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "uniqueItems": true,
+              "x-rby1-public": false
+            }
+          }
+        }
+      }
+    },
+    "servo_model": {
+      "description": "Servo law of the virtual joint driver (DEC-29). v1 reproduces the 4bb8828 Python PD. firmware is the opt-in firmware-style PID (P2.32).",
+      "enum": ["v1", "firmware"],
+      "default": "v1",
+      "x-rby1-public": true
+    },
+    "pd_velocity_window": {
+      "description": "Samples of the 1-tick position difference averaged for the D term velocity. 1 is the raw difference (4bb8828 RBY1_PD_VELOCITY_WINDOW default).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "default": 1,
+      "x-rby1-public": true,
+      "x-rby1-unit": "ticks"
+    },
+    "friction": {
+      "description": "Where joint friction is applied (DEC-03).",
+      "type": "object",
+      "additionalProperties": false,
+      "x-rby1-public": true,
+      "properties": {
+        "model": {
+          "description": "engine: the physics engine applies the joint physics friction. torque: the Core driver adds -(dynamic_friction*tanh(v/velocity_eps) + viscous_friction*v) after the torque clip. none: no friction.",
+          "enum": ["engine", "torque", "none"],
+          "default": "engine",
+          "x-rby1-public": true
+        },
+        "velocity_eps": {
+          "description": "Velocity scale of the tanh Coulomb term in the torque model.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.03,
+          "x-rby1-public": true,
+          "x-rby1-unit": "rad/s"
+        }
+      }
+    },
+    "observation": {
+      "description": "How reported current and torque are formed (DEC-30) and optional fidelity features (DEC-35).",
+      "type": "object",
+      "additionalProperties": false,
+      "x-rby1-public": true,
+      "properties": {
+        "current": {
+          "description": "firmware: clamp, ADC saturation, integer truncation and the board's 5-tap average. ideal: previous tick's tau_drive as current [A] and torque [N*m]. Protection always uses the firmware path.",
+          "enum": ["firmware", "ideal"],
+          "default": "firmware",
+          "x-rby1-public": true
+        },
+        "q_sample_age_ticks": {
+          "description": "Age of the reported joint position sample. 0 reports the newest sample.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16,
+          "default": 0,
+          "x-rby1-public": true,
+          "x-rby1-unit": "ticks"
+        },
+        "idle_frames_4ms": {
+          "description": "Report state frames every 4 ms while no command is sent, as the joint boards do.",
+          "type": "boolean",
+          "default": false,
+          "x-rby1-public": true
+        }
+      }
+    },
+    "protection": {
+      "description": "Joint protection (INP, BIG, JAM, CUR) of the virtual driver (DEC-31). Thresholds and timings are Core compile defaults and never appear here (DEC-33).",
+      "type": "object",
+      "additionalProperties": false,
+      "x-rby1-public": true,
+      "properties": {
+        "enabled": {
+          "description": "Master switch. A joint is protected when this and joints.<name>.protection.enabled are both true.",
+          "type": "boolean",
+          "default": true,
+          "x-rby1-public": true
+        }
+      }
+    },
+    "joints": {
+      "description": "Per-joint effective parameters, keyed by joint name. Every joint of the robot family appears exactly once.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/joint" },
+      "x-rby1-public": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "robot": { "const": "a" } }, "required": ["robot"] },
+      "then": {
+        "properties": {
+          "model_version": { "enum": ["1.0", "1.1", "1.2"] },
+          "joint_order": { "$ref": "#/$defs/joint_order_a" },
+          "joints": { "$ref": "#/$defs/joint_keys_a" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "robot": { "const": "m" } }, "required": ["robot"] },
+      "then": {
+        "properties": {
+          "joint_order": { "$ref": "#/$defs/joint_order_m" },
+          "joints": { "$ref": "#/$defs/joint_keys_m" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "robot": { "const": "ub" } }, "required": ["robot"] },
+      "then": {
+        "properties": {
+          "model_version": { "enum": ["1.0"] },
+          "joint_order": { "$ref": "#/$defs/joint_order_ub" },
+          "joints": { "$ref": "#/$defs/joint_keys_ub" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "delay_ticks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "joint_name": {
+      "enum": [
+        "right_wheel", "left_wheel", "wheel_fr", "wheel_fl", "wheel_rr", "wheel_rl",
+        "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5", "torso_hp",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ]
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "servo", "physics", "protection"],
+      "properties": {
+        "group": {
+          "description": "Actuator group of the joint's board and motor. Same names as the system-identification tooling (DEC-21), so an identified group maps to every joint with that label.",
+          "enum": ["torso_lower", "torso_upper", "arm_shoulder", "arm_elbow", "arm_wrist", "arm_wrist_roll", "head", "wheel"],
+          "x-rby1-public": true
+        },
+        "servo": {
+          "description": "Servo v1 law: tau_drive = clip(fbg[k-df]*(kp*(target[k-dc]-q[k]) + kd*(target_vel-dq[k])) + ff[k-df], +-torque_limit).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kp", "kd", "command_delay_ticks", "feedforward_delay_ticks", "torque_limit"],
+          "x-rby1-public": true,
+          "properties": {
+            "kp": {
+              "description": "Position gain.",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m/rad",
+              "x-rby1-float32": true
+            },
+            "kd": {
+              "description": "Velocity gain, on the undelayed velocity estimate (no dt factor).",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m*s/rad",
+              "x-rby1-float32": true
+            },
+            "command_delay_ticks": {
+              "description": "Ticks the position target is delayed (dc).",
+              "$ref": "#/$defs/delay_ticks",
+              "x-rby1-public": true,
+              "x-rby1-unit": "ticks"
+            },
+            "feedforward_delay_ticks": {
+              "description": "Ticks the feedback gain and feedforward torque are delayed (df).",
+              "$ref": "#/$defs/delay_ticks",
+              "x-rby1-public": true,
+              "x-rby1-unit": "ticks"
+            },
+            "torque_limit": {
+              "description": "Symmetric clip of tau_drive (DEC-41). Friction in the torque model is added after it.",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m",
+              "x-rby1-float32": true
+            }
+          }
+        },
+        "physics": {
+          "description": "Joint-side actuator physics used by the plants and the torque friction model.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["armature", "static_friction", "dynamic_friction", "viscous_friction", "torque_mode_friction"],
+          "x-rby1-public": true,
+          "properties": {
+            "armature": {
+              "description": "Reflected rotor and gear inertia at the joint.",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "kg*m^2"
+            },
+            "static_friction": {
+              "description": "Static Coulomb friction torque (engine model).",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m"
+            },
+            "dynamic_friction": {
+              "description": "Dynamic Coulomb friction torque (engine and torque models).",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m"
+            },
+            "viscous_friction": {
+              "description": "Viscous friction coefficient (engine and torque models).",
+              "type": "number",
+              "minimum": 0,
+              "x-rby1-public": true,
+              "x-rby1-unit": "N*m*s/rad"
+            },
+            "torque_mode_friction": {
+              "description": "Whether the joint gets friction when friction.model is torque. 4bb8828 leaves the wheels out.",
+              "type": "boolean",
+              "x-rby1-public": true
+            }
+          }
+        },
+        "protection": {
+          "description": "Per-joint protection switch and behaviour after a trip (DEC-31 to DEC-33, DEC-50, DEC-51, DEC-55).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "trip_behavior"],
+          "x-rby1-public": true,
+          "properties": {
+            "enabled": {
+              "description": "Protection of this joint. Must be false for joints without a protection model (Dynamixel heads, DEC-32).",
+              "type": "boolean",
+              "x-rby1-public": true
+            },
+            "trip_behavior": {
+              "description": "brake: the joint holds under the brake model after a trip. free: driver torque 0, the joint moves freely.",
+              "enum": ["brake", "free"],
+              "x-rby1-public": true
+            }
+          }
+        }
+      }
+    },
+    "joint_order_a": {
+      "const": [
+        "right_wheel", "left_wheel", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ]
+    },
+    "joint_keys_a": {
+      "required": [
+        "right_wheel", "left_wheel", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ],
+      "propertyNames": {
+        "enum": [
+          "right_wheel", "left_wheel", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+          "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+          "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+          "head_0", "head_1"
+        ]
+      }
+    },
+    "joint_order_m": {
+      "const": [
+        "wheel_fr", "wheel_fl", "wheel_rr", "wheel_rl", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ]
+    },
+    "joint_keys_m": {
+      "required": [
+        "wheel_fr", "wheel_fl", "wheel_rr", "wheel_rl", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ],
+      "propertyNames": {
+        "enum": [
+          "wheel_fr", "wheel_fl", "wheel_rr", "wheel_rl", "torso_0", "torso_1", "torso_2", "torso_3", "torso_4", "torso_5",
+          "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+          "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+          "head_0", "head_1"
+        ]
+      }
+    },
+    "joint_order_ub": {
+      "const": [
+        "torso_hp", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ]
+    },
+    "joint_keys_ub": {
+      "required": [
+        "torso_hp", "torso_5",
+        "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+        "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+        "head_0", "head_1"
+      ],
+      "propertyNames": {
+        "enum": [
+          "torso_hp", "torso_5",
+          "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6",
+          "left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+          "head_0", "head_1"
+        ]
+      }
+    }
+  }
+}

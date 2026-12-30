@@ -1,0 +1,5 @@
+{
+  "joints": {
+    "right_arm_6": {"servo": {"kp": null}}
+  }
+}

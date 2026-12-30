@@ -1,0 +1,6 @@
+#:schema ../profile.schema.json
+# Invalid: core.sdk_host came with profile 1.1, so the file must say "1.1" (exit 3).
+schema_version = "1.0"
+
+[core]
+sdk_host = "192.0.2.10"

@@ -1,0 +1,55 @@
+#:schema ../profile.schema.json
+# Sets every key of profile 1.1 once. Valid against the schema; whether each
+# key is available depends on the release and the Core image (see
+# docs/profile-schema.md, "Availability").
+schema_version = "1.1"
+
+[robot]
+model = "m"
+version = "1.3"
+
+[engine]
+name = "isaac"
+physics_device = "cpu"
+headless = true
+render_hz = 0.0
+realtime = true
+kit_args = ["--/app/window/width=1280"]
+
+[link]
+state_port = 5005
+cmd_port = 5006
+inline_recv = true
+plant_protocol = "auto"
+core_restart_ok = true
+
+[core]
+sdk_port = 50681
+sdk_host = "192.0.2.10"
+grpc_address = "127.0.0.1:50051"
+reset_settle_s = 0.5
+allow_shared_host = false
+
+[gripper]
+enabled = true
+name = "rb_gripper"
+bridge = true
+cmd_port = 55007
+state_port = 55008
+dir = "grippers"
+
+[debug]
+timing_log = false
+
+[protection]
+enabled = true
+
+[protection.joints]
+right_arm_6 = false
+left_arm_6 = false
+
+[control_override.observation]
+current = "ideal"
+
+[control_override.friction]
+model = "engine"

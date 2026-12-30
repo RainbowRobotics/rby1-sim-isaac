@@ -1,0 +1,9 @@
+{
+  "joints": {
+    "right_arm_4": {"servo": {"kp": 150.5}, "physics": {"armature": 0.25, "static_friction": 1.75, "dynamic_friction": 1.75, "viscous_friction": 3.5}},
+    "right_arm_5": {"servo": {"kp": 150.5}, "physics": {"armature": 0.25, "static_friction": 1.75, "dynamic_friction": 1.75, "viscous_friction": 3.5}},
+    "left_arm_4": {"servo": {"kp": 150.5}, "physics": {"armature": 0.25, "static_friction": 1.75, "dynamic_friction": 1.75, "viscous_friction": 3.5}},
+    "left_arm_5": {"servo": {"kp": 150.5}, "physics": {"armature": 0.25, "static_friction": 1.75, "dynamic_friction": 1.75, "viscous_friction": 3.5}}
+  },
+  "provenance": {"source": "identified", "assumed_from": null, "identification": {"result_sha256": "83bcf45f878c058ee8e3b40abf78cc6e6449dcbb0d6dd8268bd93909aaa50b0c", "tool": "test"}}
+}

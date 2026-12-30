@@ -1,0 +1,625 @@
+{
+  "note": "Test data for the schema checks. Not robot parameters.",
+  "schema": "../../schema/rby1.sim.control.v1.schema.json",
+  "cases": [
+    {
+      "id": "minimal_a_1.2",
+      "kind": "document",
+      "file": "valid/minimal_a_1.2.json",
+      "checks": [
+        "schema",
+        "public",
+        "float32"
+      ],
+      "expect": "valid",
+      "reason": "Required keys only, Model A v1.2: wrist-end board arm_6 (group arm_wrist_roll, trip free)."
+    },
+    {
+      "id": "full_m_1.3",
+      "kind": "document",
+      "file": "valid/full_m_1.3.json",
+      "checks": [
+        "schema",
+        "public",
+        "float32"
+      ],
+      "expect": "valid",
+      "reason": "Every public key, Model M v1.3: arm_6 in group arm_wrist with trip brake (DEC-54, DEC-55)."
+    },
+    {
+      "id": "minimal_ub_1.0",
+      "kind": "document",
+      "file": "valid/minimal_ub_1.0.json",
+      "checks": [
+        "schema",
+        "public",
+        "float32"
+      ],
+      "expect": "valid",
+      "reason": "UB, 18 joints, Dynamixel heads with protection off (DEC-32)."
+    },
+    {
+      "id": "minimal_a_1.0",
+      "kind": "document",
+      "file": "valid/minimal_a_1.0.json",
+      "checks": [
+        "schema",
+        "public",
+        "float32"
+      ],
+      "expect": "valid",
+      "reason": "Model A v1.0, Dynamixel heads with protection off (DEC-32)."
+    },
+    {
+      "id": "explicit_defaults_same_hash",
+      "kind": "same_hash",
+      "files": [
+        "valid/minimal_a_1.2.json",
+        "valid/minimal_a_1.2_explicit_defaults.json"
+      ],
+      "sha256": "c5506095f6379f9478b58f39fedb901fa81665bba841b403caaa05251cc14f71",
+      "expect": "valid",
+      "reason": "Writing every default explicitly gives the same effective hash."
+    },
+    {
+      "id": "integer_literals_same_hash",
+      "kind": "same_hash",
+      "files": [
+        "valid/minimal_a_1.2.json",
+        "valid/minimal_a_1.2_integer_literals.json"
+      ],
+      "sha256": "c5506095f6379f9478b58f39fedb901fa81665bba841b403caaa05251cc14f71",
+      "expect": "valid",
+      "reason": "2000 and 2000.0 are one value: number spelling does not change the effective hash."
+    },
+    {
+      "id": "canonical_vectors",
+      "kind": "canonical",
+      "file": "canonical_vectors.json",
+      "expect": "valid",
+      "reason": "Canonical text and sha256 of small values; shared with the P2.09 C++ tests."
+    },
+    {
+      "id": "unknown_top_level_key",
+      "kind": "document",
+      "file": "invalid/unknown_top_level_key.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:additionalProperties",
+      "path": "",
+      "exit": 3,
+      "reason": "Unknown key (the removed RBY1_SERVO_PROFILE switch is not a key)."
+    },
+    {
+      "id": "firmware_threshold_key",
+      "kind": "document",
+      "file": "invalid/firmware_threshold_key.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:additionalProperties",
+      "path": "/protection",
+      "exit": 3,
+      "reason": "Protection thresholds are Core compile defaults, never JSON keys (DEC-33)."
+    },
+    {
+      "id": "pid_integral_key",
+      "kind": "document",
+      "file": "invalid/pid_integral_key.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:additionalProperties",
+      "path": "/joints/right_arm_6/servo",
+      "exit": 3,
+      "reason": "No firmware PID constants in the JSON (DEC-28, P2.11d)."
+    },
+    {
+      "id": "friction_physx_alias",
+      "kind": "document",
+      "file": "invalid/friction_physx_alias.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/friction/model",
+      "exit": 3,
+      "reason": "The JSON accepts no physx alias for engine (DEC-03)."
+    },
+    {
+      "id": "observation_bad_enum",
+      "kind": "document",
+      "file": "invalid/observation_bad_enum.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/observation/current",
+      "exit": 3,
+      "reason": "observation.current is firmware or ideal (DEC-30)."
+    },
+    {
+      "id": "trip_behavior_bad_enum",
+      "kind": "document",
+      "file": "invalid/trip_behavior_bad_enum.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/joints/left_arm_6/protection/trip_behavior",
+      "exit": 3,
+      "reason": "trip_behavior is brake or free."
+    },
+    {
+      "id": "joint_order_short",
+      "kind": "document",
+      "file": "invalid/joint_order_short.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:const",
+      "path": "/joint_order",
+      "exit": 3,
+      "reason": "Wrong joint count: joint_order must equal kRobotJointNames."
+    },
+    {
+      "id": "joint_order_swapped",
+      "kind": "document",
+      "file": "invalid/joint_order_swapped.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:const",
+      "path": "/joint_order",
+      "exit": 3,
+      "reason": "Wrong joint order: joint_order must equal kRobotJointNames in order."
+    },
+    {
+      "id": "joint_missing",
+      "kind": "document",
+      "file": "invalid/joint_missing.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:required",
+      "path": "/joints",
+      "exit": 3,
+      "reason": "Every joint of the family appears in joints."
+    },
+    {
+      "id": "joint_of_other_family",
+      "kind": "document",
+      "file": "invalid/joint_of_other_family.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:propertyNames",
+      "path": "/joints",
+      "exit": 3,
+      "reason": "Model M wheel names are not Model A joints."
+    },
+    {
+      "id": "negative_delay",
+      "kind": "document",
+      "file": "invalid/negative_delay.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:minimum",
+      "path": "/joints/right_arm_3/servo/command_delay_ticks",
+      "exit": 3,
+      "reason": "Delays are non-negative."
+    },
+    {
+      "id": "delay_beyond_ring",
+      "kind": "document",
+      "file": "invalid/delay_beyond_ring.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:maximum",
+      "path": "/joints/right_arm_3/servo/feedforward_delay_ticks",
+      "exit": 3,
+      "reason": "Delays fit the driver's 16-tick ring."
+    },
+    {
+      "id": "negative_kp",
+      "kind": "document",
+      "file": "invalid/negative_kp.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:minimum",
+      "path": "/joints/torso_1/servo/kp",
+      "exit": 3,
+      "reason": "Gains are non-negative."
+    },
+    {
+      "id": "zero_torque_limit",
+      "kind": "document",
+      "file": "invalid/zero_torque_limit.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:exclusiveMinimum",
+      "path": "/joints/torso_1/servo/torque_limit",
+      "exit": 3,
+      "reason": "A torque limit is positive."
+    },
+    {
+      "id": "major_version",
+      "kind": "document",
+      "file": "invalid/major_version.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "version",
+      "path": "/schema_version",
+      "exit": 4,
+      "reason": "Another major version is a version mismatch (DEC-20, exit 4)."
+    },
+    {
+      "id": "newer_minor_version",
+      "kind": "document",
+      "file": "invalid/newer_minor_version.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "version",
+      "path": "/schema_version",
+      "exit": 4,
+      "reason": "A newer minor than the reader is a version mismatch (DEC-20, exit 4)."
+    },
+    {
+      "id": "malformed_version",
+      "kind": "document",
+      "file": "invalid/malformed_version.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/schema_version",
+      "exit": 3,
+      "reason": "A version that is not MAJOR.MINOR is an invalid document (exit 3), not a mismatch."
+    },
+    {
+      "id": "huge_major_version",
+      "kind": "document",
+      "file": "invalid/huge_major_version.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "version",
+      "path": "/schema_version",
+      "exit": 4,
+      "reason": "A major beyond 64 bits is still another major version (exit 4), not a malformed one."
+    },
+    {
+      "id": "python_group_name",
+      "kind": "document",
+      "file": "invalid/python_group_name.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/joints/torso_0/group",
+      "exit": 3,
+      "reason": "Group names are the sysid names, not the 4bb8828 Python names (DEC-21)."
+    },
+    {
+      "id": "version_not_in_family",
+      "kind": "document",
+      "file": "invalid/version_not_in_family.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:enum",
+      "path": "/model_version",
+      "exit": 3,
+      "reason": "Model A has no v1.3."
+    },
+    {
+      "id": "wrong_type",
+      "kind": "document",
+      "file": "invalid/wrong_type.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:type",
+      "path": "/observation/idle_frames_4ms",
+      "exit": 3,
+      "reason": "Booleans are JSON booleans."
+    },
+    {
+      "id": "other_tick",
+      "kind": "document",
+      "file": "invalid/other_tick.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:const",
+      "path": "/dt",
+      "exit": 3,
+      "reason": "dt is the 2 ms Core tick."
+    },
+    {
+      "id": "missing_physics_key",
+      "kind": "document",
+      "file": "invalid/missing_physics_key.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "schema:required",
+      "path": "/joints/left_arm_2/physics",
+      "exit": 3,
+      "reason": "Joint physics keys are all required."
+    },
+    {
+      "id": "nan_literal",
+      "kind": "document",
+      "file": "invalid/nan_literal.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "parse",
+      "path": "",
+      "exit": 3,
+      "reason": "NaN is not JSON (strict parser)."
+    },
+    {
+      "id": "number_overflow",
+      "kind": "document",
+      "file": "invalid/number_overflow.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "parse",
+      "path": "",
+      "exit": 3,
+      "reason": "A number that overflows binary64 is refused (strict parser)."
+    },
+    {
+      "id": "duplicate_key",
+      "kind": "document",
+      "file": "invalid/duplicate_key.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "parse",
+      "path": "",
+      "exit": 3,
+      "reason": "Duplicate keys are refused (strict parser)."
+    },
+    {
+      "id": "integer_overflow",
+      "kind": "document",
+      "file": "invalid/integer_overflow.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "parse",
+      "path": "",
+      "exit": 3,
+      "reason": "An integer literal that overflows binary64 is refused (strict parser)."
+    },
+    {
+      "id": "lone_surrogate",
+      "kind": "document",
+      "file": "invalid/lone_surrogate.json",
+      "checks": [
+        "schema"
+      ],
+      "expect": "invalid",
+      "rule": "parse",
+      "path": "",
+      "exit": 3,
+      "reason": "A string with an unpaired surrogate escape is refused (strict parser); it has no UTF-8 form."
+    },
+    {
+      "id": "float32_not_exact",
+      "kind": "document",
+      "file": "invalid/float32_not_exact.json",
+      "checks": [
+        "schema",
+        "float32"
+      ],
+      "expect": "invalid",
+      "rule": "float32",
+      "path": "/joints/right_arm_0/servo/kd",
+      "exit": 3,
+      "reason": "Seed files hold float32-exact decimals only (DEC-39). Schema-valid."
+    },
+    {
+      "id": "float32_integer_not_exact",
+      "kind": "document",
+      "file": "invalid/float32_integer_not_exact.json",
+      "checks": [
+        "schema",
+        "float32"
+      ],
+      "expect": "invalid",
+      "rule": "float32",
+      "path": "/joints/torso_1/servo/kp",
+      "exit": 3,
+      "reason": "Integer literals of float32 keys must be float32-exact too (16777217 is not)."
+    },
+    {
+      "id": "private_key_installed",
+      "kind": "document",
+      "file": "invalid/private_key_installed.json",
+      "checks": [
+        "schema",
+        "public"
+      ],
+      "expect": "invalid",
+      "rule": "public",
+      "path": "/provenance/identification",
+      "exit": 3,
+      "reason": "Schema-valid, but provenance.identification is not public and must not be installed."
+    },
+    {
+      "id": "override_protection_off",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/protection_off.json"
+      ],
+      "expect": "valid",
+      "reason": "The DEC-31 switch: --control-override '{\"protection\":{\"enabled\":false}}'."
+    },
+    {
+      "id": "override_golden_replay",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/golden_replay.json"
+      ],
+      "expect": "valid",
+      "reason": "The P2.20b golden replay setting."
+    },
+    {
+      "id": "override_joint_test_config",
+      "kind": "override",
+      "base": "valid/full_m_1.3.json",
+      "patches": [
+        "overrides/joint_test_config.json"
+      ],
+      "expect": "valid",
+      "reason": "Per-joint protection switch, trip behaviour and gain."
+    },
+    {
+      "id": "override_identity_key",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/identity_key.json"
+      ],
+      "expect": "invalid",
+      "reason": "An override cannot change robot, model_version, schema, schema_version, dt or joint_order.",
+      "rule": "override",
+      "path": "/robot",
+      "exit": 3
+    },
+    {
+      "id": "override_remove_required",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/remove_required.json"
+      ],
+      "expect": "invalid",
+      "reason": "null deletes a key (RFC 7386); the result must stay complete.",
+      "rule": "schema:required",
+      "path": "/joints/right_arm_6/servo",
+      "exit": 3
+    },
+    {
+      "id": "override_unknown_key",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/unknown_key.json"
+      ],
+      "expect": "invalid",
+      "reason": "The merged result is checked against the schema.",
+      "rule": "schema:additionalProperties",
+      "path": "/protection",
+      "exit": 3
+    },
+    {
+      "id": "override_not_an_object",
+      "kind": "override",
+      "base": "valid/minimal_a_1.2.json",
+      "patches": [
+        "overrides/not_an_object.json"
+      ],
+      "expect": "invalid",
+      "reason": "An override is an object; RFC 7386 would replace the whole document.",
+      "rule": "override",
+      "path": "",
+      "exit": 3
+    },
+    {
+      "id": "sysid_default",
+      "kind": "sysid",
+      "base": "valid/minimal_a_1.2.json",
+      "identified": "sysid/identified_params.test.json",
+      "options": {},
+      "expected": "sysid/expected_override_default.json",
+      "expect": "valid",
+      "reason": "Mapping of a group result onto every joint with that group label; the merged document is valid and is a private override (provenance.identification)."
+    },
+    {
+      "id": "sysid_kd_sim_delays",
+      "kind": "sysid",
+      "base": "valid/minimal_a_1.2.json",
+      "identified": "sysid/identified_params.test.json",
+      "options": {
+        "kd": "sim",
+        "delays": true
+      },
+      "expected": "sysid/expected_override_kd_sim_delays.json",
+      "expect": "valid",
+      "reason": "Mapping of a group result onto every joint with that group label; the merged document is valid and is a private override (provenance.identification)."
+    },
+    {
+      "id": "sysid_drops_assumed_from",
+      "kind": "sysid",
+      "base": "valid/full_m_1.3.json",
+      "identified": "sysid/identified_params.test.json",
+      "options": {},
+      "expected": "sysid/expected_override_assumed_base.json",
+      "expect": "valid",
+      "reason": "On a base with source assumed the result sets source to identified and deletes assumed_from."
+    },
+    {
+      "id": "sysid_arm_wrist_not_heads",
+      "kind": "sysid",
+      "base": "valid/minimal_a_1.2.json",
+      "identified": "sysid/identified_params.arm_wrist.test.json",
+      "options": {},
+      "expected": "sysid/expected_override_arm_wrist.json",
+      "untouched": [
+        "head_0",
+        "head_1"
+      ],
+      "expect": "valid",
+      "reason": "An arm_wrist result updates right/left_arm_4-5 only; head_0 and head_1 follow a head group result (DEC-21), not the arm_wrist one as in 4bb8828."
+    },
+    {
+      "id": "rfc7386_vectors",
+      "kind": "merge_patch",
+      "file": "merge_patch_rfc7386.json",
+      "expect": "valid",
+      "reason": "RFC 7386 Appendix A examples."
+    }
+  ]
+}

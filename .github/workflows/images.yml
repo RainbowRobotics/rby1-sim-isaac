@@ -1,0 +1,179 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+
+# Engine image builds on GitHub-hosted runners (P3.15): nothing is pushed; only the small MuJoCo image is loaded, for
+# its smoke run (P4.05).
+#
+# A hosted runner has about 14 GB of free disk and the Isaac Sim base is larger. docker/isaac.Dockerfile builds its
+# file trees on a small Python image and only `COPY --link`s them onto the base, so BuildKit assembles the image
+# without downloading the base; tools/ci/image_build.py checks the image content from the exported `delta` stage
+# and checks from the builder's records that the base was not downloaded. Until release.toml pins a labelled Core
+# image for a model (schema 1.1 `core_image`), a stub Core stands in and the job checks the build, not a Core.
+#
+# Publishing is not here. It is a separate promotion workflow that pushes by digest from an environment with
+# required reviewers, after the public-boundary check (DEC-17, DEC-24).
+#
+# Every job runs as plain commands, so each can be reproduced locally from the same lines.
+name: Images
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  models:
+    name: models release.toml pins images for
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.models.outputs.models }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # the tool needs only the standard library and src/
+      - id: models
+        run: python tools/ci/image_build.py models --github-output
+
+  isaac:
+    name: Isaac Sim image ${{ matrix.model }} (${{ matrix.arch }})
+    needs: models
+    runs-on: ${{ matrix.runner }}
+    # arm64 Isaac Sim images are experimental (DEC-47): their failure does not fail the run
+    continue-on-error: ${{ matrix.experimental }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.models.outputs.models) }}
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            experimental: false
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            experimental: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Free disk before the build
+        run: df -h /
+      # A docker-container builder of its own (empty cache, removed afterwards); the delta tar is deleted after
+      # its check. Exit 4 when a check of the image fails, 3 when Docker or the build fails.
+      - name: Build without loading, check the content
+        env:
+          MODEL: ${{ matrix.model }}
+          PLATFORM: linux/${{ matrix.arch }}
+        run: python tools/ci/image_build.py isaac --model "$MODEL" --platform "$PLATFORM" --work-dir "$RUNNER_TEMP"
+      - name: Free disk after the build
+        if: always()
+        run: df -h /
+
+  mujoco:
+    name: MuJoCo image ${{ matrix.model }} (${{ matrix.arch }})
+    needs: models
+    runs-on: ${{ matrix.runner }}
+    # Native builds on both architectures; arm64 stays experimental until an arm64 image has run once (no arm64 host
+    # has built it yet), so its failure does not fail the run.
+    continue-on-error: ${{ matrix.experimental }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.models.outputs.models) }}
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            experimental: false
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            experimental: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Free disk before the build
+        run: df -h /
+      # The whole image on a docker-container builder of its own; its file system tar is checked (labels, layout,
+      # MuJoCo against Core's, under 2 GB) and deleted. Then the image is loaded under a temporary tag and smoke-tested
+      # with --network none (the plant's MuJoCo library and entry point; with a real Core, lockstep steps against the
+      # mock Core of tests/link), and the tag is removed. Exit 4 when a check fails, 3 when Docker or the build fails.
+      - name: Build, check and smoke-test the image
+        env:
+          MODEL: ${{ matrix.model }}
+          PLATFORM: linux/${{ matrix.arch }}
+        run: python tools/ci/image_build.py mujoco --model "$MODEL" --platform "$PLATFORM" --work-dir "$RUNNER_TEMP"
+      - name: Free disk after the build
+        if: always()
+        run: df -h /
+
+  # Three-plant SIL (P4.07), plants a and b on the CPU: Core sim mode (built-in MuJoCo) and the MuJoCo plant with Core
+  # in isaac torque mode, driven through the same rby1-sdk scenarios; Isaac Sim (c) is a manual run (tools/sil). It
+  # needs a real Core: until release.toml pins a Core image for the model, the job says so and passes.
+  sil:
+    name: Three-plant SIL ${{ matrix.model }} (Core sim mode vs MuJoCo plant)
+    needs: models
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.models.outputs.models) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # the rby1-sdk client of the scenarios, and rby1-sim for the MuJoCo session and the image build
+      - run: python -m pip install -e ".[sdk]"
+      # Exit 4 when a gate fails, 3 for Docker or a port, 5 when a plant is lost; the report is in the step summary.
+      - name: Build the MuJoCo image and compare plants a and b
+        env:
+          MODEL: ${{ matrix.model }}
+        run: python tools/sil/ci_job.py --model "$MODEL" --work-dir "$RUNNER_TEMP/sil"
+      # The records, logs and every check, so a failure on a hosted runner can be judged again (three_plant.py
+      # compare) and not only read from the step summary's worst checks. Nothing is there while the job skips. The
+      # image's control JSON stays out (DEC-28: no gains or friction values published from this repository);
+      # compare takes it from the image again.
+      - name: Upload the SIL records and report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sil-${{ matrix.model }}
+          path: |
+            ${{ runner.temp }}/sil
+            !${{ runner.temp }}/sil/*/control.json
+          if-no-files-found: ignore
+          retention-days: 14
+

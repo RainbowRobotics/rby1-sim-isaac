@@ -1,0 +1,295 @@
+#usda 1.0
+(
+    doc = "RB-Y1 Model M v1.2: engine tuning (drives, joint speed limits, solver, collision offsets, physics materials). Drive gains are 0: rby1 core runs the servo. Armature and joint friction come from the control JSON at run time."
+    metersPerUnit = 1
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+over "RBY1_M_v1_2"
+{
+    bool physxArticulation:enabledSelfCollisions = 0
+    int physxArticulation:solverPositionIterationCount = 4
+    int physxArticulation:solverVelocityIterationCount = 1
+
+    over "joints"
+    {
+        over "torso_0"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 841
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 120
+        }
+
+        over "torso_1"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 841
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 120
+        }
+
+        over "torso_2"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 841
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 120
+        }
+
+        over "torso_3"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 369
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "torso_4"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 369
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "torso_5"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 369
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "head_0"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "head_1"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "left_arm_0"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "left_arm_1"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "left_arm_2"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "left_arm_3"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 78
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "left_arm_4"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 360
+        }
+
+        over "left_arm_5"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 360
+        }
+
+        over "left_arm_6"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 21.763
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 120
+        }
+
+        over "right_arm_0"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "right_arm_1"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "right_arm_2"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 136.5217
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "right_arm_3"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 78
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 180
+        }
+
+        over "right_arm_4"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 360
+        }
+
+        over "right_arm_5"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 70
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 360
+        }
+
+        over "right_arm_6"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 21.763
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
+            float physxJoint:maxJointVelocity = 120
+        }
+
+        over "wheel_fl"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 100
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 100
+            uniform token drive:angular:physics:type = "force"
+            float physxDrivePerformanceEnvelope:angular:maxActuatorVelocity = 900
+            float physxJoint:maxJointVelocity = 1000
+        }
+
+        over "wheel_fr"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 100
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 100
+            uniform token drive:angular:physics:type = "force"
+            float physxDrivePerformanceEnvelope:angular:maxActuatorVelocity = 900
+            float physxJoint:maxJointVelocity = 1000
+        }
+
+        over "wheel_rl"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 100
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 100
+            uniform token drive:angular:physics:type = "force"
+            float physxDrivePerformanceEnvelope:angular:maxActuatorVelocity = 900
+            float physxJoint:maxJointVelocity = 1000
+        }
+
+        over "wheel_rr"
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 100
+            float drive:angular:physics:stiffness = 0
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 100
+            uniform token drive:angular:physics:type = "force"
+            float physxDrivePerformanceEnvelope:angular:maxActuatorVelocity = 900
+            float physxJoint:maxJointVelocity = 1000
+        }
+    }
+
+    over "PhysicsMaterial"
+    {
+        float physics:dynamicFriction = 0.8
+        float physics:staticFriction = 0.8
+        float physxMaterial:compliantContactDamping = 50
+        float physxMaterial:compliantContactStiffness = 8000
+        uniform token physxMaterial:restitutionCombineMode = "min"
+    }
+}
+

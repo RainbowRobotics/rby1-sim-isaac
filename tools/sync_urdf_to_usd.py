@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
 """Bring the USD assets in line with the rby1-sdk URDF they model.
 
 The robot and gripper USD files under ``assets/`` are hand-tuned files, not converter output, so a
@@ -7,10 +9,17 @@ computes with from the URDF into the USD files and leaves everything else as it 
   * mass, center of mass and inertia of every USD rigid body that has a URDF link of the same name
   * lower / upper limit of every USD revolute or prismatic joint that has a URDF joint of the same name
 
-Not copied: ``drive:*:physics:maxForce`` (the measured servo saturation, used as the torque clip by
-``src/rby1_task.py``; the URDF ``effort`` is the gear's momentary rating, a different quantity),
-``physxJoint:maxJointVelocity``, drive gains, colliders and meshes. Bodies the URDF does not describe
-(the mecanum hubs and rollers of Model M) keep their values.
+A robot model is a layered asset (``tools/usd_layers.py``, plan task P5.04): the tool writes these values into its
+``urdf.usda`` and nothing else. The frozen base ``robot.usd`` and the hand-reviewed ``physics.usda`` are never
+written. ``--check`` also checks the layer contract: no other layer may author a value this tool owns, and
+``urdf.usda`` may author nothing else, so a mass edited into any layer by hand fails the check.
+
+The gripper USD files are still flat crates (their layering is plan task P5.06): they are checked, not written.
+
+Not copied: ``drive:*:physics:maxForce`` (the measured servo saturation, kept in ``physics.usda``; the torque
+plant sets the engine effort limit from the control JSON at run time; the URDF ``effort`` is the gear's momentary
+rating, a different quantity), ``physxJoint:maxJointVelocity``, drive gains, colliders and meshes. Bodies the URDF
+does not describe (the mecanum hubs and rollers of Model M) keep their base values.
 
 The core integrates the robot with the URDF of the rby1-sdk commit it is built with, so the USD and
 the core image must come from the same rby1-sdk release (``SDK_COMMIT``): with different masses the
@@ -18,8 +27,9 @@ core's gravity compensation no longer matches the simulated robot.
 
 Needs only ``pxr`` (usd-core) and ``numpy``; Isaac Sim is not started:
 
-    python tools/sync_urdf_to_usd.py            # write the URDF values into assets/
-    python tools/sync_urdf_to_usd.py --check    # report differences, exit 1 if there are any
+    python tools/sync_urdf_to_usd.py            # write the URDF values into each robot's urdf.usda
+                                                # (and the URDF names into assets/robots/urdf_names.json)
+    python tools/sync_urdf_to_usd.py --check    # report differences and layer problems, exit 1 if there are any
     python tools/sync_urdf_to_usd.py --sdk-dir ~/rby1-sdk   # read the URDFs from a local checkout
 """
 
@@ -34,7 +44,9 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import numpy as np
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
+
+import usd_layers
 
 SDK_REPO = "RainbowRobotics/rby1-sdk"
 SDK_COMMIT = "dc2b2c35cfc41f9dc0a2793540e94ec25566e8a1"
@@ -58,23 +70,23 @@ LIMIT_TOLERANCE = 1e-4
 
 @dataclass(frozen=True)
 class Target:
-    """One USD file and the URDF it models."""
+    """One USD asset and the URDF it models."""
 
     usd: str
-    """Path below ``assets/``."""
+    """Path below ``assets/``: the interface layer of a layered robot, or a flat gripper crate."""
     urdf: str
     """Path of the URDF below the rby1-sdk repository root."""
     root_body: str
     """USD body whose frame the other body frames are compared in (a link of the URDF)."""
+    robot: usd_layers.RobotAsset | None = None
+    """The layered robot asset; ``None`` for a flat file that is only checked."""
 
 
 TARGETS = (
-    Target("model_v_1_2_a.usd", "models/rby1a/urdf/model_v1.2.urdf", "base"),
-    Target("model_v_1_2_m.usd", "models/rby1m/urdf/model_v1.2.urdf", "base"),
-    Target("model_v_1_3_m.usd", "models/rby1m/urdf/model_v1.3.urdf", "base"),
+    *(Target(asset.config.usd_relative_path, asset.urdf, asset.root_body, asset) for asset in usd_layers.ROBOT_ASSETS),
     # the modular gripper is the end effector of the v1.2 URDFs (identical in Model A and Model M)
-    Target("gripper/rb_gripper/rb_gripper_left.usd", "models/rby1a/urdf/model_v1.2.urdf", "ee_left"),
-    Target("gripper/rb_gripper/rb_gripper_right.usd", "models/rby1a/urdf/model_v1.2.urdf", "ee_right"),
+    Target("grippers/rb_gripper/isaac/rb_gripper_left.usd", "models/rby1a/urdf/model_v1.2.urdf", "ee_left"),
+    Target("grippers/rb_gripper/isaac/rb_gripper_right.usd", "models/rby1a/urdf/model_v1.2.urdf", "ee_right"),
 )
 
 
@@ -246,7 +258,11 @@ def sync_inertials(stage: Usd.Stage, urdf: ElementTree.Element, root_body: str, 
         moments, axes = np.linalg.eigh(tensor)
         if np.linalg.det(axes) < 0.0:  # a rotation, not a reflection
             axes[:, 0] = -axes[:, 0]
-        api = UsdPhysics.MassAPI.Apply(prim)
+        if not prim.HasAPI(UsdPhysics.MassAPI):
+            # urdf.usda authors attributes only; the API schema belongs to the frozen base
+            errors.append(f"'{name}': the base applies no MassAPI, so urdf.usda cannot give it mass properties")
+            continue
+        api = UsdPhysics.MassAPI(prim)
         api.CreateMassAttr().Set(mass)
         api.CreateCenterOfMassAttr().Set(Gf.Vec3f(*com.tolist()))
         api.CreateDiagonalInertiaAttr().Set(Gf.Vec3f(*moments.tolist()))
@@ -299,46 +315,94 @@ def total_mass(stage: Usd.Stage) -> float:
     )
 
 
+def _edit_layer(stage: Usd.Stage, path: Path) -> Sdf.Layer:
+    """The layer of ``path`` in the stage's layer stack (the one the stage reads, so edits reach it)."""
+    wanted = path.resolve()
+    for layer in stage.GetLayerStack(includeSessionLayers=False):
+        if layer.realPath and Path(layer.realPath).resolve() == wanted:
+            return layer
+    raise RuntimeError(f"{path} is not in the layer stack of {stage.GetRootLayer().identifier}")
+
+
 def sync_target(target: Target, assets_dir: Path, sdk_dir: Path | None, write: bool) -> int:
-    """Compare one USD file with its URDF and, with ``write``, save the URDF values into it.
+    """Compare one USD asset with its URDF and, with ``write``, save the URDF values into its ``urdf.usda``.
 
     Returns:
-        The number of bodies and joints that differ (before writing).
+        The number of bodies and joints that differ (before writing) plus the number of layer problems.
     """
     path = assets_dir / target.usd
     stage, urdf = Usd.Stage.Open(str(path)), load_urdf(target.urdf, sdk_dir)
+    write = write and target.robot is not None  # a flat gripper crate is only checked (P5.06 layers it)
+    urdf_layer = None
+    if target.robot is not None:
+        urdf_layer = _edit_layer(stage, target.robot.path(usd_layers.URDF, assets_dir))
+        stage.SetEditTarget(Usd.EditTarget(urdf_layer))
     mass_before = total_mass(stage)
     bodies = sync_inertials(stage, urdf, target.root_body, write)
     joints = sync_joint_limits(stage, urdf, write)
+    problems = (usd_layers.ownership_problems(target.robot, usd_layers.UrdfNames.of(urdf), assets_dir)
+                if target.robot is not None else [])
     state = "identical" if not bodies and not joints else ("updated" if write else "DIFFERENT")
+    if problems:
+        state = "LAYER PROBLEMS" if state == "identical" else f"{state}, LAYER PROBLEMS"
     print(f"{target.usd} <- {target.urdf}: {state} ({len(bodies)} bodies, {len(joints)} joints)")
     for line in bodies + joints:
         print(f"  {line}")
+    for line in problems:
+        print(f"  layer: {line}")
     if bodies:
         mass_after = total_mass(stage) if write else mass_before
         print(f"  total mass {mass_before:.3f}" + (f" -> {mass_after:.3f} kg" if write else " kg"))
+    if target.robot is None and (bodies or joints):
+        print("  (check only: the gripper assets are layered in P5.06; until then fix them by hand)")
+        return len(bodies) + len(joints)
     if write and (bodies or joints):
-        # in place: the file keeps its format (binary crate) and every opinion this tool does not touch
-        stage.GetRootLayer().Save()
-    return len(bodies) + len(joints)
+        others = [layer.identifier for layer in stage.GetLayerStack(includeSessionLayers=False)
+                  if layer.dirty and layer is not urdf_layer]
+        if others:
+            raise RuntimeError(f"the sync would write other layers than urdf.usda: {others}")
+        urdf_layer.Save()
+        return len(problems)
+    return len(bodies) + len(joints) + len(problems)
+
+
+def sync_urdf_names(assets_dir: Path, sdk_dir: Path | None, write: bool) -> int:
+    """Compare (and with ``write`` rewrite) the committed URDF names record; returns 1 if it is stale."""
+    names = {str(asset.model): (asset.urdf, usd_layers.UrdfNames.of(load_urdf(asset.urdf, sdk_dir)))
+             for asset in usd_layers.ROBOT_ASSETS}
+    expected = usd_layers.urdf_names_record(SDK_COMMIT, names)
+    path = assets_dir / usd_layers.URDF_NAMES_FILE
+    current = usd_layers.read_urdf_names_record(assets_dir) if path.is_file() else None
+    if current == expected:
+        state = "identical"
+    elif write:
+        usd_layers.write_urdf_names(expected, assets_dir)
+        state = "updated"
+    else:
+        state = "DIFFERENT" if current is not None else "MISSING"
+    # no "(" after the state: CI counts only the USD targets' "identical (" lines
+    print(f"{usd_layers.URDF_NAMES_FILE} <- URDF names of rby1-sdk {SDK_COMMIT[:7]}: {state}")
+    return int(state in ("DIFFERENT", "MISSING"))
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="report differences without writing; exit 1 if any")
+    parser.add_argument("--check", action="store_true",
+                        help="report differences and layer problems without writing; exit 1 if any")
     parser.add_argument("--sdk-dir", type=Path, help=f"local rby1-sdk checkout (default: download {SDK_COMMIT[:7]})")
     parser.add_argument("--assets-dir", type=Path, default=ASSETS_DIR, help="directory of the USD files")
     args = parser.parse_args(argv)
 
     different = 0
     for target in TARGETS:
-        # a model that this branch does not ship (Model M v1.3 lives on its own branch) is skipped
+        # CI counts the targets reported identical, so a missing asset cannot pass as a skip
         if not (args.assets_dir / target.usd).exists():
             print(f"{target.usd}: not in {args.assets_dir}, skipped")
             continue
         different += sync_target(target, args.assets_dir, args.sdk_dir, write=not args.check)
-    if args.check and different:
-        print(f"{different} bodies/joints differ from the URDF of rby1-sdk {SDK_COMMIT[:7]}")
+    different += sync_urdf_names(args.assets_dir, args.sdk_dir, write=not args.check)
+    if different:
+        print(f"{different} bodies/joints/layer problems remain against the URDF of rby1-sdk {SDK_COMMIT[:7]}")
         return 1
     return 0
 

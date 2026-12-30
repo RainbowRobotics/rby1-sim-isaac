@@ -1,0 +1,311 @@
+{
+  "contract": "rby1.sim.physics",
+  "version": "1.0",
+  "robot": "ub",
+  "model_version": "1.0",
+  "parameters": {
+    "source": "control_json",
+    "file": "ub_1.0.json",
+    "effective_sha256": "5839e54dfd7f511282d0945a3b9cc9db079652465fb0ee9212f2f6304fda3b47",
+    "overrides": 0
+  },
+  "joint_physics": "control_json",
+  "mujoco_version": "3.2.0",
+  "timestep": 0.002,
+  "integrator": "Euler",
+  "gravity": [
+    0.0,
+    0.0,
+    -9.81
+  ],
+  "joints": [
+    {
+      "name": "torso_hp",
+      "mjcf_joint": "torso_hp",
+      "actuator": "torso_pitch_act",
+      "command": "position",
+      "armature": 8.8327,
+      "frictionloss": 9.11269,
+      "damping": 89.1002,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "torso_5",
+      "mjcf_joint": "torso_5",
+      "actuator": "torso_yaw_act",
+      "command": "position",
+      "armature": 2.12243,
+      "frictionloss": 7.97434,
+      "damping": 34.6797,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_0",
+      "mjcf_joint": "right_arm_0",
+      "actuator": "right_arm_1_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_1",
+      "mjcf_joint": "right_arm_1",
+      "actuator": "right_arm_2_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_2",
+      "mjcf_joint": "right_arm_2",
+      "actuator": "right_arm_3_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_3",
+      "mjcf_joint": "right_arm_3",
+      "actuator": "right_arm_4_act",
+      "command": "position",
+      "armature": 0.242567,
+      "frictionloss": 2.1804,
+      "damping": 4.65157,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_4",
+      "mjcf_joint": "right_arm_4",
+      "actuator": "right_arm_5_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_5",
+      "mjcf_joint": "right_arm_5",
+      "actuator": "right_arm_6_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "right_arm_6",
+      "mjcf_joint": "right_arm_6",
+      "actuator": "right_arm_7_act",
+      "command": "position",
+      "armature": 0.150234,
+      "frictionloss": 1.99358,
+      "damping": 1.55096,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_0",
+      "mjcf_joint": "left_arm_0",
+      "actuator": "left_arm_1_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_1",
+      "mjcf_joint": "left_arm_1",
+      "actuator": "left_arm_2_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_2",
+      "mjcf_joint": "left_arm_2",
+      "actuator": "left_arm_3_act",
+      "command": "position",
+      "armature": 1.00397,
+      "frictionloss": 3.33369,
+      "damping": 6.92762,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_3",
+      "mjcf_joint": "left_arm_3",
+      "actuator": "left_arm_4_act",
+      "command": "position",
+      "armature": 0.242567,
+      "frictionloss": 2.1804,
+      "damping": 4.65157,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_4",
+      "mjcf_joint": "left_arm_4",
+      "actuator": "left_arm_5_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_5",
+      "mjcf_joint": "left_arm_5",
+      "actuator": "left_arm_6_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "left_arm_6",
+      "mjcf_joint": "left_arm_6",
+      "actuator": "left_arm_7_act",
+      "command": "position",
+      "armature": 0.150234,
+      "frictionloss": 1.99358,
+      "damping": 1.55096,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "head_0",
+      "mjcf_joint": "head_0",
+      "actuator": "head_0_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    },
+    {
+      "name": "head_1",
+      "mjcf_joint": "head_1",
+      "actuator": "head_1_act",
+      "command": "position",
+      "armature": 0.118914,
+      "frictionloss": 1.63119,
+      "damping": 3.46067,
+      "ctrllimited": false,
+      "ctrlrange": [
+        -3000000.0,
+        3000000.0
+      ],
+      "forcelimited": false,
+      "actfrclimited": false
+    }
+  ]
+}

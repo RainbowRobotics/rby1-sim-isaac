@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+#
+# Declared tolerances of the three-plant SIL comparison (P4.07, tools/sil/README.md).
+#
+# Plants: a = Core sim mode (built-in MuJoCo, internal lockstep), b = Python MuJoCo plant + Core isaac torque mode,
+# c = Isaac Sim plant + Core isaac torque mode. Every trajectory limit is
+#
+#     limit = floor + friction_factor * friction_term
+#
+# where friction_term is what a friction-model difference can move the compared quantity by, computed per joint
+# from the control JSON the plants ran with (DEC-03; never written down here):
+#
+#     along a motion   F = max(static_friction, dynamic_friction) + viscous_friction * v_peak
+#     at rest          F0 = max(static_friction, dynamic_friction)
+#     position terms   F / stiffness   (stiffness = servo kp, or the commanded joint impedance stiffness)
+#     torque terms     F
+#
+# v_peak is the larger peak joint speed of the two records; the final-window terms use F0. Friction makes a rest
+# state non-unique: any drive torque within +-F0 of the gravity term holds a joint, which is a band 2F0 wide in
+# torque and 2F0/stiffness in position. Two engines that model friction differently stop at different points of
+# that band, so the cross-engine final-window terms carry friction_factor 2. a and b map the same JSON to the same
+# MuJoCo 3.2.0 model (P4.02: bit-identical physics) and follow the same trajectory to a fraction of the floor, so
+# they reach the same point of the band: every same-engine friction_factor is 0, and a torque-path defect of one
+# Core mode at rest (a wrong feedforward, a scaled torque) fails at the floor instead of hiding in the band. Their
+# floors cover what differs around the loop. Both compute a tick's torque from the q the physics step starts at
+# (sim mode between mj_step1 and mj_step2, the torque link from the state the plant sent after the previous step),
+# but the tick a command reaches the driver, the wall-clock alignment of the two records (one state sample, 2 ms)
+# and the start pose left by the previous scenario differ. PhysX (c) has separate static, dynamic and viscous joint friction,
+# MuJoCo one frictionloss level and damping; that difference is the friction term, everything else of the engines
+# (solver, contacts, articulation) is the floor.
+#
+# The floors were declared before the first comparison, from the loop arguments above; a floor is never raised to
+# make a run pass (FINAL_WORKPLAN section 7). A change needs the same review as a gate change.
+schema = "rby1.sim.sil.tolerances"
+schema_version = "1.1"
+
+[gravity]
+# Gate (plan row P4.07: 0.05 N*m) on the mean drive torque of every body and head joint at rest without friction:
+# each plant against the URDF gravity term once the base tilt is taken out, and every plant pair.
+max_abs_nm = 0.05
+# Gate on that base tilt (schema 1.1; the tilt-aware gate is DEC-76): the URDF term assumes a level base, the simulated base rests on its wheel
+# contacts and tilts as the pose moves the centre of mass (about 0.1 mrad in the MuJoCo plants). The tilt is fitted
+# to the residual of all gated joints, so it must stay small for the fit not to absorb a mass error: about twice
+# the largest tilt the MuJoCo base takes (0.13 mrad; the tilt is physics, not timing, and a and b agree on it to a
+# few microradians), and far below the more than 2 mrad a 1 N*m error of torso_1 would need (tools/sil/README.md,
+# "Gravity").
+max_base_tilt_rad = 0.00025
+
+[pairs]
+# Which tolerance class a plant pair uses.
+"a-b" = "same_engine"
+"a-c" = "cross_engine"
+"b-c" = "cross_engine"
+
+[classes.same_engine]
+# Stepped joint, whole record: RMS of the position difference [rad].
+step_rms_rad = { floor = 0.002 }
+# Stepped joint, mean over the final window [rad].
+step_final_rad = { floor = 0.0005 }
+# Stepped joint, mean drive torque over the final window [N*m].
+step_final_torque_nm = { floor = 0.2 }
+# Chirp joint, whole record: RMS of the position difference [rad].
+chirp_rms_rad = { floor = 0.002 }
+# Impedance hold, offset joint, mean over the final window [rad] and its mean drive torque [N*m].
+impedance_final_rad = { floor = 0.001 }
+impedance_final_torque_nm = { floor = 0.2 }
+
+[classes.cross_engine]
+step_rms_rad = { floor = 0.01, friction_factor = 1.0 }
+step_final_rad = { floor = 0.002, friction_factor = 2.0 }
+step_final_torque_nm = { floor = 1.0, friction_factor = 2.0 }
+chirp_rms_rad = { floor = 0.01, friction_factor = 1.0 }
+impedance_final_rad = { floor = 0.005, friction_factor = 2.0 }
+impedance_final_torque_nm = { floor = 1.0, friction_factor = 2.0 }

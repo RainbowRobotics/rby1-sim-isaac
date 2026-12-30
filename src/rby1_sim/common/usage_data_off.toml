@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+#
+# The answers Kit gets about NVIDIA usage data without the opt-in (DEC-88, rby1_sim.common.usage_data). Kit reads this
+# file after ~/.nvidia-omniverse/config/privacy.toml, whose consents other software may have set, and it wins.
+[privacy]
+version = "1.0"
+performance = false
+personalization = false
+usage = false

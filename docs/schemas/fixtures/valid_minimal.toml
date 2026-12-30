@@ -1,0 +1,3 @@
+#:schema ../profile.schema.json
+# Smallest valid profile: every setting keeps its default.
+schema_version = "1.0"

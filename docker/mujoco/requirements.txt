@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+#
+# Python packages of the MuJoCo engine image (docker/mujoco.Dockerfile), pinned for Python 3.10 on linux amd64 and
+# arm64 (the same set for both). mujoco is DEC-11's version, the one built into rby1 Core; the plant refuses another
+# at run time (rby1_sim.mujoco.version). Regenerate with:
+#   uv pip compile --no-header --no-annotate --python-version 3.10 --python-platform x86_64-manylinux_2_35 \
+#       requirements.in -o requirements.txt      (requirements.in: mujoco==3.2.0, numpy, tomli>=1.1)
+absl-py==2.5.1
+etils==1.13.0
+fsspec==2026.9.0
+glfw==2.11.1
+importlib-resources==7.1.0
+mujoco==3.2.0
+numpy==2.2.6
+pyopengl==4.0.0
+tomli==2.5.0
+typing-extensions==4.16.0
+zipp==4.1.2

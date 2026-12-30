@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rby1-sim"
+version = "1.0.0.dev0"
+description = "RB-Y1 simulator: the plant side of the rby1 core in Isaac Sim"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "tomli>=1.1; python_version < '3.11'",
+]
+
+[project.scripts]
+rby1-sim = "rby1_sim.cli.main:console_main"
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis",
+    # The profile JSON schema tests (docs/profile-schema.md: CI checks the reader against the schema).
+    "jsonschema>=4.18,<5",
+    "pytest>=7",
+    "ruff",
+    "usd-core",
+]
+# The simulator reset's Core client (P1.08). Isaac images ship it; a plain install needs it only to reset Core
+# from the plant or to run tests/reset against the real client. The pin is release.toml [sdk] version.
+sdk = [
+    "grpcio",
+    "rby1-sdk==0.10.2",
+]
+# Experimental (P5.07, docs/isaac-pip.md): the Isaac Sim plant on a Linux host from pip, rby1 Core in a container
+# (python -m rby1_sim.isaac_pip). The isaacsim 6.2.0.0 wheels are cp312 manylinux_2_35 only, and some of their
+# dependencies are on NVIDIA's index: pip install -e ".[isaac]" --extra-index-url https://pypi.nvidia.com
+# extscache is needed, not an optimisation: Kit's extension registry lacks some extensions the headless start loads.
+# isaacsim[all] pulls a MuJoCo far newer than the mujoco extra's pin, so install the two in separate venvs.
+isaac = [
+    "isaacsim[all,extscache]==6.2.0.0; python_version == '3.12' and sys_platform == 'linux'",
+    # The plant's Core reset client, with the one rby1-sdk pin of the sdk extra (release.toml [sdk]).
+    "rby1-sim[sdk]",
+]
+# The Python MuJoCo plant (P4). DEC-11: the MuJoCo version built into rby1 Core; the two upgrade together
+# (rby1_sim.mujoco.version checks it at run time). The 3.2.0 wheels stop at Python 3.12.
+mujoco = [
+    "mujoco==3.2.0; python_version < '3.13'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# The flat modules in src/ (config.py, rby1_task.py, ...) are shims for checkouts and the image mount only.
+include = ["rby1_sim*"]
+
+[tool.setuptools.package-data]
+# The plant protocol snapshot ships whole: the plant reads the spec and the vectors at run time in tests and tools.
+"rby1_sim.vendor.plant_protocol" = ["*.md", "*.json", "*.toml"]
+# The control JSON schema snapshot (P3.05; tools/ci/control_snapshot.py keeps it identical to Core's).
+"rby1_sim.models" = ["control_contract/*.json"]
+# What Kit is told about usage data without the opt-in (DEC-88).
+"rby1_sim.common" = ["usage_data_off.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# Byte-identical copies of Core's files (tools/ci/plant_protocol_snapshot.py): they cannot be fixed here.
+extend-exclude = [
+    "src/rby1_sim/vendor/plant_protocol/plant_protocol.py",
+    "src/rby1_sim/vendor/plant_protocol/validate_vectors.py",
+    "src/rby1_sim/vendor/plant_protocol/generate_vectors.py",
+]
+
+[tool.ruff.lint]
+# Pinned to the classic default set: newer ruff releases enable more rules by default, and CI must not turn
+# red on a ruff upgrade alone. Widen it on purpose, together with the fixes.
+select = ["E4", "E7", "E9", "F"]

@@ -1,0 +1,49 @@
+{
+  "note": "Test data for the schema checks. Not robot parameters.",
+  "urdf": "test.urdf",
+  "groups": {
+    "torso_lower": {
+      "joints": [
+        "torso_0",
+        "torso_1",
+        "torso_2"
+      ],
+      "kp": 1234.5,
+      "kd": -8.0,
+      "kd_sim": 35.5,
+      "delay_ms": 14.0,
+      "armature": 12.25,
+      "coulomb": 8.5,
+      "viscous": 90.0,
+      "effort_limit": null
+    },
+    "arm_elbow": {
+      "joints": [
+        "right_arm_3",
+        "left_arm_3"
+      ],
+      "kp": 543.25,
+      "kd": 0.5,
+      "kd_sim": 5.5,
+      "delay_ms": 15.5,
+      "armature": 0.375,
+      "coulomb": 2.5,
+      "viscous": 4.5,
+      "effort_limit": 45.0
+    },
+    "arm_wrist_roll": {
+      "joints": [
+        "right_arm_6",
+        "left_arm_6"
+      ],
+      "kp": 321.0,
+      "kd": null,
+      "kd_sim": 1.5,
+      "delay_ms": 17.0,
+      "armature": 0.3,
+      "coulomb": 4.0,
+      "viscous": null,
+      "effort_limit": null
+    }
+  }
+}

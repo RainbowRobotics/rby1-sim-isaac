@@ -1,0 +1,102 @@
+[
+  {
+    "value": {
+      "b": 1,
+      "a": [
+        true,
+        false,
+        null
+      ],
+      "c": "x"
+    },
+    "text": "{\"a\":[true,false,null],\"b\":1,\"c\":\"x\"}",
+    "sha256": "210bd8e5501c622e789c4b9e6cd70edbfbe598f4725066bac3c1ffe0176ff0e3"
+  },
+  {
+    "value": {
+      "kp": 2000
+    },
+    "text": "{\"kp\":2000}",
+    "sha256": "ae30119ebeddde4623250742ac9f7a7c9924662cea39f1002168e90951beb92e"
+  },
+  {
+    "value": {
+      "kp": 2000.0
+    },
+    "text": "{\"kp\":2000}",
+    "sha256": "ae30119ebeddde4623250742ac9f7a7c9924662cea39f1002168e90951beb92e"
+  },
+  {
+    "value": {
+      "x": 0.1
+    },
+    "text": "{\"x\":0.10000000000000001}",
+    "sha256": "da9c1c19f3d945fd1b4e5f42c2cbc71a09c3931444b8e9bbc88ed9bd21b1603c"
+  },
+  {
+    "value": {
+      "x": 0.03125
+    },
+    "text": "{\"x\":0.03125}",
+    "sha256": "c4c783e0c67f5678bd486a05308f9c55fa594bb44f9fd8daef42011d4b30565c"
+  },
+  {
+    "value": {
+      "x": 4043.889892578125
+    },
+    "text": "{\"x\":4043.889892578125}",
+    "sha256": "ebd871a4f67bdb1b967501a2dc11fe2e9646778aa07f3eb8ef8689c7d8385e58"
+  },
+  {
+    "value": {
+      "x": 0.002
+    },
+    "text": "{\"x\":0.002}",
+    "sha256": "0d85be923193bef117a4f430f2ab3f065d144eb54ddf2627b3ab653531d51a5b"
+  },
+  {
+    "value": {
+      "x": 1e-05
+    },
+    "text": "{\"x\":1.0000000000000001e-05}",
+    "sha256": "ceb0a45ad6a39f52297ad41cf3bb5db3cc2b5e8c2a3bf921a90a530fbc752061"
+  },
+  {
+    "value": {
+      "x": 1e+20
+    },
+    "text": "{\"x\":1e+20}",
+    "sha256": "9528c74921c4a320e27a42b39aa2563b2ea45c20d33cf51188501632e1768a22"
+  },
+  {
+    "value": {
+      "x": -0.0
+    },
+    "text": "{\"x\":0}",
+    "sha256": "5bff452c5ed93f2e87a23984db5a15050c6477335fdec955b70063bb2d692bf1"
+  },
+  {
+    "value": {
+      "x": -2.5
+    },
+    "text": "{\"x\":-2.5}",
+    "sha256": "0807630d49cb4bd1b2e6c4d7347ad91c418f40c3ba8264fd803cf7ea9200c341"
+  },
+  {
+    "value": {
+      "s": "é\n\u0001\"/"
+    },
+    "text": "{\"s\":\"é\\n\\u0001\\\"/\"}",
+    "sha256": "5e341e5f8d9b7567f1499ab674f13bacc73688dec1a8b3b8b2ee2ccad91e4850"
+  },
+  {
+    "value": {
+      "nested": {
+        "z": [],
+        "y": {}
+      }
+    },
+    "text": "{\"nested\":{\"y\":{},\"z\":[]}}",
+    "sha256": "48ff1a91fba52c8922e1959f1bef5a3fdd952afc94b8fad1f625c5691570e7a0"
+  }
+]

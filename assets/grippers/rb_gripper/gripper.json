@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "name": "rb_gripper",
+  "joints": ["gripper_finger_l1", "gripper_finger_r1"],
+  "open_sign": -1,
+  "left": {
+    "parent_link": "link_left_arm_6",
+    "body": "ee_left",
+    "mount_pos": [0.0, 0.0, -0.1261],
+    "mount_rot": [1.0, 0.0, 0.0, 0.0]
+  },
+  "right": {
+    "parent_link": "link_right_arm_6",
+    "body": "ee_right",
+    "mount_pos": [0.0, 0.0, -0.1261],
+    "mount_rot": [1.0, 0.0, 0.0, 0.0]
+  },
+  "isaac": {
+    "left": "isaac/rb_gripper_left.usd",
+    "right": "isaac/rb_gripper_right.usd"
+  },
+  "mujoco": null,
+  "integrated_in": {
+    "m_1.3": {"open_sign": 1}
+  }
+}

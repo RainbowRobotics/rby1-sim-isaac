@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
+# SPDX-License-Identifier: Apache-2.0
+#
+# Settings of tools/ci/public_boundary.py. The generic content rules themselves are in that file.
+
+[blob_size]
+# Larger files need an allowance below: the repository is cloned by every user.
+default_max_bytes = 2_097_152  # 2 MiB
+
+[[blob_size.allow]]
+glob = "assets/robots/*/*/isaac/robot.usd"
+# GitHub warns above 50 MB and refuses files above 100 MB.
+max_bytes = 52_428_800  # 50 MiB
+reason = "frozen base layer of each robot USD (P5.04), pinned by sha256 in release.toml [assets]"
+
+# Names of private repositories and of the private development workspace (DEC-28), stored only as the sha256 of
+# the name in normal form (lower case, words joined by '-'), so that this public file does not publish them. The
+# check finds a name in any case and with '-', '_', '.' or a space between its words. Add an entry with
+#   python tools/ci/public_boundary.py --hash-name NAME
+
+[[private_name]]
+sha256 = "0f0cb4b7d64d5454a980e70c9053db1a83ee3eca6b86d5be9fbc01a0bf9d1c02"
+
+[[private_name]]
+sha256 = "2eb6d02d90d8748c87918fce648fb33ad0df85bdd6f9791944a5ea13cca0d4b7"
+
+[[private_name]]
+sha256 = "6b607b96f7bb56a100ed39bff2d748475fb6e9703dfedd54507894ada62ce9cf"
+
+# Exemptions are bound to the sha256 of the file, so they lapse when the file changes; a lapsed exemption is
+# itself a finding. Use them only for reviewed binaries that cannot be changed in the same commit. None are needed
+# now: the gripper USDs lost their authoring-machine paths in the P5.06 re-save, the robot USDs in the P5.04 split.

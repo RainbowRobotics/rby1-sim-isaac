@@ -1,0 +1,308 @@
+{
+  "masters": {
+    "0f88a6e74d5ee30575a72aa51122ced8b701653435523ae958854b95290c3f6b": {
+      "cell": "m_v1.3/G2/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 5385,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "187ed2532a4c9d1d1bdda6aad615a4952aac80813169b34b5030be8e52ba99ad": {
+      "cell": "m_v1.3/G3/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4252,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "23f2cfa1f29cd806a0d2110781d09a305dcd6d298faa4c6aeb4c45fd1b9892de": {
+      "cell": "m/G3/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4378,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "2a21c6e20993edda3c025e4f71106913165b5c73c9b89e3c6f35a71d2519e33f": {
+      "cell": "m/G4/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 6125,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "32ab423040b8ec44ae9cefc084db04cde3d8ae54d88aa799341c855b4db64cba": {
+      "cell": "a/G1/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 2970,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "3e71d7aebe4ca8bad67b6bf5b00433900d5d860ec5cad45884e525b2511df05a": {
+      "cell": "a/G5/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 3934,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "539fc841e495c5d291c4e486e09ff92637309ea2f0833183ee64eb732878288d": {
+      "cell": "a/G2/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 5604,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "5cf111c4a4ff68809cdceedb66f247476ec98767894870b0d70e6e88cbe4ab3a": {
+      "cell": "m/G1/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 2723,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "60deeec390e36f981cf176542e4aeaa2e0d87fc5117ce17b2a527cd546dffe08": {
+      "cell": "m/G2/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 5576,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "6e7648bc532e53d48efa7bf119f417d97a0f10603ec25dd9fda43eba4fa2b054": {
+      "cell": "m_v1.3/G2/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 5503,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "77b8ca3695ee927166a1928694021482097bc9194713a47829a8a871e3ebabe9": {
+      "cell": "a/G4/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 6089,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "820262b9e0fd9a8981c5889e1f877b8384d3a12ed7248607f703f3d8eb59f4a1": {
+      "cell": "a/G6/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 3046,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "83a2c0059845621b54b563debb3722fa249b98522301356dbe2b574548cd2210": {
+      "cell": "a/G7/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4061,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "888482afae4bab262ff6d92fbdc7076ac3ac611a09e67a7573ff9fa74526b3be": {
+      "cell": "m/G5/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4913,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "8b2467324ffc74675c6c1a5d2b6bf25a8a5f17f5854336b1175b30ab83699574": {
+      "cell": "m_v1.3/G5/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 4740,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "90742514608732bd5ebf5befd939b0a7e1db878b8014563e7c4bb5e0222cefd3": {
+      "cell": "m_v1.3/G6/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 2405,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "98cca68c247978300e80f8fec626b41635925db6767771d36f3fb29073b672b0": {
+      "cell": "m/G2/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 5585,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "9c2ea738f8820c0b32d38e76e7d54929f1c6b720cd743086188d08ff475c7bb6": {
+      "cell": "m_v1.3/G4/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 6044,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "a298d283224a9ba09a498f1e64f152df146c2032e427dc2644360c189c0662e2": {
+      "cell": "a/G3/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4630,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "ccb658b0ee531acd767815c89078f503c79ea0f990b1c86eba1d801318ea6393": {
+      "cell": "m/G6/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 2632,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "d170d93fd7e3d2407d53f85338331a1796a2af5b48c2ff3ad03e39bdc2a0f5cd": {
+      "cell": "m_v1.3/G1/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 2689,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "e2fbfd8a855e505295f9358b08009053a404de49ac5a4a3051fc4e4b3b324b38": {
+      "cell": "m/G5/gpu",
+      "gate": "metric_only",
+      "horizon_ticks": 4846,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "e526feacf9dad82dca4c1a69751347136042556e0649196ebec26beadd8b64b6": {
+      "cell": "a/G2/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 5640,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "f2f0ffe7d898704b4a18d3502e6de7c12be5b0204c2837ba23ef5351432d923a": {
+      "cell": "a/G5/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 3714,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    },
+    "f6eeaec303b1547e38d4e2ecb8508070692143888f2baa7c24ecdb96b4557f46": {
+      "cell": "m_v1.3/G5/cpu",
+      "gate": "bitwise",
+      "horizon_ticks": 4974,
+      "physx": {
+        "enhanced_determinism": true,
+        "num_threads": 4
+      },
+      "provisional": true,
+      "runs": 5,
+      "tolerance": null
+    }
+  },
+  "provisional": true,
+  "rule": "cpu: bitwise if the spread over all run pairs is 0, else tol = max(10 x spread, 1e-9) per field; gpu: metric_only (plan \u00a77)",
+  "schema": "rby1.sim.l2_gates",
+  "schema_version": "1.0"
+}

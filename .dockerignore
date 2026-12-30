@@ -1,0 +1,21 @@
+# Build context of docker/isaac.Dockerfile (python -m rby1_sim.image build sends the committed tree; with
+# --allow-dirty the work tree, filtered here). The Dockerfile copies only src/rby1_sim, pyproject.toml,
+# README.md, LICENSE, NOTICE, docker/isaac/ and the shipped assets.
+.git
+.github
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+build
+dist
+.venv
+venv
+tests
+tools
+docs
+examples
+# User grippers (DEC-16: assets/gripper/<name>/ of the user) never go into an image
+assets/gripper/*
+!assets/gripper/rb_gripper
+assets/grippers/*
+!assets/grippers/rb_gripper
