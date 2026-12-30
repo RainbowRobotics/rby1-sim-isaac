@@ -3,11 +3,14 @@
 """Servo sources from git for the golden regression tests.
 
 The rby1_sim package has no Python servo since P3.03 (the rby1 core runs it), so the servo goldens
-regenerate from the frozen 4bb8828 sources and, for the package-layout support of the tools, from the
-last commit that still had ``rby1_sim.servo_legacy``. Both come out of this checkout's git history.
+regenerate from the frozen 4bb8828 sources, which come out of this checkout's git history.
 
 A shallow clone lacks them and the tests that need them skip. ``RBY1_SIM_REQUIRE_GIT_HISTORY=1`` (the CI unit job,
 which checks out the full history) turns that skip into a failure, so the P1.13 regression cannot pass as a skip.
+
+The package-layout support of the tools is tested against the last commit that still had ``rby1_sim.servo_legacy``.
+That layout existed only during development: the published history goes from 4bb8828 straight to the tree without a
+Python servo, so those tests always skip there.
 """
 from __future__ import annotations
 
@@ -64,5 +67,5 @@ def package_servo_src(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """src/ of the last P1 package layout with ``rby1_sim.servo_legacy``."""
     commit = _last_package_servo_commit()
     if commit is None:
-        _missing_history("no commit with the package-layout servo in this checkout's history")
+        pytest.skip("no commit with the package-layout servo in this checkout's history")
     return _extract_src(commit, tmp_path_factory.mktemp("package_servo"))
