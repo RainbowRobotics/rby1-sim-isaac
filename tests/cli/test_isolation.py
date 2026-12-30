@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import sys
 from pathlib import Path
 
 import pytest
@@ -339,7 +340,7 @@ def test_an_old_layout_user_gripper_is_mounted_for_the_plant(tmp_path) -> None:
     assert launch.plan_fields()["gripper_asset"]["container_dir"] == "/run/rby1-sim/grippers/my_hand"
     # The plant in the container resolves the mounted folder as its gripper.dir, and keeps the name.
     plant = _plant_profile(tmp_path, launch)
-    assert (plant.gripper.dir, plant.gripper.name) == ("/run/rby1-sim/grippers", "my_hand")
+    assert (Path(plant.gripper.dir).as_posix(), plant.gripper.name) == ("/run/rby1-sim/grippers", "my_hand")
 
 
 def test_a_gripper_dir_folder_is_mounted_without_a_deprecation(tmp_path) -> None:
@@ -368,6 +369,7 @@ def test_the_shipped_gripper_needs_no_host_assets(tmp_path) -> None:
     assert launch.gripper_asset is None
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX permission bits")
 def test_a_missing_or_unreadable_user_gripper_exits_3(tmp_path) -> None:
     with pytest.raises(ConfigError, match="gripper 'my_hand' was not found"):
         _launch_with(tmp_path, tmp_path / "no-assets", "--headless", "--gripper", "--gripper-name", "my_hand")
@@ -385,6 +387,7 @@ def _launch_user_gripper(tmp_path: Path, parent: Path) -> isolation.SessionLaunc
                         "--gripper-dir", str(parent))
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX permission bits")
 def test_every_file_under_a_user_gripper_must_be_readable_by_the_container(tmp_path) -> None:
     """A USD references sub-layers, meshes and textures anywhere in the folder, not only the three named files."""
     folder = _gripper_folder(tmp_path / "grippers", "my_hand")
@@ -415,6 +418,7 @@ def test_links_out_of_a_user_gripper_folder_are_refused(tmp_path) -> None:
         _launch_user_gripper(tmp_path, tmp_path / "grippers")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no POSIX permission bits")
 def test_a_long_list_of_unreadable_files_is_shortened(tmp_path) -> None:
     folder = _gripper_folder(tmp_path / "grippers", "my_hand")
     for index in range(8):
@@ -565,7 +569,7 @@ def test_renderer_arguments_are_what_the_renderer_parses(tmp_path) -> None:
                      "--ready-timeout", "1834.5")
     options = renderer.parse_options(launch.renderer.entry_args()[1:])
     assert (options.watchdog_s, options.wait_s, options.headless, options.render_hz) == (10.5, 1834.5, True, 30.0)
-    assert str(options.run_dir) == isolation.CONTAINER_RUN_STATE_DIR
+    assert options.run_dir.as_posix() == isolation.CONTAINER_RUN_STATE_DIR
 
 
 def test_run_volume_is_tmpfs_owned_by_the_image_user(tmp_path) -> None:

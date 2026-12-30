@@ -183,7 +183,7 @@ ENGINE_RUNTIMES: Mapping[str, EngineRuntime] = {
     MUJOCO_ENGINE: EngineRuntime(MUJOCO_ENGINE, gpus=False, shm_size=None, nvidia_license_env=False,
                                  cache_volumes=(), core_plant_protocol="torque", reads_profile=False,
                                  image_python="/opt/rby1/sim/venv/bin/python", settles_core_resets=True,
-                                 core_env=(("LD_LIBRARY_PATH", str(control_json.IMAGE_EXE_DIR)),)),
+                                 core_env=(("LD_LIBRARY_PATH", control_json.IMAGE_EXE_DIR.as_posix()),)),
 }
 # The only gripper the MuJoCo plant drives (rby1_sim.mujoco.gripper), modular or built into the robot.
 MUJOCO_GRIPPER = "rb_gripper"
@@ -199,7 +199,7 @@ CORE_RESTART_REQUEST_FILE = "core-restart.request"
 CORE_RESTART_STATE_FILE = "core-restart.state"
 # Where rby1-sim core restart writes the effective control JSON of a restart in the session container, one file
 # per restart: a restart that fails leaves the file of the running Core untouched.
-CONTAINER_CORE_RESTART_DIR = f"{control_json.IMAGE_CONTROL_WORK_DIR}/core-restart"
+CONTAINER_CORE_RESTART_DIR = f"{control_json.IMAGE_CONTROL_WORK_DIR.as_posix()}/core-restart"
 
 # The session watchdog (docker exec -i, run by rby1-sim run with a stdin only it holds): end-of-file on stdin means
 # the run is gone, also after a SIGKILL, so it stops the session's entry point (PID 1 forwards TERM to the plant;
@@ -605,7 +605,8 @@ class SessionLaunch:
         ``control_json_path`` (a file in the container) replaces the control JSON the session started with: the
         effective document ``rby1-sim core restart --control-override`` wrote.
         """
-        args = ["exec", "--workdir", str(control_json.IMAGE_EXE_DIR)]
+        # as_posix(): paths of the container, also when the host is Windows
+        args = ["exec", "--workdir", control_json.IMAGE_EXE_DIR.as_posix()]
         for name, value in self.runtime.core_env:
             args += ["--env", f"{name}={value}"]
         args += [self.container, "./app_main", "isaac", "--headless"]
@@ -621,7 +622,7 @@ class SessionLaunch:
             # The plant writes the merged document there (EffectiveControl.core_arguments); Core takes one file.
             model = control_json.ControlModel.of(self.plan.config.profile.robot.model)
             effective = control_json.IMAGE_CONTROL_WORK_DIR / control_json.effective_file_name(model)
-            args += ["--control-json", str(effective)]
+            args += ["--control-json", effective.as_posix()]
         return args
 
     def grpc_probe_args(self) -> list[str]:

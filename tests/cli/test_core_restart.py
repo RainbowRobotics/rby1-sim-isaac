@@ -371,7 +371,7 @@ def test_the_helper_writes_the_document_whose_hash_core_logged(case, image_contr
     result = core_control.write_effective("m", "1.3", case["overrides"], out, control_dir=image_control_dir,
                                           check_plant=False)
     assert result == {"path": str(out), "sha256": case["core_sha256"]}
-    assert control.canonical_sha256(json.loads(out.read_text())) == case["core_sha256"]
+    assert control.canonical_sha256(json.loads(out.read_text(encoding="utf-8"))) == case["core_sha256"]
 
 
 def test_the_helper_reports_a_refused_override_with_its_exit_code_and_writes_nothing(image_control_dir,

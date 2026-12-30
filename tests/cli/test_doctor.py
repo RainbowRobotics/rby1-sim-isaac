@@ -108,7 +108,7 @@ class FakeHost:
             images=images if images is not None else _good_images(), run=self.run,
             which=lambda name: f"/usr/bin/{name}" if name in self.which else None,
             disk_free_gb=lambda path: self.free_gb, read_proc=self.read_proc,
-            path_exists=lambda path: str(path) in self.existing, gripper_root=root,
+            path_exists=lambda path: not self.existing.isdisjoint({str(path), path.as_posix()}), gripper_root=root,
             address_is_local=lambda address: address != "192.0.2.10")
 
 

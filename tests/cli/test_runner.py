@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 import subprocess
+import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -856,6 +857,7 @@ def test_the_container_names_its_launcher_and_a_watchdog_is_tied_to_the_run(tmp_
     assert commands.index("run --detach") < commands.index("stop --time")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the script runs in the session's Linux container")
 def test_the_watchdog_ends_on_end_of_file_and_stops_pid_1() -> None:
     """The script itself: cat until end-of-file, then TERM to the entry point (PID 1), whose output docker keeps."""
     script = isolation.WATCHDOG_SCRIPT

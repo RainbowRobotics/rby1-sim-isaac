@@ -349,7 +349,7 @@ def check_display(machine: DoctorHost, target: Target) -> list[Check]:
     checks = [Check("display", "DISPLAY", Status.OK, display)]
     socket = X11_SOCKET_DIR / f"X{number}"
     if not machine.path_exists(socket):
-        checks.append(Check("display", "X socket", Status.FAIL, f"{socket} does not exist",
+        checks.append(Check("display", "X socket", Status.FAIL, f"{socket.as_posix()} does not exist",
                             "Log in to a desktop session (X11 or XWayland) on this host, or pass --headless"))
     source = ["xauth"] + (["-f", machine.environ["XAUTHORITY"]] if machine.environ.get("XAUTHORITY") else [])
     listed = machine.command(*source, "nlist", display)

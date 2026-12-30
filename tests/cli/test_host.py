@@ -181,7 +181,7 @@ def _harness_lock_port(root, port: int, name: str, *, running: str = "") -> subp
     return subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the P0 harness is a Linux bash script")
+@pytest.mark.skipif(sys.platform != "linux", reason="the P0 harness is a Linux bash script")
 def test_harness_and_cli_read_each_other_s_locks(tmp_path) -> None:
     cli_lock = _lock(tmp_path)
     cli_lock.acquire()
@@ -201,6 +201,7 @@ def test_harness_and_cli_read_each_other_s_locks(tmp_path) -> None:
         _lock(tmp_path, running={"rby1-p0-harness-a"}).acquire()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="XDG_RUNTIME_DIR is a POSIX path")
 def test_lock_root_follows_dec_18(tmp_path) -> None:
     assert host.port_lock_root({"RBY1_SIM_PORT_LOCK_DIR": str(tmp_path)}) == tmp_path
     assert host.port_lock_root({"XDG_RUNTIME_DIR": "/run/user/7"}).as_posix() == "/run/user/7/rby1-sim/port-locks"

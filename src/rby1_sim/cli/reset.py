@@ -77,7 +77,7 @@ def reset_session(ops: OpsHost, name: str, *, power_on: bool = True, timeout_s: 
     runtime = sessions.container_runtime(ops, view.container)
     epoch = view.epoch
     tail = diagnostics.LogTail(view.state_dir / "plant.log")
-    marker = ops.docker.call("exec", view.container, "touch", str(DEFAULT_RESET_MARKER))
+    marker = ops.docker.call("exec", view.container, "touch", DEFAULT_RESET_MARKER.as_posix())
     if marker.returncode != 0:
         raise ConfigError(f"cannot write the reset marker in {view.container}: {last_line(marker)}")
     say(f"reset requested (epoch {epoch}); the plant resets Core (power off) and the world")

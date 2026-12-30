@@ -38,6 +38,7 @@ def test_what_docker_cannot_publish_on_is_refused(text) -> None:
 
 def test_only_an_address_of_this_host_is_local() -> None:
     assert host.address_is_local("127.0.0.1")
+    assert host.address_is_local("0.0.0.0")
     assert not host.address_is_local("192.0.2.10")  # TEST-NET-1 (RFC 5737)
 
 

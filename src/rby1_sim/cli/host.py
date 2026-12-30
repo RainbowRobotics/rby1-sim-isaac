@@ -9,6 +9,7 @@ cookie is written with ``xauth`` into a file only the session's container reads 
 from __future__ import annotations
 
 import datetime
+import ipaddress
 import os
 import re
 import shutil
@@ -213,13 +214,15 @@ def address_is_local(address: str) -> bool:
 
     Binds port 0, so it never takes a port a session is about to use. Linux and Docker also bind the broadcast
     address of a local subnet, which no client can connect to; the kernel refuses to connect a socket without
-    ``SO_BROADCAST`` to one.
+    ``SO_BROADCAST`` to one. The wildcard address (``0.0.0.0``, ``::``) names every address of the host; Windows does
+    not connect to it.
     """
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     try:
         with socket.socket(family, socket.SOCK_DGRAM) as probe:
             probe.bind((address, 0))
-            probe.connect((address, _DISCARD_PORT))
+            if not ipaddress.ip_address(address).is_unspecified:
+                probe.connect((address, _DISCARD_PORT))
     except OSError:
         return False
     return True
