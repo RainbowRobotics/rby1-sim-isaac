@@ -47,7 +47,7 @@ class Plant:
 
     def on_exec(self, rest: list[str]) -> subprocess.CompletedProcess:
         self.exec_calls.append(rest)
-        if rest == ["touch", str(DEFAULT_RESET_MARKER)]:
+        if rest == ["touch", DEFAULT_RESET_MARKER.as_posix()]:
             self.marker_at = self.world.clock.now
             return subprocess.CompletedProcess(rest, 0, "", "")
         if rest[:1] == [self.python] and rest[1:2] == ["-c"]:
