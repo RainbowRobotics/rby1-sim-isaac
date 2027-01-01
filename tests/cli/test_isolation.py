@@ -15,6 +15,7 @@ from rby1_sim import release
 from rby1_sim.cli import host, isolation, session
 from rby1_sim.cli.main import build_parser
 from rby1_sim.common.errors import ConfigError
+from rby1_sim.config import core_command
 from rby1_sim.config import profile as run_profile
 from rby1_sim.devices import gripper_catalog
 
@@ -538,7 +539,7 @@ def test_renderer_watchdog_outlasts_the_reset_settle_and_waits_as_long_as_the_se
 def test_core_plant_lost_limit_outlasts_a_longer_reset_settle(settle_s, timeout_ms) -> None:
     # The default settle keeps Core's default limit (and a Core command line without the option); a longer one
     # keeps the 9.5 s the default leaves for the world reset. 60 s, the schema maximum, stays within Core's 600000.
-    assert isolation.core_plant_lost_timeout_ms(settle_s) == timeout_ms
+    assert core_command.plant_lost_timeout_ms(settle_s) == timeout_ms
 
 
 def _settle_profile(tmp_path: Path, settle_s: float) -> Path:

@@ -44,6 +44,7 @@ from rby1_sim.cli.isolation import (
     describe_published,
 )
 from rby1_sim.cli.session import ENGINE_WINDOWS
+from rby1_sim.common import session_end
 from rby1_sim.common.compile_wait import ReadyDeadline
 from rby1_sim.common.errors import ConfigError, ExitCode
 from rby1_sim.common.physics_dynamics import dynamics_of_line
@@ -362,7 +363,7 @@ class SessionRunner:
                     self._signal = int(signal.SIGTERM)
                 if self._signal is not None:
                     self.say(f"{signal.Signals(self._signal).name}: stopping the session")
-                    return SIGNAL_EXIT.get(self._signal, 128 + self._signal)
+                    return session_end.stopped_by(self._signal)
                 if self.launch.core_restart_request_file.exists():
                     self._on_restart_request(progress.ready)
                 if logs_ended:
@@ -381,7 +382,7 @@ class SessionRunner:
                         # container, and the code that says why is the plant's.
                         logs_ended |= self._drain(plant_log, progress)
                         return self._container_ended(progress)
-                    code = self._core.returncode or int(ExitCode.PEER_LOST)
+                    code = session_end.core_ended(self._core.returncode)
                     self.say(f"Core (app_main) exited with {self._core.returncode}; stopping the session "
                              f"(see {self.launch.core_log})")
                     return code
@@ -560,9 +561,7 @@ class SessionRunner:
             code = int(result.stdout.strip())
         except ValueError:
             code = int(ExitCode.PEER_LOST)
-        if code == 0 and not progress.ready:
-            # A plant that ends without an error before it was ready still leaves nothing to drive.
-            code = int(ExitCode.PEER_LOST)
+        code = session_end.plant_ended(code, served=progress.ready)
         self.say(f"the plant exited with {code}")
         return code
 

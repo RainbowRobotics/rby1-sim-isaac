@@ -30,7 +30,7 @@ from pathlib import Path, PurePosixPath
 from rby1_sim.cli import host
 from rby1_sim.common.errors import MismatchError, UsageError
 from rby1_sim.common.session_files import state_dir as session_state_dir
-from rby1_sim.config import schema
+from rby1_sim.config import core_command, schema
 from rby1_sim.models import registry, torque_plant
 
 __all__ = [
@@ -244,8 +244,8 @@ class PipSession:
                 self.image.ref, *self.core_args(gateway)]
 
     def core_args(self, gateway: str) -> list[str]:
-        return [str(self.image.install_dir / "app_main"), "isaac", "--headless",
-                "--grpc-address", f"0.0.0.0:{CONTAINER_SDK_PORT}", "--plant-protocol", "torque",
+        return [str(self.image.install_dir / "app_main"), *core_command.core_arguments(),
+                "--grpc-address", f"0.0.0.0:{CONTAINER_SDK_PORT}",
                 "--plant-host", gateway, "--plant-bind", "0.0.0.0",
                 "--state-port", str(self.state_port), "--cmd-port", str(self.cmd_port)]
 

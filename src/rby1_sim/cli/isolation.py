@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import datetime
 import json
-import math
 import os
 import re
 import stat
@@ -39,29 +38,23 @@ from rby1_sim.common.grpc_address import GrpcAddress
 from rby1_sim.common.reset_marker import DEBUG_FAULT_MARKER
 from rby1_sim.common.sdk_address import reaches_this_host_only
 from rby1_sim.common.session_files import READY_FILE_NAME, READY_FORMAT, READY_FORMAT_VERSION
+from rby1_sim.config import core_command, schema
 from rby1_sim.config import profile as run_profile
-from rby1_sim.config import schema
 from rby1_sim.config.profile import SourceKind
 from rby1_sim.devices import gripper_catalog
 from rby1_sim.models import control as control_json
 from rby1_sim.models import registry
 
-# Core's gRPC port inside the container (hard-coded in Core).
-CONTAINER_SDK_PORT = 50051
-# Core's UDP link ports inside the container: its defaults (kDefaultStatePort/kDefaultCmdPort in Core's
-# app_options.h), which it keeps because the session starts it without --state-port/--cmd-port.
-CONTAINER_STATE_PORT = 5005
-CONTAINER_CMD_PORT = 5006
+# Core's gRPC port inside the container.
+CONTAINER_SDK_PORT = core_command.SDK_PORT
+# Core's UDP link ports inside the container, which it keeps because the session starts it without others.
+CONTAINER_STATE_PORT = core_command.STATE_PORT
+CONTAINER_CMD_PORT = core_command.CMD_PORT
 # The plant's gripper command socket inside the container; the session's host port maps onto it (as the release's
 # device_publish_flags did), so the plant needs no per-session value.
 CONTAINER_GRIPPER_CMD_PORT = 5007
-# Settings of the plant that address Core or the plant itself inside the session's private network namespace. The
-# container profile pins them to what Core uses there; a user's other value would point the plant past its Core.
-PINNED_IN_CONTAINER: dict[str, object] = {
-    "link.state_port": CONTAINER_STATE_PORT,
-    "link.cmd_port": CONTAINER_CMD_PORT,
-    "core.grpc_address": f"127.0.0.1:{CONTAINER_SDK_PORT}",
-}
+# The container profile pins these to what Core uses there; a user's other value would point the plant past its Core.
+PINNED_IN_CONTAINER = core_command.CONTAINER_ENDPOINTS
 
 # Where a host port is published unless core.sdk_host says otherwise, which only the SDK port follows.
 LOOPBACK_HOST = "127.0.0.1"
@@ -108,12 +101,6 @@ DEFAULT_READY_TIMEOUT_S = 900.0
 # stops the stream for the Core settle (core.reset_settle_s, up to 60 s) and the world reset, so the session adds
 # its settle on top of this allowance, which covers the world reset on a loaded host.
 RENDERER_STALL_ALLOWANCE_S = 10.0
-# Core's T_PLANT_LOST in isaac torque mode (app_main isaac --lockstep-timeout-ms, default 10000). At the default
-# core.reset_settle_s it leaves the rest of it to the world reset; a longer settle raises it by as much, so the world
-# reset keeps that allowance. The plant keeps Core's link paused through the settle (CoreLink.wait_paused), which
-# Core honours however long; the raised limit is the fallback Core documents for a PAUSE that never arrives.
-CORE_PLANT_LOST_DEFAULT_MS = 10_000
-
 # The Isaac Sim cache and log directories the engine image creates for uid 1234 (docs/image.md): a new named
 # volume takes that owner, so no sudo, chown or ACL is needed (the earlier docker/run.sh used host directories and all three).
 # Each is a volume of the session (rby1-sim-NAME-<part>), except the shared ones below.
@@ -168,7 +155,7 @@ class EngineRuntime:
     # (rby1_sim.isaac.session_power, rby1_sim.isaac.core_control, sent as source).
     image_python: str
     # The plant waits core.reset_settle_s after a Core reset, with no state to Core: Core's plant-lost limit must
-    # outlast it (core_plant_lost_timeout_ms). Both plants settle (the MuJoCo one through --core-reset-settle-s).
+    # outlast it (core_command.plant_lost_timeout_ms). Both plants settle (the MuJoCo one through --core-reset-settle-s).
     settles_core_resets: bool
     # Environment of Core's process only (`docker exec --env`). The MuJoCo image sets no LD_LIBRARY_PATH, so the
     # plant's Python loads its wheel's libmujoco and Core its own (docker/mujoco.Dockerfile); the Isaac image sets
@@ -609,21 +596,14 @@ class SessionLaunch:
         args = ["exec", "--workdir", control_json.IMAGE_EXE_DIR.as_posix()]
         for name, value in self.runtime.core_env:
             args += ["--env", f"{name}={value}"]
-        args += [self.container, "./app_main", "isaac", "--headless"]
-        if self.runtime.core_plant_protocol is not None:
-            args += ["--plant-protocol", self.runtime.core_plant_protocol]
-        if self.runtime.settles_core_resets:
-            timeout_ms = core_plant_lost_timeout_ms(self.plan.config.profile.core.reset_settle_s)
-            if timeout_ms is not None:
-                args += ["--lockstep-timeout-ms", str(timeout_ms)]
-        if control_json_path is not None:
-            args += ["--control-json", control_json_path]
-        elif self.plan.config.control_overrides:
+        if control_json_path is None and self.plan.config.control_overrides:
             # The plant writes the merged document there (EffectiveControl.core_arguments); Core takes one file.
             model = control_json.ControlModel.of(self.plan.config.profile.robot.model)
-            effective = control_json.IMAGE_CONTROL_WORK_DIR / control_json.effective_file_name(model)
-            args += ["--control-json", effective.as_posix()]
-        return args
+            control_json_path = (control_json.IMAGE_CONTROL_WORK_DIR
+                                 / control_json.effective_file_name(model)).as_posix()
+        settle_s = self.plan.config.profile.core.reset_settle_s if self.runtime.settles_core_resets else None
+        return [*args, self.container, "./app_main", *core_command.core_arguments(
+            plant_protocol=self.runtime.core_plant_protocol, reset_settle_s=settle_s, control_json=control_json_path)]
 
     def grpc_probe_args(self) -> list[str]:
         """Whether Core's gRPC port accepts connections, asked inside the container (the host needs no gRPC)."""
@@ -712,15 +692,6 @@ class SessionLaunch:
             "started_at": started_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "logs": {"plant": str(self.plant_log), "core": str(self.core_log)},
         }
-
-
-def core_plant_lost_timeout_ms(reset_settle_s: float) -> int | None:
-    """Core's ``--lockstep-timeout-ms`` for a session that settles ``reset_settle_s`` after a Core reset, None to keep
-    Core's default (no longer settle than the default): see CORE_PLANT_LOST_DEFAULT_MS."""
-    longer_settle_s = reset_settle_s - schema.KEY_BY_NAME["core.reset_settle_s"].default
-    if longer_settle_s <= 0.0:
-        return None
-    return CORE_PLANT_LOST_DEFAULT_MS + math.ceil(round(longer_settle_s * 1000.0, 3))  # no 1 ms from float error
 
 
 def grpc_probe_args(container: str) -> list[str]:
