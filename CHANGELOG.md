@@ -358,6 +358,13 @@ Behaviour changes (DEC-64):
   - `closed_loop.py band` (P3.16 c, DEC-75): its two floors are the rule now, and torque is reported and not gated;
   - `tools/torque_plant/measure_effort_clamp.py` (P3.02, DEC-70): judges its trials and exits 4 when the acceptance
     fails; `--judge REPORT` judges a saved report again without Isaac Sim.
+- Acceptance tools that compare versions of the robot USDs with one engine image
+  ([docs/acceptance/p3.md](docs/acceptance/p3.md#comparing-asset-versions)): `traced_session.py` and
+  `closed_loop.py record` take `--assets DIR`, which mounts the robot USD and the RB gripper of a checkout over the
+  image's, and `--mount SRC:DST` for diagnostics; the run's summary names every mounted file with its sha256.
+  `record` now removes an earlier run's files under the same name before it starts.
+  `tools/acceptance/base_motion.py` records the base's poses from the pose stream while it drives, and reports and
+  compares height ripple, tilt, travel against the command, drift, joint torque, position error and step rate.
 - `LICENSE` (Apache License 2.0) and `NOTICE` (S0.05, DEC-12, DEC-62). The files that derive from NVIDIA Isaac Sim
   examples name both copyright holders, and both engine images carry the two files in the plant's dist-info and in
   `/opt/rby1/sim/licenses/`, whose `NOTICE.md` now lists Core's Roboto fonts.

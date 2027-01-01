@@ -3,7 +3,7 @@
 """Closed-loop P3 runs and their metrics against the P0 band (P3.16 c).
 
     closed_loop.py record --model m_v1.3 --scenario G2 --image IMG --session S --sdk-port 50651 \\
-        --out-dir DIR --sdk-python PY [--comparison] [--lock FILE] [--accept-nvidia-eula]
+        --out-dir DIR --sdk-python PY [--comparison] [--assets DIR] [--lock FILE] [--accept-nvidia-eula]
     closed_loop.py band --p0 P0_A.rbylog P0_B.rbylog ... --p3 RUN1.trace.json ... [--json OUT]
 
 ``record`` starts one session through ``traced_session.py`` (the unchanged ``rby1-sim run`` plus Core's servo
@@ -16,7 +16,10 @@ session has ended, so the wait for the lock never counts against ``--ready-timeo
 the run. ``--physics-thread`` starts the session with that option, as an acceptance run has to (DEC-91). The run's
 directory also gets the plant's log with time stamps (``plant.timestamped.log``) and the summary the plant's
 real-time factor while the scenario or command ran (``plant_rtf``), from the plant's own steps: the input
-``timing_rule.py`` needs before a rise time or an impedance delay of the run may be judged.
+``timing_rule.py`` needs before a rise time or an impedance delay of the run may be judged. ``--assets`` and
+``--mount`` go to ``traced_session.py``: the same image then runs the USD files of another checkout, and the summary
+names every mounted file with its sha256 (``mounts``; empty when the run used the image's own files). Recording again
+under the same name (model, scenario and ``--tag``) first removes the files that the earlier run wrote.
 
 ``band`` aligns every run on its command onset (the first tick where ``right_arm_3``'s commanded position leaves
 zero by more than 0.01 rad: every G2-G4 scenario starts with the same ready move) and compares over the common
@@ -53,8 +56,8 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -70,6 +73,7 @@ import decode as p0_decode  # noqa: E402
 import gpu_dynamics  # noqa: E402
 import golden_format  # noqa: E402
 import timing_rule  # noqa: E402
+import traced_session  # noqa: E402
 from rby1_sim.common import session_files  # noqa: E402
 from rby1_sim.common.compile_wait import launcher_hang_limit_s  # noqa: E402
 from rby1_sim.models import registry  # noqa: E402
@@ -84,6 +88,9 @@ ABSOLUTE_FLOOR_RAD = 1e-5  # DEC-75: below this a tracking error is numerical no
 P0_MODEL_KEY = {"a_v1.2": "a", "m_v1.2": "m", "m_v1.3": "m_v1.3"}  # registry name -> P0 harness key
 SESSION_LOGS = ("plant.log", "core.log")  # in the session's state directory
 STAMPED_PLANT_LOG = "plant.timestamped.log"
+# What a run leaves in its directory, besides session.log, which every run truncates. Removed before a session starts:
+# a run that writes no trace or never gets ready must not look complete with the files of an earlier one.
+RUN_FILES = ("trace.json", "trace.f64", "scenario.json", "summary.json", STAMPED_PLANT_LOG, *SESSION_LOGS)
 # The plant prints its step rate once per 500 steps, so the last seconds of a run may have no line yet.
 RATE_LINE_MARGIN_S = 2.0
 # Plan P3.16 comparison runs: the v1 meaning of the P0 masters (DEC-31: --no-protection is protection.enabled false).
@@ -134,9 +141,17 @@ def read_p0(path: Path) -> Run:
     return Run(Path(path).name, np.array(arrays["q"]), _forward_fill(target, present), names, np.array(arrays["tau"]))
 
 
+def trace_stem(path: Path) -> Path:
+    return Path(str(path).removesuffix(".json").removesuffix(".f64"))
+
+
 def read_trace(path: Path) -> Run:
-    stem = Path(str(path).removesuffix(".json").removesuffix(".f64"))
-    header, data = golden_format.read_vector(stem, schema="rby1.servo.golden")
+    stem = trace_stem(path)
+    return trace_run(stem, *golden_format.read_vector(stem, schema="rby1.servo.golden"))
+
+
+def trace_run(stem: Path, header: dict, data: dict[str, np.ndarray]) -> Run:
+    """The run in a decoded servo trace, for tools that read more columns of the trace than a Run has."""
     names = tuple(header["ext"]["joint_names"])
     present = data["cmd_present"][:, 0] != 0
     # closed_loop.py record names every trace "trace" in its run's directory, so the directory tells runs apart.
@@ -294,7 +309,23 @@ def _plant_rtf(session: str, since_s: float, until_s: float, out: Path) -> dict:
         return {"plant_rtf": None, "plant_rtf_error": str(error)}
 
 
-def record(args: argparse.Namespace) -> int:
+# What watches a session while it is driven: entered with the session's name and the run's directory once the
+# session is ready, left when the driver has ended. What it yields goes into the run's summary.
+Observer = Callable[[str, Path], AbstractContextManager[dict]]
+
+
+@contextmanager
+def _unobserved(_session: str, _out: Path) -> Iterator[dict]:
+    yield {}
+
+
+def record(args: argparse.Namespace, observe: Observer = _unobserved, observer_files: Sequence[str] = ()) -> int:
+    """One driven session in its own directory. ``observer_files`` are the names of what belongs to ``observe`` there;
+    an earlier run's are removed with :data:`RUN_FILES`."""
+    # Resolved before anything starts: a wrong directory must not cost the wait for the lock and a session start.
+    from_assets = (() if args.assets is None else
+                   traced_session.asset_mounts(args.assets, registry.parse_model(args.model)))
+    mounts = (*from_assets, *args.mount)
     what = args.scenario or "command"
     name = f"{args.model}_{what}_{'cmp' if args.comparison else 'default'}_{args.tag}"
     out = (args.out_dir / name).resolve()
@@ -313,14 +344,18 @@ def record(args: argparse.Namespace) -> int:
     overrides = ["--core-override", COMPARISON_OVERRIDE] if args.comparison else []
     trace = [] if args.no_trace else ["--trace-dir", str(out), "--trace-name", "trace"]
     dynamics_flag = ["--gpu-dynamics"] if args.gpu_dynamics else []
-    command = [sys.executable, str(HERE / "traced_session.py"), *trace, *overrides, *dynamics_flag, "--", *run_args]
+    mount_flags = [flag for mount in mounts for flag in ("--mount", f"{mount.source}:{mount.target}")]
+    command = [sys.executable, str(HERE / "traced_session.py"), *trace, *overrides, *dynamics_flag, *mount_flags, "--",
+               *run_args]
     with _held(args.lock), (out / "session.log").open("w") as log:
+        for stale in (*RUN_FILES, *observer_files):
+            (out / stale).unlink(missing_ok=True)
         summary: dict = {"name": name, "model": args.model, "scenario": args.scenario, "command": args.command,
                          "traced": not args.no_trace, "comparison": args.comparison,
                          "physics_device": args.physics_device, "gpu_dynamics": args.gpu_dynamics,
                          "physics_thread": args.physics_thread,
                          "image": args.image, "session": args.session, "sdk_port": args.sdk_port,
-                         "load_before": os.getloadavg()}
+                         "mounts": [mount.document() for mount in mounts], "load_before": os.getloadavg()}
         # A session's logs in its state directory keep growing across runs; keep only what this run appended.
         log_offsets = {log_name: _size(state / log_name) for log_name in SESSION_LOGS}
         session = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
@@ -336,12 +371,15 @@ def record(args: argparse.Namespace) -> int:
                           "--events", str(out / "scenario.json")]
             else:
                 driver = ["bash", "-c", args.command]
-            started = time.time()
-            scenario = subprocess.run(driver, stdout=log, stderr=subprocess.STDOUT, timeout=args.scenario_timeout,
-                                      check=False, env={**os.environ, "RBY1_SIM_ADDRESS": address,
-                                                        "RBY1_SIM_OUT": str(out)})
-            summary["scenario_rc"] = scenario.returncode
-            summary |= _plant_rtf(args.session, started, time.time(), out)
+            with observe(args.session, out) as observation:
+                started = time.time()
+                scenario = subprocess.run(driver, stdout=log, stderr=subprocess.STDOUT, timeout=args.scenario_timeout,
+                                          check=False, env={**os.environ, "RBY1_SIM_ADDRESS": address,
+                                                            "RBY1_SIM_OUT": str(out)})
+                ended = time.time()
+                summary["scenario_rc"] = scenario.returncode
+            summary |= observation
+            summary |= _plant_rtf(args.session, started, ended, out)
             return _end(session, args.session, out, state, log_offsets, summary, 0 if scenario.returncode == 0 else 5)
         except BaseException:
             _end(session, args.session, out, state, log_offsets, summary, 70)
@@ -400,17 +438,9 @@ def _end(session: subprocess.Popen, name: str, out: Path, state: Path, log_offse
     return summary["rc"]
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
-    # dest "action", not "command": record has its own --command option.
-    sub = parser.add_subparsers(dest="action", required=True)
-    p = sub.add_parser("record", help="one traced P3 session driven by a P0 scenario")
+def add_session_arguments(p: argparse.ArgumentParser) -> None:
+    """The options of :func:`record` that say which session runs, whatever drives and watches it."""
     p.add_argument("--model", required=True, choices=sorted(P0_MODEL_KEY))
-    driver = p.add_mutually_exclusive_group(required=True)
-    driver.add_argument("--scenario", help="G1 ... G7 (tools/golden/scenarios)")
-    driver.add_argument("--command", help="shell command run instead of a scenario, with RBY1_SIM_ADDRESS "
-                                          "(127.0.0.1:<sdk port>) and RBY1_SIM_OUT (the run's directory) set")
-    p.add_argument("--no-trace", action="store_true", help="no Core servo trace (long runs)")
     p.add_argument("--image", required=True)
     p.add_argument("--session", required=True)
     p.add_argument("--sdk-port", type=int, required=True, help="harness port 50651-50659 (the scenarios refuse others)")
@@ -418,16 +448,30 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sdk-python", required=True, help="Python with rby1-sdk")
     p.add_argument("--tag", default="r1", help="run label in the output name")
     p.add_argument("--physics-device", choices=("cpu", "gpu"))
-    p.add_argument("--physics-thread", action="store_true",
-                   help="run the plant with --physics-thread, as an acceptance run has to (DEC-91)")
     p.add_argument("--gpu-dynamics", action="store_true",
                    help="experimental (P5.09): PhysX GPU dynamics in the plant (Isaac 6.2 'gpu' alone keeps CPU dynamics)")
     p.add_argument("--comparison", action="store_true", help="observation.current=ideal, protection off (v1)")
+    traced_session.add_mount_arguments(p)
     p.add_argument("--lock", type=Path, help="lock file (flock) taken before the session starts and held until it has ended")
     p.add_argument("--ready-timeout", type=float, default=900.0,
                    help="as rby1-sim run, which waits longer while Isaac Sim compiles GPU code")
     p.add_argument("--scenario-timeout", type=float, default=300.0)
     p.add_argument("--accept-nvidia-eula", action="store_true")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
+    # dest "action", not "command": record has its own --command option.
+    sub = parser.add_subparsers(dest="action", required=True)
+    p = sub.add_parser("record", help="one traced P3 session driven by a P0 scenario")
+    driver = p.add_mutually_exclusive_group(required=True)
+    driver.add_argument("--scenario", help="G1 ... G7 (tools/golden/scenarios)")
+    driver.add_argument("--command", help="shell command run instead of a scenario, with RBY1_SIM_ADDRESS "
+                                          "(127.0.0.1:<sdk port>) and RBY1_SIM_OUT (the run's directory) set")
+    p.add_argument("--no-trace", action="store_true", help="no Core servo trace (long runs)")
+    p.add_argument("--physics-thread", action="store_true",
+                   help="run the plant with --physics-thread, as an acceptance run has to (DEC-91)")
+    add_session_arguments(p)
     p.set_defaults(func=record)
     p = sub.add_parser("band", help="P3 tracking metrics against the P0 band")
     p.add_argument("--p0", type=Path, nargs="+", required=True)
