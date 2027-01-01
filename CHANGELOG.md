@@ -120,8 +120,20 @@ Behaviour changes (DEC-64):
   wheel's 76 mm circle (the two outer pairs have a radius of 13.419 and 10.971 mm instead of 12.126 and 7.016 mm).
   The largest rolling radius, and with it the height the robot stands at, is unchanged, and so are the joints, masses
   and sphere positions. A bitwise replay of a Model M recording made with the old rollers
-  ([tests/golden/udp/TOLERANCES.md](tests/golden/udp/TOLERANCES.md)) no longer matches: run it with the assets the
-  recording was made with.
+  ([tests/golden/udp/TOLERANCES.md](tests/golden/udp/TOLERANCES.md)) no longer matches: run it with the assets and the
+  simulator the recording was made with.
+- **Model M drives closer to its command in Isaac Sim** (DEC-95, DEC-96): besides the new spheres, each roller joint
+  has less added inertia (3e-4 instead of 5e-3 kg·m²). Simulated on Model M v1.3, at 0.2 m/s and 0.5 rad/s for 5 s:
+
+  | | before | now |
+  |---|---:|---:|
+  | Height variation of the base while driving forward | 2.3 mm | 0.16 mm |
+  | Distance, forward | -1.0 % | -0.2 % |
+  | Angle, turning in place | -2.0 % | -1.3 % |
+  | Distance, sideways | -20 % | -12 % |
+  | Largest `torso_0` torque, turning / sideways | 337 / 332 N·m | 127 / 194 N·m |
+
+  The base still falls short when it drives sideways, and turns by about 0.05 rad meanwhile.
 - **In Isaac Sim the robots collide with the shapes they show** (DEC-95). New colliders: the base of Model A (a box
   from 42 to 172 mm above the ground), `link_head_1`, `link_*_arm_6` and the built-in gripper of Model M v1.3 with its
   fingers. New shapes, closer to the meshes: `link_torso_4`, `link_torso_5` and `link_*_arm_1` to `link_*_arm_5`. The

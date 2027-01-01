@@ -458,7 +458,10 @@ plant protocol needs its own replay runner before it can use these gates.
   wheel speed: its torque swings around an unchanged mean at about 5–8 Hz and
   peaks near 550 N·m (two thirds of its limit) for a position error of a few
   milliradians. It is not the torque the turn needs: forward driving at a similar
-  wheel speed stays below 65 N·m. The source is not confirmed; the mecanum roller
-  contacts, which turn only in the turn and sideways segments, are the likely
-  one. Model A peaks below 100 N·m. Replays of G5 through Core protection (P2/P3)
-  must expect this peak, or G5 must slow down first.
+  wheel speed stays below 65 N·m. Model A peaks below 100 N·m. Replays of G5
+  through Core protection (P2/P3) must expect this peak, or G5 must slow down
+  first. Most of it came from the rollers: their collision spheres did not touch
+  one circle, so the base moved up and down by 2.3 mm, and their joints carried
+  too much added inertia. Since DEC-95 and DEC-96 the peak is about 200 N·m on
+  Model M v1.3; what remains is not explained. The recordings here are older and
+  keep the high peak.

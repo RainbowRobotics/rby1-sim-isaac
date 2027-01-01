@@ -31,6 +31,10 @@ MECANUM_ROLLER_REVOLUTE_JOINT_PATH_EXPR = "/World/RBY1/wheel_.*_link/Roller_.*/R
 MECANUM_ROLLER_DRIVE_STIFFNESS = 0.0
 MECANUM_ROLLER_DRIVE_DAMPING = 0.0005
 MECANUM_ROLLER_TARGET_VELOCITY = 0.0
+# Inertia added to each roller joint for the solver [kg m^2]; a roller's own is about 2e-5. The ground spins up every
+# roller that takes over the wheel's load, so a large value makes the wheels slip and the base turn while it drives
+# sideways. 3e-4 is a compromise found by simulation (DEC-96).
+MECANUM_ROLLER_ARMATURE = 0.0003
 
 # Model-A only: extra base collision geometry that needs a frictionless material.
 MODEL_A_EXTRA_GEOMETRY_PRIM_PATH_EXPR = "/World/RBY1/base/collisions/mesh_.*/cylinder"
@@ -268,7 +272,7 @@ class RBY1Robot(SingleArticulation):
 
         joint_api.CreateMaxJointVelocityAttr().Set(1000.0)
         joint_api.CreateJointFrictionAttr().Set(0.0)
-        joint_api.CreateArmatureAttr().Set(0.005)
+        joint_api.CreateArmatureAttr().Set(MECANUM_ROLLER_ARMATURE)
 
     def _apply_physics_material_to_geometry(
         self,
