@@ -14,7 +14,8 @@ A robot model is a layered asset (``tools/usd_layers.py``, plan task P5.04): the
 written. ``--check`` also checks the layer contract: no other layer may author a value this tool owns, and
 ``urdf.usda`` may author nothing else, so a mass edited into any layer by hand fails the check.
 
-The gripper USD files are still flat crates (their layering is plan task P5.06): they are checked, not written.
+The gripper USD files are checked, not written: they have no ``urdf.usda``, their URDF values are in the crates
+``rb_gripper_{left,right}_base.usd``, and this tool edits no crate.
 
 Not copied: ``drive:*:physics:maxForce`` (the measured servo saturation, kept in ``physics.usda``; the torque
 plant sets the engine effort limit from the control JSON at run time; the URDF ``effort`` is the gear's momentary
@@ -73,13 +74,13 @@ class Target:
     """One USD asset and the URDF it models."""
 
     usd: str
-    """Path below ``assets/``: the interface layer of a layered robot, or a flat gripper crate."""
+    """Path below ``assets/``: the interface layer of a layered robot, or the gripper file that ``gripper.json`` names."""
     urdf: str
     """Path of the URDF below the rby1-sdk repository root."""
     root_body: str
     """USD body whose frame the other body frames are compared in (a link of the URDF)."""
     robot: usd_layers.RobotAsset | None = None
-    """The layered robot asset; ``None`` for a flat file that is only checked."""
+    """The layered robot asset; ``None`` for a file that is only checked."""
 
 
 TARGETS = (
@@ -332,7 +333,7 @@ def sync_target(target: Target, assets_dir: Path, sdk_dir: Path | None, write: b
     """
     path = assets_dir / target.usd
     stage, urdf = Usd.Stage.Open(str(path)), load_urdf(target.urdf, sdk_dir)
-    write = write and target.robot is not None  # a flat gripper crate is only checked (P5.06 layers it)
+    write = write and target.robot is not None  # without a urdf.usda there is nothing this tool may write
     urdf_layer = None
     if target.robot is not None:
         urdf_layer = _edit_layer(stage, target.robot.path(usd_layers.URDF, assets_dir))
@@ -354,7 +355,7 @@ def sync_target(target: Target, assets_dir: Path, sdk_dir: Path | None, write: b
         mass_after = total_mass(stage) if write else mass_before
         print(f"  total mass {mass_before:.3f}" + (f" -> {mass_after:.3f} kg" if write else " kg"))
     if target.robot is None and (bodies or joints):
-        print("  (check only: the gripper assets are layered in P5.06; until then fix them by hand)")
+        print("  (check only: a gripper has no urdf.usda; fix the values in its base crate by hand)")
         return len(bodies) + len(joints)
     if write and (bodies or joints):
         others = [layer.identifier for layer in stage.GetLayerStack(includeSessionLayers=False)

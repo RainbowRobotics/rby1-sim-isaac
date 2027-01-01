@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
 # SPDX-License-Identifier: Apache-2.0
-"""DEC-95: collision.usda of every robot is what tools/build_collision_layer.py makes of the shape table, it changes
-nothing else of the robot, and the layer checks refuse a hand edit of it."""
+"""DEC-95: collision.usda of every robot and the files of the shipped gripper are what tools/build_collision_layer.py
+makes of the shape table, they change nothing else of the asset, and the checks refuse a hand edit of them."""
 from __future__ import annotations
 
 import json
@@ -26,6 +26,9 @@ TABLE = shapes.read_table(layers.ASSETS_DIR / shapes.TABLE_FILE)
 ASSET_IDS = [str(asset.model) for asset in layers.ROBOT_ASSETS]
 MECANUM_ASSETS = [asset for asset in layers.ROBOT_ASSETS if asset.model.robot == "m"]
 A_1_2, M_1_2, M_1_3 = layers.ROBOT_ASSETS
+GRIPPER = "rb_gripper"
+GRIPPER_DIR = Path("grippers") / GRIPPER / "isaac"
+GRIPPER_FILES = [f"{GRIPPER}_{side}.usd" for side in shapes.GRIPPER_SIDES]
 
 
 def colliders_of(asset: layers.RobotAsset) -> shapes.RobotColliders:
@@ -46,7 +49,7 @@ def open_robot(asset: layers.RobotAsset, collision_layer: bool = True) -> Usd.St
 
 def test_committed_layers_are_what_the_tool_writes(capsys) -> None:
     assert build.main(["--check"]) == 0
-    assert capsys.readouterr().out.count(": identical (") == len(layers.ROBOT_ASSETS)
+    assert capsys.readouterr().out.count(": identical (") == len(layers.ROBOT_ASSETS) + len(GRIPPER_FILES)
 
 
 @pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
@@ -74,10 +77,12 @@ def _has_collider(scope: Usd.Prim) -> bool:
     return any(prim.HasAPI(UsdPhysics.CollisionAPI) for prim in Usd.PrimRange(scope, Usd.TraverseInstanceProxies()))
 
 
-@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
-def test_bodies_do_not_take_mass_properties_from_their_colliders(asset: layers.RobotAsset) -> None:
+@pytest.mark.parametrize("path", [*(asset.path(layers.INTERFACE) for asset in layers.ROBOT_ASSETS),
+                                  *(layers.ASSETS_DIR / GRIPPER_DIR / name for name in GRIPPER_FILES)],
+                         ids=[*ASSET_IDS, *GRIPPER_FILES])
+def test_bodies_do_not_take_mass_properties_from_their_colliders(path: Path) -> None:
     """PhysX computes what a body does not author from its colliders, so a new shape would change the dynamics."""
-    stage = open_robot(asset)
+    stage = Usd.Stage.Open(str(path))
     for prim in stage.Traverse():
         if prim.HasAPI(UsdPhysics.RigidBodyAPI):
             mass = UsdPhysics.MassAPI(prim)
@@ -221,6 +226,49 @@ def test_only_wheels_and_casters_reach_the_ground(asset: layers.RobotAsset) -> N
 
 
 # ------------------------------------------------------------------
+# The shipped gripper
+# ------------------------------------------------------------------
+
+def open_gripper(side: str, base: bool = False) -> Usd.Stage:
+    return Usd.Stage.Open(str(layers.ASSETS_DIR / GRIPPER_DIR / f"{GRIPPER}_{side}{'_base' if base else ''}.usd"))
+
+
+@pytest.mark.parametrize("side", shapes.GRIPPER_SIDES)
+def test_the_gripper_is_its_base_and_the_shapes_of_the_table(side: str) -> None:
+    """The base has no colliders; the file gripper.json names adds the table's, and keeps the root-layer metadata."""
+    base, composed = open_gripper(side, base=True), open_gripper(side)
+    bodies = TABLE.grippers[GRIPPER][side]
+    assert bodies.keys() == geometry.body_poses(base).keys()
+    assert_colliders_follow_the_table(composed, bodies)
+    assert (len(geometry.colliders(base)), len(geometry.colliders(composed))) == (0, 3)
+    root = base.GetDefaultPrim().GetPath()
+    added = {str(root.AppendPath(f"{body}/collision_shapes{suffix}")) for body in bodies for suffix in ("", "/box_0")}
+    differences = layers.composed_differences(base, composed)
+    assert {difference.path for difference in differences} == added
+    assert {difference.new for difference in differences} == {"prim"}
+
+
+@pytest.mark.parametrize("side", shapes.GRIPPER_SIDES)
+def test_the_gripper_colliders_cover_its_meshes(side: str) -> None:
+    composed = open_gripper(side)
+    for body, share in uncovered_shares(composed, list(TABLE.grippers[GRIPPER][side])).items():
+        assert share <= LINK_COVERAGE, body
+
+
+def test_left_and_right_grippers_are_mirrored() -> None:
+    sides = TABLE.grippers[GRIPPER]
+    assert {_right_name(body) for body in sides["left"]} == sides["right"].keys()
+    assert_mirrored(sides["left"], sides["right"])
+
+
+@pytest.mark.parametrize("side", shapes.GRIPPER_SIDES)
+def test_the_old_gripper_path_forwards_to_the_same_gripper(side: str) -> None:
+    old = Usd.Stage.Open(str(layers.ASSETS_DIR / "gripper" / GRIPPER / f"{GRIPPER}_{side}.usd"))
+    differences = layers.composed_differences(open_gripper(side), old)
+    assert [difference.path for difference in differences] == ["@root layer@customLayerData"]
+
+
+# ------------------------------------------------------------------
 # Mecanum rollers
 # ------------------------------------------------------------------
 
@@ -294,16 +342,16 @@ def test_the_plant_finds_wheels_and_casters_by_path(asset: layers.RobotAsset, fr
 
 @pytest.fixture
 def assets_copy(tmp_path: Path) -> Path:
-    """assets/robots with its text files copied and the large frozen bases linked."""
-    source, target = layers.ASSETS_DIR / "robots", tmp_path / "robots"
-    for path in source.rglob("*"):
-        if path.is_file():
-            copied = target / path.relative_to(source)
-            copied.parent.mkdir(parents=True, exist_ok=True)
-            if path.name == layers.BASE:
-                copied.symlink_to(path)
-            else:
-                shutil.copy(path, copied)
+    """The robots and the shipped gripper, with their text files copied and the crates linked."""
+    for source in (layers.ASSETS_DIR / "robots", layers.ASSETS_DIR / GRIPPER_DIR):
+        for path in source.rglob("*"):
+            if path.is_file():
+                copied = tmp_path / path.relative_to(layers.ASSETS_DIR)
+                copied.parent.mkdir(parents=True, exist_ok=True)
+                if path.name == layers.BASE or path.stem.endswith("_base"):
+                    copied.symlink_to(path)
+                else:
+                    shutil.copy(path, copied)
     return tmp_path
 
 
@@ -374,7 +422,7 @@ def test_check_fails_on_an_edit_that_is_not_in_the_table(assets_copy: Path, edit
     assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 1
     output = capsys.readouterr().out
     assert "robots/m/1.3/isaac/collision.usda <- robots/collision_shapes.json: DIFFERENT" in output
-    assert output.count(": identical (") == len(layers.ROBOT_ASSETS) - 1
+    assert output.count(": identical (") == len(layers.ROBOT_ASSETS) + len(GRIPPER_FILES) - 1
     assert build.main(["--assets-dir", str(assets_copy)]) == 0  # the tool puts the table's layer back
     assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 0
 
@@ -428,6 +476,31 @@ def test_check_fails_on_other_line_endings(assets_copy: Path, capsys) -> None:
     assert "only the line endings differ" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("edit", [
+    _author("/ee_left", "physics:mass", Sdf.ValueTypeNames.Float, 99.0),
+    _author("/ee_left/collision_shapes/box_0", "xformOp:scale", Sdf.ValueTypeNames.Double3, (0.1, 0.1, 0.1)),
+    _activate("/ee_finger_l1/collision_shapes", False),
+], ids=["a mass", "another size", "shapes switched off"])
+def test_check_fails_on_an_edited_gripper(assets_copy: Path, edit, capsys) -> None:
+    path = assets_copy / GRIPPER_DIR / GRIPPER_FILES[0]
+    layer = Sdf.Layer.OpenAsAnonymous(str(path))
+    edit(layer, f"/{layer.defaultPrim}")
+    layer.Export(str(path), args={"format": "usda"})
+    assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 1
+    assert f"{GRIPPER_DIR.as_posix()}/{GRIPPER_FILES[0]} <- {shapes.TABLE_FILE}: DIFFERENT" in capsys.readouterr().out
+
+
+def test_a_gripper_saved_as_a_crate_is_reported_and_put_back(assets_copy: Path, capsys) -> None:
+    """USD writes a crate unless told otherwise when it exports to the suffix of the gripper's files."""
+    path = assets_copy / GRIPPER_DIR / GRIPPER_FILES[0]
+    Sdf.Layer.OpenAsAnonymous(str(path)).Export(str(path))
+    assert path.read_bytes().startswith(b"PXR-USDC")
+    assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 1
+    assert "the file on disk is binary" in capsys.readouterr().out
+    assert build.main(["--assets-dir", str(assets_copy)]) == 0
+    assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 0
+
+
 def test_check_fails_without_a_layer(assets_copy: Path, capsys) -> None:
     A_1_2.path(layers.COLLISION, assets_copy).unlink()
     assert build.main(["--check", "--assets-dir", str(assets_copy)]) == 1
@@ -474,7 +547,8 @@ def test_a_table_that_does_not_fit_the_base_is_refused(assets_copy: Path, edit, 
     assert isinstance(error.value.code, str)  # the message: Python prints it and exits with 1
 
 
-@pytest.mark.parametrize("missing", [shapes.TABLE_FILE, f"{A_1_2.directory}/{layers.BASE}"])
+@pytest.mark.parametrize("missing", [shapes.TABLE_FILE, f"{A_1_2.directory}/{layers.BASE}",
+                                     (GRIPPER_DIR / f"{GRIPPER}_left_base.usd").as_posix()])
 def test_a_missing_source_is_named(assets_copy: Path, missing: str) -> None:
     (assets_copy / missing).unlink()
     with pytest.raises(SystemExit, match=re.escape(missing)) as error:

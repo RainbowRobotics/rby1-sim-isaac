@@ -112,9 +112,9 @@ Behaviour changes (DEC-64):
   name.
 - **`tools/sync_urdf_to_usd.py` writes only `urdf.usda`** (P5.05) and `--check` also fails when any other layer
   authors a URDF value or `urdf.usda` authors anything else; CI checks that an injected mass turns it red. The
-  gripper USDs are checked but no longer rewritten in place (their layering is P5.06). Write mode exits 1 when
-  something it may not fix remains. It also writes `assets/robots/urdf_names.json`, the URDF names the offline
-  layer tests use, and `--check` fails when that record no longer matches the URDFs.
+  gripper USDs are checked but no longer rewritten in place. Write mode exits 1 when something it may not fix
+  remains. It also writes `assets/robots/urdf_names.json`, the URDF names the offline layer tests use, and `--check`
+  fails when that record no longer matches the URDFs.
 - **The mecanum wheels of Model M roll on one radius in Isaac Sim** (DEC-95): over a revolution the height of a
   wheel's axis varies by 0.16 mm instead of 2.30 mm, because every collision sphere of a roller now touches the
   wheel's 76 mm circle (the two outer pairs have a radius of 13.419 and 10.971 mm instead of 12.126 and 7.016 mm).
@@ -136,6 +136,12 @@ Behaviour changes (DEC-64):
   - the friction of these colliders is the engine's default, so a grasp is not guaranteed to hold;
   - self-collision stays off: links still pass through each other;
   - masses, centers of mass and inertias are authored and do not follow the colliders.
+- **In Isaac Sim the `rb_gripper` touches objects** (DEC-95): its body and its two fingers per side have box colliders.
+  They used to have none, so the fingers closed through an object. The friction is the engine's default, so a grasp is
+  not guaranteed to hold. `assets/grippers/rb_gripper/isaac/rb_gripper_{left,right}.usd` are now text layers that add
+  the boxes to the former files of that name, renamed `rb_gripper_{left,right}_base.usd`; copy all four when you copy
+  the gripper by hand. `gripper.json` and the deprecated paths stay. A user gripper does not change: its USD brings its
+  own colliders ([README](README.md#custom-gripper-assets)).
 - **Each robot has a fifth USD layer, `collision.usda`** (DEC-95): the collision shapes that replace or extend those of
   the frozen base. Their source is the table `assets/robots/collision_shapes.json`; `tools/build_collision_layer.py`
   writes the layers and `--check` (CI) compares them. `interface.usda` composes the layer, so a tool that copies the
@@ -143,8 +149,8 @@ Behaviour changes (DEC-64):
   the MJCF, do not change.
 - **The shipped gripper moved to `assets/grippers/rb_gripper/`** (P5.06): `gripper.json` schema 1.0 and
   `isaac/rb_gripper_{left,right}.usd`, re-saved without the authoring machine's paths in their metadata (the
-  composed prims are unchanged). `assets/gripper/rb_gripper/` keeps text layers that only forward to the new files,
-  and its legacy `gripper.json`. The engine images carry only the new folder.
+  composed prims did not change with it). `assets/gripper/rb_gripper/` keeps text layers that only forward to the new
+  files, and its legacy `gripper.json`. The engine images carry only the new folder.
 
 - **An Isaac Sim step costs less, most of all with `--gripper`** (P5.01): about 0.3 ms less with the gripper in both
   loops, and about 0.15 ms less without it on the physics thread (one pair of runs; the default loop was not timed

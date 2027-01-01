@@ -211,7 +211,8 @@ jobs:
           identical=$(grep -c ': identical (' sync.log || true)
           echo "sync_urdf_to_usd exit $status, $identical of $targets USD targets identical"
           if [ "$status" -ne 0 ] || [ "$identical" -ne "$targets" ]; then exit 1; fi
-      # DEC-95: collision.usda of every robot is what the tool makes of assets/robots/collision_shapes.json.
+      # DEC-95: collision.usda of every robot and the rb_gripper files are what the tool makes of
+      # assets/robots/collision_shapes.json.
       - name: Compare the collision layers with the shape table
         run: python tools/build_collision_layer.py --check
       # The gate itself (P5.05): a mass edited by hand into urdf.usda (a value the URDF does not give) or into the

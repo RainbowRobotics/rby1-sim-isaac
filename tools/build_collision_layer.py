@@ -15,12 +15,16 @@ For a robot with mecanum wheels it also overrides the ``radius`` of the roller s
 one: the plant finds the spheres by path. Their places come from the base, so the tool checks that the radii of the
 table are those the base's roller geometry asks for.
 
+The shipped gripper gets its shapes the same way. ``grippers/<name>/isaac/<name>_<side>.usd``, the file that
+``gripper.json`` names, is a text layer of this tool over the crate ``<name>_<side>_base.usd``, which has no colliders.
+A gripper of a user is not touched: it brings its own colliders.
+
 A shape has no mass, material or contact offset: the mass properties are the URDF's (``urdf.usda``), and the engine's
 defaults apply otherwise.
 
 Needs only ``pxr`` (usd-core) and ``numpy``; Isaac Sim is not started:
 
-    python tools/build_collision_layer.py            # write the layers
+    python tools/build_collision_layer.py            # write the layers of the robots and of the gripper
     python tools/build_collision_layer.py --check    # report layers that are not what the tool writes, exit 1 if any
 """
 from __future__ import annotations
@@ -70,6 +74,23 @@ def robot_layer(asset: layers.RobotAsset, colliders: shapes.RobotColliders, asse
     return CollisionLayer(f"{asset.directory}/{layers.COLLISION}", layer.ExportToString(),
                           f"{count} shapes on {len(colliders.bodies)} bodies, {switched_off} base colliders off, "
                           f"{spheres} roller radii")
+
+
+def gripper_layer(name: str, side: str, bodies: shapes.Bodies, assets_dir: Path) -> CollisionLayer:
+    """The layer of one gripper side to open or reference: its collision shapes over its base crate."""
+    directory, base_name = f"grippers/{name}/isaac", f"{name}_{side}_base.usd"
+    base = _open_base(assets_dir / directory / base_name)
+    layer = Sdf.Layer.CreateAnonymous(".usda")
+    layer.documentation = (f"{name}, {side} side: open or reference this layer. It adds the collision shapes of "
+                           f"assets/{shapes.TABLE_FILE} to {base_name}. Written by tools/build_collision_layer.py; do "
+                           "not edit by hand.")
+    for key, value in layers.root_layer_metadata(base.GetRootLayer()).items():
+        layer.pseudoRoot.SetInfo(key, value)  # USD reads it from the opened layer only
+    layer.subLayerPaths = [f"./{base_name}"]
+    switched_off = _author_bodies(layer, base, bodies, keep=frozenset())
+    count = sum(len(body) for body in bodies.values())
+    return CollisionLayer(f"{directory}/{name}_{side}.usd", layer.ExportToString(),
+                          f"{count} shapes on {len(bodies)} bodies, {switched_off} base colliders off")
 
 
 def _open_base(path: Path) -> Usd.Stage:
@@ -201,7 +222,9 @@ def collision_layers(assets_dir: Path) -> list[CollisionLayer]:
     models = {str(asset.model): asset for asset in layers.ROBOT_ASSETS}
     if models.keys() != table.robots.keys():
         raise shapes.TableError(f"{shapes.TABLE_FILE}: robots {sorted(table.robots)}, the assets are {sorted(models)}")
-    return [robot_layer(asset, table.robots[model], assets_dir) for model, asset in models.items()]
+    return [*(robot_layer(asset, table.robots[model], assets_dir) for model, asset in models.items()),
+            *(gripper_layer(name, side, bodies, assets_dir)
+              for name, sides in table.grippers.items() for side, bodies in sides.items())]
 
 
 def compare_layer(layer: CollisionLayer, assets_dir: Path, write: bool) -> bool:

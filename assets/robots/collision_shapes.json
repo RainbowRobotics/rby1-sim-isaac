@@ -132,6 +132,34 @@
           {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
         ]
       }
+    },
+    "rb_gripper_left": {
+      "source": "Boxes around the visual meshes of the gripper",
+      "bodies": {
+        "ee_left": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, -0.0365], "size": [0.126, 0.065, 0.073]}
+        ],
+        "ee_finger_l1": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ],
+        "ee_finger_l2": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ]
+      }
+    },
+    "rb_gripper_right": {
+      "source": "Boxes around the visual meshes of the gripper",
+      "bodies": {
+        "ee_right": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, -0.0365], "size": [0.126, 0.065, 0.073]}
+        ],
+        "ee_finger_r1": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ],
+        "ee_finger_r2": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ]
+      }
     }
   },
   "roller_sets": {
@@ -179,5 +207,10 @@
       "roller_set": "mecanum_76"
     }
   },
-  "grippers": {}
+  "grippers": {
+    "rb_gripper": {
+      "left": "rb_gripper_left",
+      "right": "rb_gripper_right"
+    }
+  }
 }

@@ -412,6 +412,13 @@ files and `gripper.json` (schema 1.0, P5.06), the layout of the shipped
   `schema_version`: only `left`/`right` mounts, `<gripper-name>_left.usd` and `<gripper-name>_right.usd` next to
   `gripper.json`, mounted on `link_<side>_arm_6`) still loads.
 
+The hand's USD brings its own colliders: the simulator adds none, and a hand without any passes through objects. The
+shipped `rb_gripper` has boxes on its body and fingers (DEC-95): `isaac/rb_gripper_<side>.usd`, written by
+`tools/build_collision_layer.py` ([below](#robot-model-data-and-the-rby1-core)), adds them to the unchanged crate
+`isaac/rb_gripper_<side>_base.usd`. A hand that starts as a copy of `rb_gripper` needs both `_base.usd` files too, under
+their original names: they hold its bodies, and the start-up check looks only for the files that `gripper.json` names.
+Friction between fingers and objects is the engine's default unless the USD or the object sets one.
+
 The folder must be self-contained (USD references outside it do not reach a session container) and readable by
 other users (`chmod -R o+rX`): the session's plant runs as another user (uid 1234).
 
@@ -589,11 +596,12 @@ python tools/sync_urdf_to_usd.py --check   # list the links and joints that diff
 python tools/sync_urdf_to_usd.py           # write the URDF values into each robot's urdf.usda
 ```
 
-Of the USD layers it writes only `urdf.usda`; the gripper USDs are checked but not rewritten (their layering comes
-with P5.06), so a gripper difference keeps the exit status at 1 until it is fixed by hand. It also keeps
-`assets/robots/urdf_names.json`, the URDF links and joints the tests use offline to check which layer may author
-what (`--check` fails when it no longer matches the URDFs). Commit the changed layers and that file together with
-the layers' new sha256 in `release.toml` `[assets]` (`python -m rby1_sim.release --check` lists them).
+Of the USD layers it writes only `urdf.usda`; the gripper USDs are checked but not rewritten (their values are in the
+crates `rb_gripper_left_base.usd` and `rb_gripper_right_base.usd`), so a gripper difference keeps the exit status at 1
+until it is fixed by hand. It also keeps `assets/robots/urdf_names.json`, the URDF links and joints the tests use
+offline to check which layer may author what (`--check` fails when it no longer matches the URDFs). Commit the changed
+layers and that file together with the layers' new sha256 in `release.toml` `[assets]`
+(`python -m rby1_sim.release --check` lists them).
 
 The collision shapes of the USD assets have one source, the table `assets/robots/collision_shapes.json` (the MuJoCo
 engine uses those of its MJCF). They decide what the robot touches in Isaac Sim: objects and the ground, not itself,
@@ -603,7 +611,7 @@ their sha256 in `release.toml` as above:
 
 ```bash
 python tools/build_collision_layer.py --check   # exit 1 if a collision layer is not what the table says
-python tools/build_collision_layer.py           # write collision.usda of each robot
+python tools/build_collision_layer.py           # write collision.usda of each robot and rb_gripper_{left,right}.usd
 ```
 
 `tools/sync_urdf_to_usd.py` does not copy the URDF `effort`: `drive:*:physics:maxForce` in `physics.usda` is the
