@@ -378,6 +378,24 @@ def test_the_mujoco_smoke_runs_without_network_with_the_repository_s_mock_core(s
     assert ("--stub-core" in argv) is stub
 
 
+def test_the_entry_point_of_the_image_is_run_and_its_exit_codes_compared(monkeypatch: pytest.MonkeyPatch) -> None:
+    codes = {arguments: code for _, arguments, code in ib.ENTRYPOINT_CHECKS}
+    runs = []
+
+    def run(argv, quiet=False):
+        runs.append(argv)
+        image = argv.index("img")
+        code = 3 if "RBY1_SIM_CORE=elsewhere" in argv else codes[tuple(argv[image + 1:])]
+        return subprocess.CompletedProcess(argv, code, "", "")
+
+    monkeypatch.setattr(ib, "_run", run)
+    assert ib.entrypoint_problems("img", "linux/amd64", stub_core=False) == []
+    assert len(runs) == len(ib.ENTRYPOINT_CHECKS) and not any("--entrypoint" in argv for argv in runs)
+    assert ib.entrypoint_problems("img", "linux/amd64", stub_core=True) == []
+    monkeypatch.setattr(ib, "_run", lambda argv, quiet=False: subprocess.CompletedProcess(argv, 0, "", ""))
+    assert "docker run IMAGE --no-such-flag exited 0, not 2" in ib.entrypoint_problems("img", "linux/amd64", False)
+
+
 def test_a_failed_smoke_is_a_problem_and_the_temporary_tag_is_removed(tmp_path: Path,
                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
     core, _ = stub_core_files(tmp_path)
@@ -390,10 +408,12 @@ def test_a_failed_smoke_is_a_problem_and_the_temporary_tag_is_removed(tmp_path: 
         calls.append(list(argv))
         return subprocess.CompletedProcess(argv, 4 if argv[1] == "run" else 0, "", "")
 
+    monkeypatch.setattr(ib, "entrypoint_problems", lambda *args: ["another"])
+
     monkeypatch.setattr(ib, "_run", run)
     monkeypatch.setattr(ib, "_check", run)
     problems = ib.smoke_mujoco_image(prepared, "b1", "linux/amd64")
-    assert problems == ["the smoke run in the image exited 4 (tools/ci/mujoco_image_smoke.py)"]
+    assert problems == ["the smoke run in the image exited 4 (tools/ci/mujoco_image_smoke.py)", "another"]
     load, smoke, remove = calls
     assert "type=docker,name=rby1-ci-mujoco-smoke:" in " ".join(load)
     assert smoke[1] == "run" and remove[1:4] == ["image", "rm", "--force"] and remove[-1] in " ".join(load)

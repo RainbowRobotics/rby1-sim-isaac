@@ -224,11 +224,13 @@ it with an override that sets `protection.enabled = true` exits 2.
 ## Sessions
 
 `rby1-sim run` (P3.09) starts one session and stays in the foreground until it
-ends. Ctrl-C (or TERM) stops it.
+ends. Ctrl-C (or TERM) stops it. The images also run without it, with plain
+`docker run` ([docker.md](docker.md)); `status`, `stop` and `reset` do not see
+such containers.
 
 | Part | Per session `NAME` (`--session`, default `default`) |
 |---|---|
-| Container | `rby1-sim-NAME`: the engine image's entry point (the plant), and Core (`app_main isaac --headless`) started in the same container once the plant waits for it. Core and the plant share the container's network namespace, so Core's fixed gRPC 50051 and UDP 5005/5006 never reach the host. |
+| Container | `rby1-sim-NAME`: the engine image's entry point (the plant), and Core (`app_main isaac --headless`) started in the same container once the plant waits for it (`RBY1_SIM_CORE=external`: the image does not start its own). Core and the plant share the container's network namespace, so Core's fixed gRPC 50051 and UDP 5005/5006 never reach the host. |
 | Network | `rby1-sim-NAME`, a bridge of its own. No host networking. |
 | Published ports | `<core.sdk_host>:<core.sdk_port>` (default `127.0.0.1:50051`) → Core's gRPC 50051, nothing else; with the gripper bridge also `127.0.0.1:<gripper cmd port>/udp` → the plant's 5007/udp, and the plant sends gripper state back to the sender of each command (P3.12): to its source port when the client asks for it (`SimDynamixelBus` does), otherwise to its source address (the bridge gateway, which is the host) at the gripper state port; before the first command to `host.docker.internal:<gripper state port>` (Docker's host gateway). |
 | Gripper ports | Per [DEC-18](decisions.md#port-allocation), from the SDK port: 50681 → 55007/55008, 50682 → 55017/55018, … up to 50690 → 55097/55098; the default SDK port 50051 → 5007/5008. `--gripper-cmd-port` and `--gripper-state-port` (or the profile) set them instead; with any other SDK port both are required (exit 3 otherwise). The state port is locked as well, so no other session sends state to it. |

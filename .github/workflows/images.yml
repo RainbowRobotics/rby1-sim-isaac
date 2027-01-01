@@ -125,8 +125,8 @@ jobs:
         run: df -h /
       # The whole image on a docker-container builder of its own; its file system tar is checked (labels, layout,
       # MuJoCo against Core's, under 2 GB) and deleted. Then the image is loaded under a temporary tag and smoke-tested
-      # with --network none (the plant's MuJoCo library and entry point; with a real Core, lockstep steps against the
-      # mock Core of tests/link), and the tag is removed. Exit 4 when a check fails, 3 when Docker or the build fails.
+      # with --network none (the plant's MuJoCo library; the image's entry point and its exit codes; with a real Core,
+      # lockstep steps against the mock Core of tests/link), and the tag is removed. Exit 4 when a check fails, 3 when Docker or the build fails.
       - name: Build, check and smoke-test the image
         env:
           MODEL: ${{ matrix.model }}

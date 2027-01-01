@@ -67,6 +67,9 @@ These are covered by semver and by the [deprecation](#deprecation) rules:
 - The typed profile schema (S0.08) and the profile and override keys it
   accepts.
 - The `docker/*.sh` wrappers: their flags and environment variables.
+- The engine images as [docker.md](docker.md) describes them: port 50051, the
+  arguments, `ACCEPT_EULA`, `RBY1_SIM_CORE`, `rby1-reset`, the `ready` line, the
+  meaning of `healthy`, and the exit codes.
 - Contracts owned by this repository, listed in the
   [contract index](decisions.md#contract-index): typed profile,
   `release.toml`, pose stream, gripper asset `schema_version`.

@@ -24,12 +24,12 @@ Sim 6.2.0, see [Supported images](#supported-images)).
 
 ## Requirements
 
-* Linux with an NVIDIA GPU and its driver
-* Python 3.10 or newer (Ubuntu 22.04 or newer has it)
 * [Docker](https://docs.docker.com/engine/install/)
-* [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+* for Isaac Sim: Linux with an NVIDIA GPU, its driver and
+  [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+* for the `rby1-sim` command and the examples: Python 3.10 or newer (Ubuntu 22.04 or newer has it)
 
-### Minimal install check
+### Minimal install check (Isaac Sim)
 
 ```bash
 nvidia-smi
@@ -60,7 +60,19 @@ git checkout v0.12.0-isaac6.2.0
 ### With this checkout
 
 No engine image for this version is published yet: build one from an rby1 core image that has plant protocol v1
-([docs/image.md](docs/image.md)), then start it.
+([docs/image.md](docs/image.md)). There are two ways to start it.
+
+**`docker run`**, for SDK programs, servers and CI. The image is a whole simulator, and a client needs rby1-sdk only:
+
+```bash
+docker run --rm --name rby1 -p 127.0.0.1:50051:50051 <MuJoCo engine image>    # no GPU, no NVIDIA license
+docker exec rby1 rby1-reset                                                  # reset the robot and the world
+docker stop rby1
+```
+
+[docs/docker.md](docs/docker.md) has the command for Isaac Sim, the options, the ports and the exit codes.
+
+**`rby1-sim run`**, for an Isaac Sim window, several sessions at a time and restarts of rby1 core alone:
 
 ```bash
 pip install -e .                                    # the rby1-sim command
@@ -95,7 +107,8 @@ Isaac Sim starts only after you accept the
 [NVIDIA Isaac Sim Additional Software and Materials License](https://www.nvidia.com/en-us/agreements/enterprise-software/isaac-sim-additional-software-and-materials-license/).
 If you accept it, add `--accept-nvidia-eula` to your first run; the acceptance is stored in
 `${XDG_CONFIG_HOME:-~/.config}/rby1-sim/consent.toml`, so later runs need no flag (delete its
-`nvidia_isaac_sim_eula_accepted` lines to withdraw it). `ACCEPT_EULA` in your environment is not taken as consent;
+`nvidia_isaac_sim_eula_accepted` lines to withdraw it). `ACCEPT_EULA` in your environment is not taken as consent here (with
+plain `docker run` you type it into the command instead, [docs/docker.md](docs/docker.md#the-nvidia-license));
 automation with a throw-away home passes `--accept-nvidia-eula` on every run. NVIDIA's anonymous usage data
 collection stays off unless you add `--privacy-consent` to a run; it is never stored, and `PRIVACY_CONSENT` in your
 environment is not taken as consent.
@@ -165,9 +178,10 @@ step for each command of rby1 core, over plant protocol v1.
   client. Backspace in the GUI resets as well, without the power-on. A session with a window stays paused after a
   reset until you press Play. A reset reaches only the session's own rby1 core ([docs/cli.md](docs/cli.md#reset)).
 
-A plant that is started without `rby1-sim` (`src/simulation.py --udp`, or `python -m rby1_sim.isaac` in an image)
-follows the same rules with an rby1 core that you start. It waits for one without a limit, also after it lost one
-(`--no-core-restart-ok` exits 5 then).
+An engine image started with plain `docker run` starts rby1 core itself and follows the same rules; the container ends
+with the side that ended ([docs/docker.md](docs/docker.md#how-it-ends)). A plant that is started alone
+(`src/simulation.py --udp`, or an image with `-e RBY1_SIM_CORE=external`) needs an rby1 core that you start. It waits for
+one without a limit, also after it lost one (`--no-core-restart-ok` exits 5 then).
 
 ### Demo trajectory
 
@@ -648,6 +662,7 @@ The `SimDynamixelBus` class (`rby1_sim.devices.sim_dynamixel_bus`, formerly `sim
 | [docs/migration_p1.md](docs/migration_p1.md) | Earlier behaviour changes since `v0.12.0-isaac6.2.0`: exit codes, profile, package layout, reset |
 | [docs/deprecations.md](docs/deprecations.md) | Deprecated items, their replacements and removal versions |
 | [docs/profile-schema.md](docs/profile-schema.md) | The typed profile: keys, precedence, legacy environment variables, flags |
+| [docs/docker.md](docs/docker.md) | The simulator with `docker run` and rby1-sdk: commands, ports, license, exit codes |
 | [docs/cli.md](docs/cli.md) | The `rby1-sim` command: commands, flags, exit codes, dry-run JSON |
 | [docs/RELEASING.md](docs/RELEASING.md) | Versioning, deprecation rules and the release procedure |
 | [docs/ROLLBACK.md](docs/ROLLBACK.md) | Going back to a previous release |

@@ -123,12 +123,8 @@ check uses the version in the name of Core's `libmujoco.so.<version>`.
 
 Same version, two binaries: Core links the `libmujoco.so.3.2.0` it builds from source and installs next to
 `app_main`, the plant runs the one in its `mujoco` wheel. The engine image therefore sets no `LD_LIBRARY_PATH`; Core
-needs one (`app_main` has no RUNPATH), so it is set for Core's process only:
-
-```bash
-docker exec --env LD_LIBRARY_PATH=/opt/rby1/core/app <container> \
-    /opt/rby1/core/app/app_main isaac --headless --plant-protocol torque
-```
+needs one (`app_main` has no RUNPATH), so it is set for Core's process only, by the image's supervisor and by
+`rby1-sim run`.
 
 With that variable in the plant's environment the binding would load Core's library under the same name.
 `rby1_sim.mujoco.version.check_plant_mujoco_library()` reads the process's memory map and exits 4 unless the
@@ -216,7 +212,7 @@ measured with the viewer or the gripper, whose own threads stay on the normal sc
 your own runs show that it helps. `rby1-sim run --engine mujoco` does not take the option (exit 2); it is for a plant
 started directly.
 
-Exit codes (DEC-08):
+Exit codes of the plant (DEC-08); [docker.md](docker.md#how-it-ends) has those of a container with Core:
 
 | Code | When |
 |---|---|

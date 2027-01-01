@@ -129,6 +129,13 @@ Behaviour changes (DEC-64):
 
 ### Added
 
+- **An engine image is a whole simulator with one `docker run`** (DEC-93): it starts rby1 core beside the plant, prints
+  `[rby1-sim] ready: ...`, and ends with one exit code when either of the two ends. A client needs rby1-sdk only.
+  `docker exec CONTAINER rby1-reset` resets the robot and the world. [docs/docker.md](docs/docker.md) has the commands.
+  `rby1-sim run` works as before: it passes `RBY1_SIM_CORE=external`, and an image started that way runs the plant alone.
+- The engine images have a `HEALTHCHECK` that succeeds when a client can use the simulator. The Isaac Sim image
+  inherited one that could never succeed.
+- The Isaac Sim image exits 3 without `-e ACCEPT_EULA=Y` (DEC-94), and its output is no longer held back for minutes.
 - `rby1_sim` Python package with `pyproject.toml` (Python 3.10 or newer): `pip install -e .`; extras `sdk`
   (rby1-sdk client for the simulator reset) and `dev` (P1.01).
 - `release.toml` (contract 1.0): the only place that pins the rby1 core, rby1-sdk and Isaac Sim versions, the

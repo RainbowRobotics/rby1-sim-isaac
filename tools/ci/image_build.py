@@ -456,6 +456,29 @@ def mujoco_smoke_argv(image: str, platform: str, context: Path, stub_core: bool,
     return [*argv, "--stub-core"] if stub_core else argv
 
 
+# The image's own entry point (DEC-93): docker run options, arguments and the exit code. A whole simulator needs a real
+# Core, which CI has only once release.toml pins one (tools/acceptance/docker_run_smoke.py runs it).
+ENTRYPOINT_CHECKS: tuple[tuple[tuple[str, ...], tuple[str, ...], int], ...] = (
+    ((), ("--help",), 0),
+    ((), ("--no-such-flag",), 2),
+    (("--env", "RBY1_SIM_CORE=external"), ("--no-such-flag",), 2),
+    (("--env", "RBY1_SIM_CORE=elsewhere"), (), 3),
+    ((), ("--state-port", "6005"), 3),
+)
+
+
+def entrypoint_problems(image: str, platform: str, stub_core: bool, docker: str = "docker") -> list[str]:
+    problems = []
+    for options, arguments, expected in ENTRYPOINT_CHECKS:
+        if stub_core and "--state-port" in arguments:
+            continue  # the plant reads Core's files before it looks at its ports
+        argv = [docker, "run", "--rm", "--network", "none", "--platform", platform, *options, image, *arguments]
+        code = _run(argv, quiet=True).returncode
+        if code != expected:
+            problems.append(f"docker run {' '.join([*options, 'IMAGE', *arguments])} exited {code}, not {expected}")
+    return problems
+
+
 def smoke_mujoco_image(prepared: PreparedBuild, builder: str, platform: str, docker: str = "docker") -> list[str]:
     """Load the image under a temporary tag (the build is cached), run the smoke and remove the tag; the problems."""
     tag = f"rby1-ci-mujoco-smoke:{os.getpid()}"
@@ -463,9 +486,11 @@ def smoke_mujoco_image(prepared: PreparedBuild, builder: str, platform: str, doc
                        f"type=docker,name={tag}", docker, prepared.plan.recipe.dockerfile))
     try:
         code = _run(mujoco_smoke_argv(tag, platform, prepared.context, prepared.core.stub, docker)).returncode
+        problems = entrypoint_problems(tag, platform, prepared.core.stub, docker)
     finally:
         _run([docker, "image", "rm", "--force", tag], quiet=True)
-    return [] if code == 0 else [f"the smoke run in the image exited {code} (tools/ci/mujoco_image_smoke.py)"]
+    return problems if code == 0 else [f"the smoke run in the image exited {code} (tools/ci/mujoco_image_smoke.py)",
+                                       *problems]
 
 
 def build_mujoco(root: Path, model: ModelId, core_image: str, platform: str, work_dir: Path | None,

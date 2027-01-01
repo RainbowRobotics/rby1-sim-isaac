@@ -233,18 +233,34 @@ control_sha256 = "<64 hex: control_json.file_sha256 of its build_info.json>"
 
 ## Entry point and exit codes
 
-The entry point runs `python -m rby1_sim.isaac` (the plant, the same entry as `src/simulation.py` of a checkout)
-under Isaac Sim's `python.sh`, with the arguments of `docker run`. `python.sh` reports every failure as exit 1;
-the entry point recovers the plant's own code (DEC-08: 2 usage, 3 configuration, 4 mismatch, 5 Core lost,
-70 internal) through a status file, so the launch scripts no longer need to.
+Started with plain `docker run`, the image is a whole simulator ([docker.md](docker.md), DEC-93). `entrypoint.sh`
+checks the license consent (exit 3 without `ACCEPT_EULA=Y`, DEC-94) and runs the supervisor
+(`rby1_sim.container.supervisor`) as PID 1. The supervisor starts the plant with the arguments of `docker run`, `--udp`
+and, where the container has no `DISPLAY`, `--headless`; it starts Core once the plant waits for one, and ends the
+container when either ends. The plant tells it the state of its link, and the arguments its Core needs, through
+`/tmp/rby1-sim/link.json`, a file internal to the image that the `HEALTHCHECK` and `rby1-reset` read too.
+
+| The entry point runs the plant alone | Who asks for it |
+|---|---|
+| `RBY1_SIM_CORE=external` | `rby1-sim run`, which starts Core itself with `docker exec` for its own log and `core restart` |
+| `renderer` as the first argument | the renderer container of a session (P5.03) |
+| `--help`, `--print-config` | no simulator starts, so these need no license consent either |
+
+`isaac_plant.sh` runs the plant, `python -m rby1_sim.isaac` (the same entry as `src/simulation.py` of a checkout),
+under Isaac Sim's `python.sh`. `python.sh` reports every failure as exit 1; the script recovers the plant's own code
+(DEC-08: 2 usage, 3 configuration, 4 mismatch, 5 Core lost, 70 internal) through a status file, so the launch scripts
+no longer need to.
+
+The image replaces the `HEALTHCHECK` of its base, which looks for a line of NVIDIA's streaming app in a log that the
+plant does not write, so that the container stayed `unhealthy` for its whole life.
 
 The image sets `OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1`: Isaac Sim's app files turn anonymous usage data on, and
 `PRIVACY_CONSENT` is read only by NVIDIA's own start scripts, which this entry point does not use. `rby1-sim run
 --privacy-consent` sets it to `0` (DEC-88). While it is not `0`, the plant and the renderer also override
 consents that a mounted home has in `~/.nvidia-omniverse/config/privacy.toml`.
 
-`docker stop` (TERM) and Ctrl-C (INT) reach the plant, and the container ends with the plant's code once the plant
-has shut down (or when `docker stop` runs out of time). Once Isaac Sim has started, the plant and the renderer
+`docker stop` (TERM) and Ctrl-C (INT) reach the plant. Below the supervisor the container then ends with 143 or 130 once
+both processes have; a plant that runs alone ends it with its own code (or `docker stop` runs out of time). Once Isaac Sim has started, the plant and the renderer
 (`renderer` argument, P5.03) replace Isaac Sim's own INT handler, which would end the process with 0 at once: INT
 and TERM end them through their close path within 15 s, with 130 (128 + INT) or 143 (128 + TERM). Before that,
 Ctrl-C raises Python's KeyboardInterrupt.
@@ -288,10 +304,10 @@ Model A v1.2 about 0.79 GB on Core 0.12.0). It holds:
 
 The plant loads the robot from Core's MJCF, so the image carries no USD; rby1-sdk is there only for the world reset,
 which powers Core off before the world is reset and lets `rby1-sim reset` power it on again. Core and rby1_sim belong
-to the container user (uid 1234), `/opt` stays root's. The entry point is `tini` with `python -m rby1_sim.mujoco`;
-Core runs in the same container through `docker exec --env LD_LIBRARY_PATH=/opt/rby1/core/app ...
-/opt/rby1/core/app/app_main isaac --headless --plant-protocol torque`, which is what `rby1-sim run --engine mujoco`
-does ([mujoco.md](mujoco.md)). The image sets no `LD_LIBRARY_PATH` itself: Core's directory holds Core's own
+to the container user (uid 1234), `/opt` stays root's. The entry point works as the Isaac Sim image's
+([above](#entry-point-and-exit-codes)), without a license: the supervisor with the plant (`python -m rby1_sim.mujoco`) and
+Core, or with `RBY1_SIM_CORE=external` the plant alone under `tini`, as `rby1-sim run --engine mujoco` uses it
+([mujoco.md](mujoco.md)). The image sets no `LD_LIBRARY_PATH` itself: Core's directory holds Core's own
 `libmujoco.so.3.2.0`, which would otherwise replace the wheel's library in the plant
 ([mujoco.md](mujoco.md#mujoco-version)).
 
