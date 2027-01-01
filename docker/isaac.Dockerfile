@@ -150,7 +150,6 @@ ENV ROBOT_MODEL_NAME=${ROBOT_MODEL_NAME} \
     RBY1_SKIP_CONTROL_TIMEOUT=1 \
     RBY1_SKIP_RT_LOOP_TIMEOUT=1 \
     OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1 \
-    RBY1_LINK_STATUS_FILE=/tmp/rby1-sim/link.json \
     LD_LIBRARY_PATH=/opt/rby1/core/app \
     PYTHONPATH=/opt/rby1/sim/src:/opt/rby1/sim/site-packages \
     PYTHONUNBUFFERED=1

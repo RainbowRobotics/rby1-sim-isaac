@@ -382,7 +382,8 @@ def test_the_entry_point_of_the_image_is_run_and_its_exit_codes_compared(monkeyp
     codes = {arguments: code for _, arguments, code in ib.ENTRYPOINT_CHECKS}
     runs = []
 
-    def run(argv, quiet=False):
+    def run(argv, quiet=False, timeout=None):
+        assert timeout is not None
         runs.append(argv)
         image = argv.index("img")
         code = 3 if "RBY1_SIM_CORE=elsewhere" in argv else codes[tuple(argv[image + 1:])]
@@ -392,8 +393,14 @@ def test_the_entry_point_of_the_image_is_run_and_its_exit_codes_compared(monkeyp
     assert ib.entrypoint_problems("img", "linux/amd64", stub_core=False) == []
     assert len(runs) == len(ib.ENTRYPOINT_CHECKS) and not any("--entrypoint" in argv for argv in runs)
     assert ib.entrypoint_problems("img", "linux/amd64", stub_core=True) == []
-    monkeypatch.setattr(ib, "_run", lambda argv, quiet=False: subprocess.CompletedProcess(argv, 0, "", ""))
+    monkeypatch.setattr(ib, "_run", lambda argv, **_: subprocess.CompletedProcess(argv, 0, "", ""))
     assert "docker run IMAGE --no-such-flag exited 0, not 2" in ib.entrypoint_problems("img", "linux/amd64", False)
+
+    def hangs(argv, quiet=False, timeout=None):
+        raise subprocess.TimeoutExpired(argv, timeout)
+
+    monkeypatch.setattr(ib, "_run", hangs)
+    assert "docker run IMAGE --state-port 6005 still ran after 120 s, not 3" in ib.entrypoint_problems("img", "l", False)
 
 
 def test_a_failed_smoke_is_a_problem_and_the_temporary_tag_is_removed(tmp_path: Path,

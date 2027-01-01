@@ -56,7 +56,7 @@ if "relink" in do:
     time.sleep(0.5)
     status.publish(LinkPhase.LINKED, 2, "9.9")
 deadline = time.monotonic() + do.get("run_s", 60)
-while not stop and time.monotonic() < deadline:
+while len(stop) < do.get("signals", 1) and time.monotonic() < deadline:
     time.sleep(0.01)
 note(f"plant stop {stop}")
 if do.get("orphan"):
@@ -163,10 +163,12 @@ def test_the_plants_end_ends_the_container_with_its_code(tmp_path, plant, code) 
     assert (tmp_path / "ended_by").read_text() == "SIGINT"
 
 
-@pytest.mark.parametrize("code", [0, 2, 3])
-def test_a_plant_that_never_opens_its_link_keeps_its_code_and_starts_no_core(tmp_path, code) -> None:
-    container = Container(tmp_path, {"exit_first": code}, {})
-    assert container.wait()[0] == code
+@pytest.mark.parametrize(("plant_code", "code"), [(0, 5), (2, 2), (3, 3), (70, 70)])
+def test_a_plant_that_never_opens_its_link_is_a_failure_and_starts_no_core(tmp_path, plant_code, code) -> None:
+    # 0 too: Kit closes with 0 when something else than the plant ends it during the start.
+    container = Container(tmp_path, {"exit_first": plant_code}, {})
+    returned, output = container.wait()
+    assert returned == code and f"the simulator ended with {code}" in output
     assert container.core_starts == []
 
 
@@ -194,6 +196,24 @@ def test_a_killed_process_ends_the_container_with_137(tmp_path, victim) -> None:
     assert len(found) == 1
     os.kill(int(found[0]), signal.SIGKILL)
     assert container.wait()[0] == 137
+
+
+def test_a_plant_that_waits_for_its_dead_core_is_ended_by_a_second_signal(tmp_path) -> None:
+    # The Isaac plant looks at the first signal only between physics steps, and without Core there is none.
+    container = Container(tmp_path, {"signals": 2}, {"run_s": 0.5, "code": 4}, plant_grace=15.0)
+    start = time.monotonic()
+    code, output = container.wait()
+    assert code == 4 and "did not end in time" not in output and time.monotonic() - start < 8
+
+
+def test_a_second_ctrl_c_reaches_the_plant(tmp_path) -> None:
+    container = Container(tmp_path, {"signals": 2}, {}, plant_grace=15.0)
+    container.until_ready()
+    start = time.monotonic()
+    container.process.send_signal(signal.SIGINT)
+    time.sleep(0.5)
+    container.process.send_signal(signal.SIGINT)
+    assert container.wait()[0] == 130 and time.monotonic() - start < 5
 
 
 def test_processes_that_ignore_the_stop_are_killed_in_time(tmp_path) -> None:

@@ -212,7 +212,7 @@ measured with the viewer or the gripper, whose own threads stay on the normal sc
 your own runs show that it helps. `rby1-sim run --engine mujoco` does not take the option (exit 2); it is for a plant
 started directly.
 
-Exit codes of the plant (DEC-08); [docker.md](docker.md#how-it-ends) has those of a container with Core:
+Exit codes of the plant (DEC-08); [docker.md](docker.md#how-an-engine-image-ends) has those of a container with Core:
 
 | Code | When |
 |---|---|

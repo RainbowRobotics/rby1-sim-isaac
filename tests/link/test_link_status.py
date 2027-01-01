@@ -85,6 +85,13 @@ def test_the_plant_hands_core_its_control_json_and_settle_time(tmp_path) -> None
         "/opt/rby1/core/app/sim/control/m_1.3.json")
 
 
+def test_core_gets_an_absolute_path(tmp_path, monkeypatch) -> None:
+    # Core runs in its own directory: a path relative to the plant's would name another file there, or none.
+    monkeypatch.chdir(tmp_path)
+    _status({"RBY1_LINK_STATUS_FILE": str(tmp_path / "l")}, control=_control("my.json")).publish(LinkPhase.WAITING, 1, "")
+    assert read_status(tmp_path / "l").core_args[-1] == str(tmp_path / "my.json")
+
+
 @pytest.mark.parametrize("changes", [
     {"endpoints": {**ENDPOINTS, "link.state_port": 6005}}, {"endpoints": {**ENDPOINTS, "link.cmd_port": 6006}},
     {"endpoints": {**ENDPOINTS, "core.grpc_address": "10.0.0.1:50051"}}, {"state_host": "10.0.0.1"}])

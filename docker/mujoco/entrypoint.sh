@@ -11,6 +11,15 @@ set -u
 readonly PYTHON="${RBY1_PLANT_PYTHON:-/opt/rby1/sim/venv/bin/python}"
 readonly TINI="${RBY1_TINI:-/usr/bin/tini}"
 
+# Help starts no simulator, so nothing has to be supervised.
+for argument in "$@"; do
+    if [[ "${argument}" == -h || "${argument}" == --help ]]; then
+        exec "${PYTHON}" -m rby1_sim.mujoco "$@"
+    fi
+done
+
+# For this plant only, not for the whole image (rby1_sim.common.link_status).
+export RBY1_LINK_STATUS_FILE=/tmp/rby1-sim/link.json
 case "${RBY1_SIM_CORE:-internal}" in
     external)
         # tini: PID 1 that forwards TERM/INT to the plant and returns its exit code (DEC-08).

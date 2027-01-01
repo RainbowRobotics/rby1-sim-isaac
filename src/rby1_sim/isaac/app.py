@@ -237,6 +237,26 @@ def close_simulation_app(sim_app, exit_code: int) -> None:
         sim_app.close()
 
 
+@contextlib.contextmanager
+def _kit_closed_on_error(sim_app):
+    """Report an error of the start here and close Kit with its code (DEC-08), as the loop does for its own errors.
+
+    Left to Python, the error would reach SimulationApp's exit hook, which closes Kit with status 0: a start that
+    failed (no asset server, a gripper without the joints it names, a port in use) would look like a success.
+    """
+    try:
+        yield
+        return
+    except SimError as error:
+        print(f"[Simulation] ERROR: {error}", file=sys.stderr, flush=True)
+        code = error.exit_code
+    except Exception:  # noqa: BLE001 - DEC-08: 70 for everything unexpected
+        traceback.print_exc()
+        code = ExitCode.INTERNAL
+    close_simulation_app(sim_app, code)
+    raise SystemExit(int(code))
+
+
 class Simulation:
     """Owns the Isaac Sim ``World``, the link to the rby1 core and the optional gripper bridge."""
 
@@ -821,38 +841,39 @@ def _run(argv: list[str] | None = None) -> None:
     stop_request.install()
 
     robot_model = profile.robot.legacy_key
-    simulation = Simulation(
-        simulation_app,
-        use_udp=run.udp,
-        udp_state_send_ip=run.state_ip,
-        udp_state_send_port=profile.link.state_port,
-        udp_cmd_recv_port=profile.link.cmd_port,
-        gripper_enabled=profile.gripper.enabled,
-        use_sim_gripper=config.sim_gripper_enabled,
-        sim_gripper_cmd_port=profile.gripper.cmd_port,
-        sim_gripper_state_host=run.gripper_state_host,
-        sim_gripper_state_port=profile.gripper.state_port,
-        robot_model=robot_model,
-        gripper_name=profile.gripper.name,
-        headless=profile.engine.headless,
-        physics_device=profile.engine.physics_device,
-        render_hz=profile.engine.render_hz,
-        realtime=profile.engine.realtime,
-        timing_log=profile.debug.timing_log,
-        grpc_reset_settle_seconds=profile.core.reset_settle_s,
-        udp_inline_recv=profile.link.inline_recv,
-        core_grpc_address=profile.core.grpc_address,
-        core_allow_shared_host=profile.core.allow_shared_host,
-        plant_protocol=profile.link.plant_protocol,
-        core_restart_ok=profile.link.core_restart_ok,
-        control=control,
-        **({"gripper_dir": profile.gripper.dir} if profile.gripper.dir is not None else {}),
-        **({"physics_thread": physics_thread} if physics_thread is not None else {}),
-        **({"link_status": link_status} if link_status is not None else {}),
-        **host_plant_options(run),
-    )
-    simulation.initial_reset()
-    simulation.wait_for_background_compile(compile_gate)
+    with _kit_closed_on_error(simulation_app):
+        simulation = Simulation(
+            simulation_app,
+            use_udp=run.udp,
+            udp_state_send_ip=run.state_ip,
+            udp_state_send_port=profile.link.state_port,
+            udp_cmd_recv_port=profile.link.cmd_port,
+            gripper_enabled=profile.gripper.enabled,
+            use_sim_gripper=config.sim_gripper_enabled,
+            sim_gripper_cmd_port=profile.gripper.cmd_port,
+            sim_gripper_state_host=run.gripper_state_host,
+            sim_gripper_state_port=profile.gripper.state_port,
+            robot_model=robot_model,
+            gripper_name=profile.gripper.name,
+            headless=profile.engine.headless,
+            physics_device=profile.engine.physics_device,
+            render_hz=profile.engine.render_hz,
+            realtime=profile.engine.realtime,
+            timing_log=profile.debug.timing_log,
+            grpc_reset_settle_seconds=profile.core.reset_settle_s,
+            udp_inline_recv=profile.link.inline_recv,
+            core_grpc_address=profile.core.grpc_address,
+            core_allow_shared_host=profile.core.allow_shared_host,
+            plant_protocol=profile.link.plant_protocol,
+            core_restart_ok=profile.link.core_restart_ok,
+            control=control,
+            **({"gripper_dir": profile.gripper.dir} if profile.gripper.dir is not None else {}),
+            **({"physics_thread": physics_thread} if physics_thread is not None else {}),
+            **({"link_status": link_status} if link_status is not None else {}),
+            **host_plant_options(run),
+        )
+        simulation.initial_reset()
+        simulation.wait_for_background_compile(compile_gate)
 
     gripper = profile.gripper
     mode = (f"model={robot_model}, UDP(-> {run.state_ip}:{profile.link.state_port}, "

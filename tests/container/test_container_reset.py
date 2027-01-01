@@ -3,6 +3,7 @@
 """``rby1-reset`` inside an engine image (DEC-93) [오프]."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -25,20 +26,41 @@ def _environ(status: LinkStatusFile) -> dict[str, str]:
     return {"RBY1_LINK_STATUS_FILE": str(status.path), "ROBOT_MODEL_NAME": "M", "ROBOT_MODEL_VERSION": "1.3"}
 
 
-def _plant_takes_the_marker(status: LinkStatusFile, marker: Path, steps: list):
+def _plant_acts(steps: list):
     """A ``sleep`` during which the plant acts: each call runs the next step."""
     def sleep(_seconds: float) -> None:
         if steps:
-            assert marker.exists() or len(steps) < 2
             steps.pop(0)()
     return sleep
 
 
 def test_the_reset_waits_for_the_new_link_not_only_for_the_new_epoch(plant) -> None:
     status, marker = plant
-    steps = [lambda: status.publish(LinkPhase.WAITING, 2, ""), lambda: status.publish(LinkPhase.LINKED, 2, "9.9")]
-    before, after = reset.request_reset(status.path, 10.0, sleep=_plant_takes_the_marker(status, marker, steps))
+    steps = [marker.unlink, lambda: status.publish(LinkPhase.WAITING, 2, ""),
+             lambda: status.publish(LinkPhase.LINKED, 2, "9.9")]
+    before, after = reset.request_reset(status.path, 10.0, sleep=_plant_acts(steps))
     assert (before.epoch, after.epoch, after.phase) == (1, 2, LinkPhase.LINKED) and not steps
+
+
+def test_the_end_of_an_earlier_reset_is_not_taken_for_this_one(plant) -> None:
+    # A reset from elsewhere runs: the plant takes our marker only after it, and our reset ends with epoch 3.
+    status, marker = plant
+    steps = [lambda: status.publish(LinkPhase.LINKED, 2, "9.9"), lambda: None, marker.unlink,
+             lambda: status.publish(LinkPhase.WAITING, 3, ""), lambda: status.publish(LinkPhase.LINKED, 3, "9.9")]
+    _, after = reset.request_reset(status.path, 10.0, sleep=_plant_acts(steps))
+    assert after.epoch == 3 and not steps
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="flock: the images run Linux")
+def test_a_second_reset_waits_for_the_first(tmp_path, capsys) -> None:
+    lock = tmp_path / "reset.lock"
+    first = reset.only_one(lock, 1.0)
+    first.__enter__()
+    with reset.only_one(lock, 10.0, sleep=lambda _s: first.__exit__(None, None, None)):
+        assert "another reset is running" in capsys.readouterr().out
+    with reset.only_one(lock, 1.0), pytest.raises(PeerLostError, match="still runs"), \
+            reset.only_one(lock, 0.0, sleep=lambda _s: None):
+        pass
 
 
 @pytest.mark.parametrize("phase", [None, LinkPhase.WAITING, LinkPhase.CLOSED])
@@ -67,7 +89,8 @@ def test_a_window_gets_the_play_hint(tmp_path, capsys) -> None:
     status = LinkStatusFile(tmp_path / "l.json", LinkStatus(LinkPhase.WAITING, reset_marker=str(tmp_path / "r"),
                                                             headless=False))
     status.publish(LinkPhase.LINKED, 1, "")
-    reset.request_reset(status.path, 5.0, sleep=lambda _s: status.publish(LinkPhase.LINKED, 2, ""))
+    steps = [(tmp_path / "r").unlink, lambda: status.publish(LinkPhase.LINKED, 2, "")]
+    reset.request_reset(status.path, 5.0, sleep=_plant_acts(steps))
     assert "press Play" in capsys.readouterr().out
 
 
@@ -89,7 +112,7 @@ def test_the_power_step_decides_the_exit_code(plant, monkeypatch, capsys, power,
     assert text in printed.out + printed.err and calls == [("m", "1.3", True)]
 
 
-def test_outside_a_simulator_it_exits_3() -> None:
+def test_without_a_simulator_it_exits_3(tmp_path) -> None:
     with pytest.raises(SystemExit) as stopped:
-        reset.main([], {})
+        reset.main([], {"RBY1_LINK_STATUS_FILE": str(tmp_path / "none" / "link.json")})
     assert stopped.value.code == 3

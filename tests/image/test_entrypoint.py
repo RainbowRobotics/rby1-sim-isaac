@@ -207,6 +207,9 @@ def test_without_the_consent_nothing_starts(isaac: dict[str, str], value: str | 
 def test_what_starts_no_simulator_needs_no_consent(isaac: dict[str, str], args: tuple[str, ...]) -> None:
     env = {key: text for key, text in alone(isaac).items() if key != "ACCEPT_EULA"}
     assert run(env, *args).returncode == 0
+    # With what a whole simulator adds, so that --print-config shows the settings it would run with.
+    assert arguments(isaac) == ["-m", "rby1_sim.isaac", "--udp", "--headless", *args]
+    run({**env, "RBY1_SIM_CORE": "external"}, *args)
     assert arguments(isaac) == ["-m", "rby1_sim.isaac", *args]
 
 
@@ -234,6 +237,10 @@ def test_the_mujoco_entry_point(tmp_path: Path, core: str | None, expected: list
     result = subprocess.run([str(MUJOCO_ENTRYPOINT), "--gripper"], env=env, capture_output=True, text=True, timeout=30)
     assert result.returncode == 4
     assert result.stdout.splitlines() == [part.format(python=tmp_path / "python") for part in expected]
+    # Help starts no simulator: the plant answers itself, with its own exit code.
+    for flag in ("-h", "--help"):
+        result = subprocess.run([str(MUJOCO_ENTRYPOINT), flag], env=env, capture_output=True, text=True, timeout=30)
+        assert result.stdout.splitlines() == ["python", "-m", "rby1_sim.mujoco", flag]
     refused = subprocess.run([str(MUJOCO_ENTRYPOINT)], env={**env, "RBY1_SIM_CORE": "x"}, capture_output=True, timeout=30)
     assert refused.returncode == 3
 
@@ -253,3 +260,24 @@ def test_the_health_check_needs_the_link_and_the_sdk_port(tmp_path: Path, phase:
                                                                 "RBY1_LINK_STATUS_FILE": str(path)},
                                     capture_output=True, timeout=30)
             assert (result.returncode == 0) == (listening and phase == "linked")
+
+
+def test_only_the_plant_an_entry_point_starts_writes_the_link_status(isaac: dict[str, str], tmp_path: Path) -> None:
+    """A plant started by hand in a running container would overwrite the state its supervisor and health check read."""
+    from rby1_sim.common.link_status import IMAGE_STATUS_FILE
+
+    for dockerfile in ("isaac.Dockerfile", "mujoco.Dockerfile"):
+        assert "RBY1_LINK_STATUS_FILE" not in (REPO / "docker" / dockerfile).read_text()
+    setting = f"RBY1_LINK_STATUS_FILE={IMAGE_STATUS_FILE}"
+    probe = Path(isaac["ISAAC_PATH"]) / "kit/python/bin/python3"
+    probe.write_text('#!/bin/bash\nenv >"${FAKE_ARGS_FILE}"\n')
+    for env in (isaac, alone(isaac)):
+        run(env)
+        assert setting in arguments(isaac)
+    (tmp_path / "python").write_text("#!/bin/bash\nenv\n")
+    (tmp_path / "python").chmod(0o755)
+    result = subprocess.run([str(MUJOCO_ENTRYPOINT)], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                                                           "RBY1_PLANT_PYTHON": str(tmp_path / "python")},
+                            capture_output=True, text=True, timeout=30)
+    assert setting in result.stdout.splitlines()
+    assert str(IMAGE_STATUS_FILE) in HEALTHCHECK.read_text()

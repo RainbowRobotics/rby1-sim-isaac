@@ -133,6 +133,8 @@ Behaviour changes (DEC-64):
   `[rby1-sim] ready: ...`, and ends with one exit code when either of the two ends. A client needs rby1-sdk only.
   `docker exec CONTAINER rby1-reset` resets the robot and the world. [docs/docker.md](docs/docker.md) has the commands.
   `rby1-sim run` works as before: it passes `RBY1_SIM_CORE=external`, and an image started that way runs the plant alone.
+  A `dev` checkout from before this change cannot start such an image (exit 3, `Address already in use`): update it.
+- An Isaac Sim start that fails ends with the code of its error; Kit's exit hook used to turn it into 0.
 - The engine images have a `HEALTHCHECK` that succeeds when a client can use the simulator. The Isaac Sim image
   inherited one that could never succeed.
 - The Isaac Sim image exits 3 without `-e ACCEPT_EULA=Y` (DEC-94), and its output is no longer held back for minutes.

@@ -33,6 +33,16 @@ if [[ -e "${LEGACY_APP_DIR}" ]]; then
     exit "${EXIT_MISMATCH}"
 fi
 
+# What a whole simulator adds to the plant's own defaults. First, so that the same flag from the user (or its opposite)
+# comes later and wins. Not for the plant alone, whose caller says everything itself.
+defaults=()
+if [[ "${RBY1_SIM_CORE:-internal}" == internal && "${1:-}" != renderer ]]; then
+    defaults+=(--udp)
+    if [[ -z "${DISPLAY:-}" ]]; then
+        defaults+=(--headless)
+    fi
+fi
+
 # Help and --print-config start no Isaac Sim. With --kit-args, whose value may look like any flag, nothing is assumed.
 only_prints=0
 for argument in "$@"; do
@@ -42,11 +52,11 @@ for argument in "$@"; do
     esac
 done
 if ((only_prints)); then
-    exec "${PLANT}" "$@"
+    exec "${PLANT}" ${defaults[@]+"${defaults[@]}"} "$@"
 fi
 
-# DEC-94: the value the user types on the docker command line is the consent. Nothing in this repository sets it for
-# them, apart from rby1-sim run, which has asked before.
+# DEC-94: the value on the docker command line is the consent, so the image never sets it. rby1-sim run passes it on once
+# it has the user's own.
 if [[ "${ACCEPT_EULA:-}" != Y ]]; then
     {
         echo "[entrypoint] ERROR: Isaac Sim starts only after you accept the NVIDIA Isaac Sim Additional Software and"
@@ -59,6 +69,8 @@ fi
 if [[ "${1:-}" == renderer ]]; then
     exec "${PLANT}" "$@"
 fi
+# For this plant only, not for the whole image (rby1_sim.common.link_status).
+export RBY1_LINK_STATUS_FILE=/tmp/rby1-sim/link.json
 case "${RBY1_SIM_CORE:-internal}" in
     external)
         exec "${PLANT}" "$@"
@@ -70,9 +82,4 @@ case "${RBY1_SIM_CORE:-internal}" in
         ;;
 esac
 
-# First, so that the same flag from the user (or its opposite) comes later and wins.
-defaults=(--udp)
-if [[ -z "${DISPLAY:-}" ]]; then
-    defaults+=(--headless)
-fi
 exec "${PYTHON}" -m rby1_sim.container.supervisor -- "${PLANT}" "${defaults[@]}" "$@"

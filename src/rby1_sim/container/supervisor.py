@@ -44,6 +44,8 @@ READY_PROBE_INTERVAL_S = 0.5
 # Isaac Sim needs up to 15 s to close. Together the two limits stay below the documented `docker run --stop-timeout 30`.
 PLANT_STOP_GRACE_S = 20.0
 CORE_STOP_GRACE_S = 5.0
+# A plant whose Core is gone waits for it and may not look at the first signal; the second one ends it at once.
+SECOND_SIGNAL_S = 2.0
 # Core links within a second; later than this, something is wrong that only its own lines can explain.
 LINK_HINT_S = 60.0
 STOP_SIGNALS = tuple(getattr(signal, name) for name in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, name))
@@ -86,7 +88,7 @@ class Supervisor:
     environ: Mapping[str, str] = field(default_factory=lambda: dict(os.environ))
 
     def __post_init__(self) -> None:
-        self._signal: int | None = None
+        self._signals: list[int] = []  # received and not acted on yet
         self._plant: _Child | None = None
         self._core: _Child | None = None
         self._ready = False
@@ -116,8 +118,7 @@ class Supervisor:
             self._kill_rest()
 
     def _on_signal(self, signum: int, _frame) -> None:
-        if self._signal is None:
-            self._signal = signum
+        self._signals.append(signum)
 
     def _advance(self, status: LinkStatus | None) -> None:
         now = time.monotonic()
@@ -164,48 +165,67 @@ class Supervisor:
         """
         plant, core = self._plant, self._core
         assert plant is not None
-        if self._signal is not None:
-            _say(f"{signal.Signals(self._signal).name}: stopping the simulator")
-            # A closed terminal (HUP) is a stop like any other; the plant knows only the other two.
-            plant.signal(signal.SIGINT if self._signal == signal.SIGINT else signal.SIGTERM)
+        if self._signals:
+            asked = self._signals.pop(0)
+            _say(f"{signal.Signals(asked).name}: stopping the simulator")
+            plant.signal(_plant_signal(asked))
             self._stop_both()
-            return session_end.stopped_by(self._signal)
+            return session_end.stopped_by(asked)
         if not plant.running or (status is not None and status.phase is LinkPhase.CLOSED):
             self._stop_both()
-            # No status at all: the plant never meant to run a simulation (--help, --print-config, a bad flag).
-            served = status is None or status.ever_linked
+            # Without a link nobody could use it, whatever it says: 0 then counts as a failure. (--help and
+            # --print-config do not come through here, see the entry points.)
+            served = status is not None and status.ever_linked
             code = session_end.plant_ended(plant.returncode or 0, served=served)
-            if status is not None:
-                _say(f"the simulator ended with {code}")
+            _say(f"the simulator ended with {code}")
             return code
         if core is not None and not core.running:
             code = session_end.core_ended(core.returncode or 0)
             _say(f"rby1 core ended with {session_end.shell_code(core.returncode or 0)}; stopping the simulator")
             plant.signal(signal.SIGTERM)
-            self._stop_both()
+            self._stop_both(second_signal=signal.SIGTERM)
             return code
         return None
 
-    def _stop_both(self) -> None:
+    def _stop_both(self, second_signal: int | None = None) -> None:
         """Wait for the plant, which is ending or was asked to, then end Core. The plant goes first: it closes the
-        link, while a plant without its Core would only wait. INT is Core's own way to end with its log written."""
+        link, while a plant without its Core would only wait. INT is Core's own way to end with its log written.
+
+        ``second_signal`` goes to a plant that has not begun to close after SECOND_SIGNAL_S.
+        """
         plant, core = self._plant, self._core
         plant_deadline = time.monotonic() + self.plant_grace_s
+        if second_signal is not None:
+            self._wait(plant, time.monotonic() + SECOND_SIGNAL_S, until_closed=True)
+            if not self._plant_closing():
+                plant.signal(second_signal)
         self._wait_or_kill(plant, plant_deadline, until_closed=core is not None)
         if core is not None:
             core.signal(signal.SIGINT)
             self._wait_or_kill(core, time.monotonic() + self.core_grace_s)
         self._wait_or_kill(plant, plant_deadline)
 
-    def _wait_or_kill(self, child: _Child, deadline: float, *, until_closed: bool = False) -> None:
-        while child.running and time.monotonic() < deadline:
-            if until_closed:
-                status = read_status(self.status_file)
-                if status is not None and status.phase is LinkPhase.CLOSED:
-                    return  # the link is closed: Core can go while the plant takes its time
+    def _plant_closing(self) -> bool:
+        status = read_status(self.status_file)
+        return status is not None and status.phase is LinkPhase.CLOSED
+
+    def _wait(self, child: _Child, deadline: float, *, until_closed: bool = False) -> bool:
+        """Until ``child`` has ended, or with ``until_closed`` until the plant has closed the link (Core can go then,
+        while the plant takes its time); False at the deadline."""
+        while child.running:
+            if until_closed and self._plant_closing():
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            # An impatient Ctrl-C or docker stop while the end is under way: the plant ends at once on a second one.
+            while self._signals:
+                self._plant.signal(_plant_signal(self._signals.pop(0)))
             time.sleep(POLL_S / 2)
             self._reap()
-        if child.running:
+        return True
+
+    def _wait_or_kill(self, child: _Child, deadline: float, *, until_closed: bool = False) -> None:
+        if not self._wait(child, deadline, until_closed=until_closed):
             _say(f"{child.name} did not end in time: killing it")
             child.signal(signal.SIGKILL)
             while child.running:
@@ -230,6 +250,11 @@ class Supervisor:
         for child in (self._plant, self._core):
             if child is not None:
                 child.signal(signal.SIGKILL)
+
+
+def _plant_signal(signum: int) -> int:
+    """A closed terminal (HUP) is a stop like any other; the plants know only the other two."""
+    return signal.SIGINT if signum == signal.SIGINT else signal.SIGTERM
 
 
 def _say(text: str) -> None:

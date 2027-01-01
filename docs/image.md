@@ -277,11 +277,13 @@ legacy link.
 
 ## Legacy invocations
 
-An older checkout or tool that starts this image the old way exits 4 with a message that names what to use:
+An older checkout or tool cannot start this image the old way. Where the image can tell, it exits 4 with a message that
+names what to use:
 
 | Invocation | Why it cannot work |
 |---|---|
 | `src/` mounted at `/opt/rby1-sim-isaac/app` (`docker/run.sh` of a checkout from before P3.13) | the image runs its own `rby1_sim`, and the mounted sources would be silently ignored |
+| `rby1-sim run` of a `dev` checkout from before DEC-93 (2027-01) | it starts Core itself and does not tell the image, which then starts one too: the session ends with exit 3, `Address already in use`. Update the checkout |
 | `--entrypoint /opt/rby1-sim-isaac/entrypoint.sh` | the entry point of the old images, which ran the mounted `src/simulation.py` |
 
 Use `rby1-sim` of the image's release, or keep the old checkout and start an image of its release (see its README,

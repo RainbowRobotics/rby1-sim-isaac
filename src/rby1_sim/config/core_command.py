@@ -9,6 +9,7 @@ and the pip path (rby1_sim.isaac_pip.plan).
 from __future__ import annotations
 
 import math
+import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -99,7 +100,8 @@ def link_status_file(environ: Mapping[str, str], *, control: EffectiveControl, w
         require_container_endpoints(endpoints, state_host)
     if STATUS_FILE_VARIABLE not in environ:
         return None
-    _, document = control.core_arguments(work_dir)
+    # Absolute: Core runs in its own directory, where a path relative to the plant's would name another file.
+    document = os.path.abspath(control.core_arguments(work_dir)[1])
     return status_file_from_environ(environ, LinkStatus(
         LinkPhase.WAITING, core_args=tuple(core_arguments(reset_settle_s=reset_settle_s, control_json=document)),
         reset_marker=str(reset_marker), headless=headless))

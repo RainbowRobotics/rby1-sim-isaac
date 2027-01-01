@@ -20,7 +20,7 @@ package layout, reset), which still hold where this page says nothing else.
 > **No published image works with this version yet.** The `0.12.0`, `0.11.0` and `0.10.7` images hold no simulator,
 > so `rby1-sim` and the scripts of this checkout refuse them with exit 4. Use them with their own repository tag
 > ([Going back](#going-back)), or build an engine image from an rby1 core image that has plant protocol v1
-> ([image.md](image.md)).
+> ([image.md](image.md)); no such core image is published yet.
 
 ## Checklist
 
@@ -28,7 +28,7 @@ package layout, reset), which still hold where this page says nothing else.
 |---|---|
 | use a published image | Stay on its repository tag for now: `git checkout v0.12.0-isaac6.2.0`. |
 | start the simulator from a script of your own | Replace `docker/run_sdk.sh` by `rby1-sim run`. The script prints the command it runs. |
-| start it in CI or on a server without a window | `docker run` of an engine image does it without this repository ([docker.md](docker.md)). |
+| start it in CI or on a server without a window | With the next release, `docker run` of an engine image does it without this repository ([docker.md](docker.md)). |
 | connect from another machine | The SDK port is on `127.0.0.1` only. Forward it: `ssh -L 50051:127.0.0.1:50051 SIMULATOR_HOST`. On a network you trust, `--sdk-host ADDRESS` opens it instead; it has no authentication ([cli.md](cli.md#a-client-on-another-pc)). |
 | start `app_main isaac` yourself next to `docker/run.sh --udp` | Do not: a session starts the rby1 core of its image. To run another one, build an engine image from it. |
 | edit `src/` or `assets/` and restart | Rebuild the image (`python -m rby1_sim.image build`); a session does not see the checkout. |

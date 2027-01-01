@@ -20,6 +20,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -40,6 +41,9 @@ for d in /proc/[0-9]*; do
 done
 echo "$n"
 '''
+
+
+REFUSAL_TIMEOUT_S = 120.0
 
 
 def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -82,9 +86,16 @@ class Smoke:
 
     def refused(self, name: str, code: int, text: str, *args: str, eula: bool = True) -> None:
         """A start that must end by itself, quickly, with ``code`` and a line that holds ``text``."""
-        result = docker("run", "--rm", *self.run_args(eula=eula), self.image, *args, check=False)
-        output = result.stdout + result.stderr
-        self.check(name, result.returncode == code and text in output, f"exit {result.returncode}")
+        self._count += 1
+        container = f"rby1-docker-smoke-{os.getpid()}-{self._count}"
+        command = ["docker", "run", "--rm", "--name", container, *self.run_args(eula=eula), self.image, *args]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=REFUSAL_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            docker("stop", container, check=False)
+            self.check(name, False, f"still running after {REFUSAL_TIMEOUT_S:g} s")
+            return
+        self.check(name, result.returncode == code and text in result.stdout + result.stderr, f"exit {result.returncode}")
 
     @contextlib.contextmanager
     def container(self, label: str, *plant_args: str) -> Iterator[Container]:
@@ -102,13 +113,24 @@ class Container:
         self.port = free_port()
         self.log = smoke.logs / f"{label}.log"
         self.started = time.monotonic()
-        docker("run", "-d", "--rm", "--name", name, "-p", f"127.0.0.1:{self.port}:50051", *smoke.run_args(eula=smoke.eula),
-               smoke.image, *plant_args)
+        self.gripper_port = free_port()
+        docker("run", "-d", "--rm", "--name", name, "-p", f"127.0.0.1:{self.port}:50051", "-p",
+               f"127.0.0.1:{self.gripper_port}:5007/udp", *smoke.run_args(eula=smoke.eula), smoke.image, *plant_args)
         # Attached for the container's life: it is removed when it ends, its output and exit code with it.
         self._log_stream = self.log.open("w")
         self._follow = subprocess.Popen(["docker", "logs", "--follow", name], stdout=self._log_stream,
                                         stderr=subprocess.STDOUT)
-        self._waiter = subprocess.Popen(["docker", "wait", name], stdout=subprocess.PIPE, text=True)
+        self._waiter = self._wait()
+
+    def _wait(self) -> subprocess.Popen:
+        return subprocess.Popen(["docker", "wait", self.name], stdout=subprocess.PIPE, text=True)
+
+    def restart(self) -> None:
+        """``docker restart``; ``docker wait`` returns for the stop in it, so the new life needs another one."""
+        self.started = time.monotonic()
+        docker("restart", self.name)
+        self._waiter.wait(timeout=60)
+        self._waiter = self._wait()
 
     def text(self) -> str:
         return self.log.read_text(errors="replace")
@@ -154,6 +176,24 @@ class Container:
                 self._waiter.wait(timeout=60)
         self._follow.wait(timeout=30)
         self._log_stream.close()
+
+    def gripper_answers(self, timeout: float = 10.0) -> bool:
+        """Both fingers follow a command sent to the published gripper port: torque on, and the state says so."""
+        from rby1_sim.devices.sim_dynamixel_bus import SimDynamixelBus
+
+        bus = SimDynamixelBus("sim", cmd_port=self.gripper_port)
+        bus.open_port()
+        try:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                bus.group_sync_write_torque_enable([(0, 1), (1, 1)])
+                time.sleep(0.2)
+                states = bus.get_motor_states([0, 1]) or []
+                if len(states) == 2 and all(state.torque_enable for _, state in states):
+                    return True
+            return False
+        finally:
+            bus.close_port()
 
     # --- the client ---------------------------------------------------------------------------------------------------
 
@@ -223,8 +263,7 @@ def restart(smoke: Smoke) -> None:
         if container.until_healthy() is None:
             smoke.check("healthy before the restart", False)
             return
-        container.started = time.monotonic()
-        docker("restart", container.name)
+        container.restart()
         healthy = container.until_healthy()
         if smoke.check("docker restart gets healthy again", healthy is not None, healthy and f"after {healthy:.1f} s"):
             moved(smoke, "an SDK client moves a joint after the restart", container)
@@ -250,7 +289,7 @@ def options(smoke: Smoke) -> None:
         text = container.text()
         smoke.check("--control-override reaches the simulator and Core alike",
                     ready is not None and "protection off" in text and "control JSON differs" not in text)
-        smoke.check("--gripper", "gripper" in text.lower() and container.exit_code(0.1) is None)
+        smoke.check("--gripper answers SimDynamixelBus", container.gripper_answers())
         if extra:
             factors = [float(value) for value in re.findall(r"rtf=([\d.]+)", text)]
             smoke.check("--no-realtime runs faster than real time", bool(factors) and max(factors) > 1.2,
@@ -283,12 +322,15 @@ def main(argv: list[str] | None = None) -> int:
                                                "compiled GPU code; default: none, every start compiles")
     parser.add_argument("--case", action="append", choices=tuple(CASES), help="only these cases; default: all")
     parser.add_argument("--ready-timeout", type=float, default=1500.0, metavar="SECONDS")
-    parser.add_argument("--logs", type=Path, default=Path("docker_run_smoke"), help="directory for the containers' logs")
+    parser.add_argument("--logs", type=Path, help="directory for the containers' logs (default: a new temporary one)")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     if args.engine == "isaac" and not args.accept_nvidia_eula:
         parser.error("--engine isaac needs --accept-nvidia-eula")
+    if args.logs is None:
+        args.logs = Path(tempfile.mkdtemp(prefix="rby1-docker-smoke-"))
     args.logs.mkdir(parents=True, exist_ok=True)
+    print(f"logs: {args.logs}", flush=True)
     smoke = Smoke(args.image, args.engine, args.model, args.accept_nvidia_eula, args.cache_prefix, args.logs,
                   args.ready_timeout)
     for name in args.case or CASES:

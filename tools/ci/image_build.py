@@ -458,6 +458,7 @@ def mujoco_smoke_argv(image: str, platform: str, context: Path, stub_core: bool,
 
 # The image's own entry point (DEC-93): docker run options, arguments and the exit code. A whole simulator needs a real
 # Core, which CI has only once release.toml pins one (tools/acceptance/docker_run_smoke.py runs it).
+ENTRYPOINT_TIMEOUT_S = 120.0
 ENTRYPOINT_CHECKS: tuple[tuple[tuple[str, ...], tuple[str, ...], int], ...] = (
     ((), ("--help",), 0),
     ((), ("--no-such-flag",), 2),
@@ -473,9 +474,12 @@ def entrypoint_problems(image: str, platform: str, stub_core: bool, docker: str 
         if stub_core and "--state-port" in arguments:
             continue  # the plant reads Core's files before it looks at its ports
         argv = [docker, "run", "--rm", "--network", "none", "--platform", platform, *options, image, *arguments]
-        code = _run(argv, quiet=True).returncode
+        try:
+            ended = f"exited {(code := _run(argv, quiet=True, timeout=ENTRYPOINT_TIMEOUT_S).returncode)}"
+        except subprocess.TimeoutExpired:  # it started a simulator; the runner goes away with it
+            code, ended = None, f"still ran after {ENTRYPOINT_TIMEOUT_S:g} s"
         if code != expected:
-            problems.append(f"docker run {' '.join([*options, 'IMAGE', *arguments])} exited {code}, not {expected}")
+            problems.append(f"docker run {' '.join([*options, 'IMAGE', *arguments])} {ended}, not {expected}")
     return problems
 
 
@@ -533,11 +537,11 @@ def pinned_models(root: Path) -> list[str]:
 
 # ---------------------------------------------------------------------------------------------------------- helpers
 
-def _run(argv: Sequence[str], quiet: bool = False) -> subprocess.CompletedProcess:
+def _run(argv: Sequence[str], quiet: bool = False, timeout: float | None = None) -> subprocess.CompletedProcess:
     if not quiet:
         print("[image-ci] " + " ".join(argv), file=sys.stderr, flush=True)
     try:
-        return subprocess.run(list(argv), text=True, check=False,
+        return subprocess.run(list(argv), text=True, check=False, timeout=timeout,
                               **({"capture_output": True} if quiet else {}))
     except FileNotFoundError:
         raise ConfigError(f"'{argv[0]}' not found on PATH; install Docker and try again") from None

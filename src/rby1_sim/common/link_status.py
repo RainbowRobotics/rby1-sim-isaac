@@ -6,8 +6,9 @@ The plant writes it; the image's supervisor (when to start Core, whether the sim
 (docker/common/healthcheck.sh) and ``rby1-reset`` read it. Internal to one image, whose writer and readers always
 match: not a contract, and free to change.
 
-Written only where the environment names the file, which the engine images do; a plant on a host writes none. It
-changes when a link begins, stands or is closed, where physics holds anyway, never in the 2 ms loop.
+Written only by a plant whose environment names the file. The entry points of the engine images set that for the plant
+they start and not for the whole image: a second plant somebody starts with ``docker exec`` must not overwrite the
+state of the first, and a plant on a host writes none. It changes when a link begins, stands or is closed, where physics holds anyway, never in the 2 ms loop.
 """
 from __future__ import annotations
 
@@ -23,6 +24,8 @@ from pathlib import Path
 from rby1_sim.common.errors import ConfigError
 
 STATUS_FILE_VARIABLE = "RBY1_LINK_STATUS_FILE"
+# Where the entry points put it and everybody else looks (docker/*/entrypoint.sh, docker/common/healthcheck.sh).
+IMAGE_STATUS_FILE = Path("/tmp/rby1-sim/link.json")
 # Set by the supervisor for the plant it starts: it starts Core on this file alone, so a plant that cannot write it
 # ends instead of waiting for a Core that never comes.
 REQUIRED_VARIABLE = "RBY1_LINK_STATUS_REQUIRED"

@@ -27,7 +27,7 @@ Sim 6.2.0, see [Supported images](#supported-images)).
 * [Docker](https://docs.docker.com/engine/install/)
 * for Isaac Sim: Linux with an NVIDIA GPU, its driver and
   [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-* for the `rby1-sim` command and the examples: Python 3.10 or newer (Ubuntu 22.04 or newer has it)
+* Python 3.10 or newer for rby1-sdk, the examples and the `rby1-sim` command (Ubuntu 22.04 or newer has it)
 
 ### Minimal install check (Isaac Sim)
 
@@ -59,8 +59,9 @@ git checkout v0.12.0-isaac6.2.0
 
 ### With this checkout
 
-No engine image for this version is published yet: build one from an rby1 core image that has plant protocol v1
-([docs/image.md](docs/image.md)). There are two ways to start it.
+No image for this version is published yet. An engine image is built from an rby1 core image that has plant protocol v1
+([docs/image.md](docs/image.md)), and that one is not published either: without access to it, use a published image
+([above](#with-a-published-image)) until the next release. There are two ways to start an engine image.
 
 **`docker run`**, for SDK programs, servers and CI. The image is a whole simulator, and a client needs rby1-sdk only:
 
@@ -179,7 +180,7 @@ step for each command of rby1 core, over plant protocol v1.
   reset until you press Play. A reset reaches only the session's own rby1 core ([docs/cli.md](docs/cli.md#reset)).
 
 An engine image started with plain `docker run` starts rby1 core itself and follows the same rules; the container ends
-with the side that ended ([docs/docker.md](docs/docker.md#how-it-ends)). A plant that is started alone
+with the side that ended ([docs/docker.md](docs/docker.md#how-an-engine-image-ends)). A plant that is started alone
 (`src/simulation.py --udp`, or an image with `-e RBY1_SIM_CORE=external`) needs an rby1 core that you start. It waits for
 one without a limit, also after it lost one (`--no-core-restart-ok` exits 5 then).
 

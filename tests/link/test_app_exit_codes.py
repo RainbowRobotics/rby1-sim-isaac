@@ -112,6 +112,25 @@ _SCRIPT = textwrap.dedent(
     sim = simulation(core_lost, stopping)
     code, _, _ = run(sim)
     assert code is None and stopping.closed_with == 0
+
+    # An error before the loop closes Kit with its code too: SimulationApp's exit hook would end with 0.
+    def fails_to_start(error, sim_app):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            try:
+                with app._kit_closed_on_error(sim_app):
+                    raise error
+            except SystemExit as stop:
+                return stop.code, err.getvalue()
+
+    for error, expected, text in ((PeerLostError("gone"), 5, "[Simulation] ERROR: gone"),
+                                  (RuntimeError("no assets"), 70, "RuntimeError: no assets")):
+        sim_app = App62()
+        code, err = fails_to_start(error, sim_app)
+        assert code == expected and sim_app.closed_with == expected and text in err, (code, sim_app.closed_with, err)
+    started = App62()
+    with app._kit_closed_on_error(started):
+        pass
+    assert started.closed_with is None
     print("ok")
     """
 )

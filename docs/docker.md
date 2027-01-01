@@ -4,38 +4,37 @@ An engine image is a whole simulator: one `docker run` starts the plant (MuJoCo 
 and a client needs rby1-sdk and nothing else of this repository. Decisions: [DEC-93 and
 DEC-94](decisions.md#engines-images-and-platforms).
 
-**Not published yet.** No engine image of this version is on Docker Hub. Until one is, `IMAGE` below is an image you
-built yourself ([image.md](image.md)). The published `0.12.0` images do not work this way; the
-[README](../README.md#with-a-published-image) says how to start them.
+**Not published yet.** None of these images is on Docker Hub in this version, and building the engine images takes a Core
+image of this version, which only Rainbow Robotics can build today ([image.md](image.md)). Everybody else: use the
+published `0.12.0` images as the [README](../README.md#with-a-published-image) says, and come back for the next release.
+`IMAGE` below stands for the tag you have.
 
 ## Which image
 
 | Image | Use it for | Needs |
 |---|---|---|
-| Core image, `rby1-sim` | first try, SDK development, CI: the robot alone, in the MuJoCo built into rby1 core | Docker |
+| Core image, `rby1-sim` | first try, SDK development, CI: the robot alone, in the MuJoCo built into rby1 core ([below](#the-core-image)) | Docker |
 | MuJoCo engine image, `rby1-sim-mujoco` | the gripper bridge, faster than real time, the plant of this repository | Docker |
 | Isaac Sim engine image, `rby1-sim-isaac` | Isaac Sim's physics, rendering and assets | Docker, an NVIDIA GPU, its driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) |
 
-Each image holds one robot: Model A v1.2, M v1.2 or M v1.3, named in its tag.
+Each image holds one robot: Model A v1.2, M v1.2 or M v1.3, named in its tag. The client, rby1-sdk, needs Python 3.10 or
+newer; its Linux packages need Ubuntu 22.04 or newer.
 
 Use [`rby1-sim run`](cli.md) instead when you want an Isaac Sim window, several sessions that are kept apart and
 checked for you, or a restart of rby1 core alone.
 
-## Start
+## Start an engine image
 
 ```bash
 # MuJoCo
 docker run --rm --name rby1 -p 127.0.0.1:50051:50051 IMAGE
 
-# Isaac Sim, without a window. Read the NVIDIA license first: ACCEPT_EULA=Y is your acceptance of it (see below)
+# Isaac Sim, without a window. Running this line with ACCEPT_EULA=Y accepts the NVIDIA license: read it first (below)
 docker run --rm --name rby1 --gpus all --shm-size 2g --stop-timeout 30 -e ACCEPT_EULA=Y \
   -p 127.0.0.1:50051:50051 \
   -v rby1-isaac-cache-6.2.0-compute-cache:/isaac-sim/.nv/ComputeCache \
   -v rby1-isaac-cache-6.2.0-kit-cache:/isaac-sim/kit/cache \
   IMAGE
-
-# The Core image: the command follows the image name. Images before this version do not know --headless
-docker run --rm --name rby1 -p 127.0.0.1:50051:50051 IMAGE ./app_main sim --headless
 ```
 
 The simulator can be used when it prints
@@ -47,6 +46,7 @@ The simulator can be used when it prints
 Then, in another terminal:
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install rby1-sdk
 python3 -c "
 import rby1_sdk
@@ -56,19 +56,20 @@ print(robot.connect(), robot.get_robot_info().robot_model_name)"
 
 The first start of Isaac Sim compiles GPU code for minutes ([README](../README.md#first-start-with-empty-caches)). The two
 named volumes keep the result; `rby1-sim run` uses the same ones. Use named volumes, not host directories: a new
-volume takes the owner the image expects (uid 1234).
+volume takes the owner the image expects (uid 1234). Isaac Sim also loads its ground plane from NVIDIA's asset server, so
+every start needs internet.
 
-## Use
+## Use an engine image
 
 | Task | Command |
 |---|---|
 | Reset the robot and the world | `docker exec rby1 rby1-reset`, then servo on and enable the control manager |
 | Stop | `docker stop rby1`, or Ctrl-C |
 | Restart the simulator and rby1 core | `docker restart rby1` |
-| In the background, for CI | add `-d`; wait until `docker inspect -f '{{.State.Health.Status}}' rby1` prints `healthy`, with a time limit of your own |
+| In the background, for CI | [below](#in-ci) |
 | A second simulator | another `--name` and another host port: `-p 127.0.0.1:50681:50051` |
 | Options of the simulator | after the image name: `--gripper`, `--control-override '{"protection":{"enabled":false}}'`, `--no-realtime` (MuJoCo); `IMAGE --help` lists them |
-| A host without internet | `docker save IMAGE \| gzip > image.tar.gz`, and there `docker load < image.tar.gz` |
+| A computer of yours without internet | MuJoCo and Core image: `docker save IMAGE \| gzip > image.tar.gz`, and there `docker load < image.tar.gz`. Not Isaac Sim (see above) |
 
 `rby1-reset` cancels a running command, powers the robot off, resets the world and powers the robot on again. It exits 0
 when no fault is left, 3 when there is no simulator to reset, and 5 when the simulator did not come back or a fault is
@@ -76,6 +77,20 @@ left.
 
 `healthy` means that a client can use the simulator: the plant is linked with rby1 core and the SDK port answers. It says
 nothing about the robot, so a control manager fault is healthy. Docker does not act on it.
+
+### In CI
+
+`-d` instead of `--rm` keeps the container when a start fails, with its log and its exit code:
+
+```bash
+docker run -d --name rby1 -p 127.0.0.1:50051:50051 IMAGE
+until [ "$(docker inspect -f '{{.State.Health.Status}}' rby1)" = healthy ]; do
+  [ "$(docker inspect -f '{{.State.Status}}' rby1)" = running ] || break      # it ended: see its exit code
+  sleep 1
+done                                                                          # put a time limit of your own around it
+# ... your tests ...
+docker stop rby1; docker logs rby1; docker inspect -f '{{.State.ExitCode}}' rby1; docker rm rby1
+```
 
 ### A client in another container
 
@@ -136,11 +151,25 @@ The SDK port has **no authentication**: whoever reaches it can move the robot.
 
 Isaac Sim starts only after you accept the
 [NVIDIA Isaac Sim Additional Software and Materials License](https://www.nvidia.com/en-us/agreements/enterprise-software/isaac-sim-additional-software-and-materials-license/).
-`-e ACCEPT_EULA=Y`, typed by you, is the acceptance; without it the container exits 3 and prints the link. No image, script or
-example file of this repository sets it for you. `rby1-sim run` asks in its own way and ignores the variable in your
-shell. NVIDIA's usage data collection stays off.
+`-e ACCEPT_EULA=Y` in the command you run is the acceptance; without it the container exits 3 and prints the link. The
+image does not set it. `rby1-sim run` asks in its own way and ignores the variable in your shell. NVIDIA's usage data
+collection stays off.
 
-## How it ends
+Whether the Isaac Sim image may be passed on to others is a separate question, which is open
+([license-review.md](license-review.md)). Nothing on this page says that it may.
+
+## The Core image
+
+```bash
+docker run --rm --name rby1 -p 127.0.0.1:50051:50051 IMAGE ./app_main sim --headless
+```
+
+It is rby1 core alone, without the additions of the engine images: no `ready` line (it can be used when it prints `Server
+listening on 0.0.0.0:50051`), no health state, no `rby1-reset` (`docker restart rby1` starts over), and it exits 0 when
+you stop it. Options follow `sim`; `IMAGE ./app_main --help` lists them. The images on Docker Hub up to 0.10.6 do not
+know `--headless` and need an X display.
+
+## How an engine image ends
 
 Nothing is restarted inside the container: when the plant or rby1 core ends, the other one is stopped and the container
 ends.
@@ -161,10 +190,18 @@ ends.
 gives it the time. Leave `--restart` off: Docker cannot tell a wrong setting from a lost peer and would start the same
 error again.
 
-`docker logs rby1` holds the lines of both processes: those of rby1 core begin with a date in brackets. The Isaac Sim plant
-prints a line every second; for long runs add `--log-opt max-size=10m --log-opt max-file=3`.
+`docker logs rby1` holds the lines of both processes: those of rby1 core begin with a date in brackets. The plant prints a
+line per simulated second and rby1 core one or more per SDK call: for long runs add
+`--log-opt max-size=10m --log-opt max-file=3`.
 
 ## For developers
 
-`-e RBY1_SIM_CORE=external` starts the plant alone, which then waits for an rby1 core that you start in its container. This
-is how `rby1-sim run` uses the images. [image.md](image.md#entry-point-and-exit-codes) describes the entry point.
+`-e RBY1_SIM_CORE=external` starts the plant alone (for Isaac Sim add `--udp --headless` after the image name), which then
+waits for an rby1 core that you start in its container. This is how `rby1-sim run` uses the images:
+
+```bash
+docker exec --workdir /opt/rby1/core/app --env LD_LIBRARY_PATH=/opt/rby1/core/app rby1 \
+  ./app_main isaac --headless --plant-protocol torque
+```
+
+[image.md](image.md#entry-point-and-exit-codes) describes the entry point.
