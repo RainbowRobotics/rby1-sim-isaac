@@ -294,6 +294,9 @@ Step 1 is ordinary work on `dev`. Each step from 3 on that is marked
    P3.15 is green: a manual push under the rule in
    [Approval gates](#approval-gates)). Record the digests. Skip this step
    if no image changes. Isaac images are pushed as DEC-24 and DEC-72 say.
+   The Core image must carry the notices of its third-party software
+   (`app/licenses/THIRD_PARTY_NOTICES.md`, Core after 0.12.0);
+   `python -m rby1_sim.image build` prints a note when they are missing.
 4. **Release commit on `dev`.** (S0 proposal) Commit message
    `release: sim-vX.Y.Z`. The commit:
    - sets the version in `pyproject.toml`;

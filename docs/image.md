@@ -12,7 +12,7 @@ image has [its own section](#mujoco-engine-image). The Isaac Sim image holds:
 | rby1-sdk Python package | `/opt/rby1/sim/site-packages` | the PyPI wheel `release.toml` `[sdk] version` pins |
 | Entry point | `/opt/rby1/sim/bin/entrypoint.sh` | `docker/isaac/` |
 | Kit Python that keeps the exit code | `/opt/rby1/sim/bin/kit_python.sh` | `docker/isaac/` (see below) |
-| Licenses and notices | `/opt/rby1/sim/licenses/` | `LICENSE` and `NOTICE` of this checkout (rby1_sim) and `docker/isaac/NOTICE.md` (every part of the image, NVIDIA and third-party notices) |
+| Licenses and notices | `/opt/rby1/sim/licenses/` | `LICENSE` and `NOTICE` of this checkout (rby1_sim) and `docker/isaac/NOTICE.md` (every part of the image, NVIDIA and third-party notices). Core brings its own notices and an SPDX SBOM in `/opt/rby1/core/app/licenses/` |
 | Legacy Core path | `/opt/rby1-sim-isaac/sdk` → `/opt/rby1/core` | kept for the deprecation window (DEC-10, DEC-16) |
 
 The default install stays a `docker pull` of the published image by digest (DEC-24). Building the image locally,
@@ -302,7 +302,7 @@ Model A v1.2 about 0.79 GB on Core 0.12.0). It holds:
 | rby1-sdk Python wheel | `/opt/rby1/sim/venv` | PyPI, the `[sdk] version` of `release.toml` (build argument `RBY1_SDK_VERSION`); for the world reset's Core calls ([mujoco.md](mujoco.md#world-reset)) |
 | rby1 Core (`app_main`, `libmujoco.so.<version>`, MJCF, control JSON, `build_info.json`) | `/opt/rby1/core` | `/root/exe` of a Core image `rby1-sim` of the same robot |
 | rby1_sim (the plant) | `/opt/rby1/sim/src` | this checkout, installed by pip with its metadata |
-| Licenses and notices | `/opt/rby1/sim/licenses/` | `LICENSE` and `NOTICE` of this checkout (rby1_sim) and `docker/mujoco/NOTICE.md` (every part of the image) |
+| Licenses and notices | `/opt/rby1/sim/licenses/` | `LICENSE` and `NOTICE` of this checkout (rby1_sim) and `docker/mujoco/NOTICE.md` (every part of the image). Core brings its own notices and an SPDX SBOM in `/opt/rby1/core/app/licenses/` |
 
 The plant loads the robot from Core's MJCF, so the image carries no USD; rby1-sdk is there only for the world reset,
 which powers Core off before the world is reset and lets `rby1-sim reset` power it on again. Core and rby1_sim belong

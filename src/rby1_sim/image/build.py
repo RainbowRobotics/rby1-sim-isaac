@@ -261,6 +261,10 @@ def run_build(plan: BuildPlan, images: DockerImages, allow_dirty: bool = False, 
     try:
         report = verify_built_image(candidate, plan.model, images, plan.engine)
         enforce(report, prefix="[image build]")
+        if images.read_file(candidate, L.CORE_NOTICES_PATH) is None:
+            # Not an error: the image works, and a local one is not distributed.
+            print(f"[image] note: do not publish this image: {plan.core_image} has no third-party notices of Core "
+                  f"({L.CORE_NOTICES_PATH}); build on a newer Core image for that", file=sys.stderr)
         if smoke:
             _docker(import_smoke_argv(candidate, plan.platform, docker, plan.engine))
         else:

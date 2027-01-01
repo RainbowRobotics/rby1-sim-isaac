@@ -395,7 +395,7 @@ its data files relative to `<exe_dir>`.
 | Control JSON | `<exe_dir>/sim/control/` | (S0 proposal) One file per (robot, version): `a_1.0.json` … `m_1.3.json`, `ub_1.0.json` |
 | Plant protocol spec and hex vectors | `<exe_dir>/sim/protocol/` | The single source. This repository vendors a snapshot, and CI checks that the two match. |
 | Build info | `<exe_dir>/build_info.json` | (S0 proposal: location) |
-| Third-party licenses | `<exe_dir>/licenses/` | (S0 proposal: location) |
+| Third-party licenses | `<exe_dir>/licenses/` | `THIRD_PARTY_NOTICES.md`, the license texts in `third-party/`, an SPDX SBOM in `sbom.spdx.json`; the Core image build writes them (Core after 0.12.0) |
 | Legacy Core path | `/opt/rby1-sim-isaac/sdk` → symlink to `/opt/rby1/core` | Kept for the DEC-16 window |
 | Legacy mounted source | `/opt/rby1-sim-isaac/app` | If the entry point finds it, it prints a migration hint and exits 4 |
 | `rby1-sim` image | Layout unchanged, `CMD ./app_main` kept | |

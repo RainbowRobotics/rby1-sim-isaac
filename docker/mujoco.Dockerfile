@@ -102,7 +102,7 @@ ENV ROBOT_MODEL_NAME=${ROBOT_MODEL_NAME} \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/rby1/sim/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # No trailing ':' in PYTHONPATH: an empty entry is the working directory.
-# No LD_LIBRARY_PATH for the whole image: Core's directory holds its own source-built libmujoco.so.3.2.0, which would
+# No LD_LIBRARY_PATH for the whole image: Core's directory holds libmujoco.so.3.2.0 of MuJoCo's C release, which would
 # then replace the wheel's library in the plant's Python, and the plant would run a MuJoCo binary that no check of
 # DEC-11 looks at. app_main has no RUNPATH, so only Core's process gets the variable (rby1_sim.container.supervisor,
 # or `docker exec --env` of rby1-sim run).

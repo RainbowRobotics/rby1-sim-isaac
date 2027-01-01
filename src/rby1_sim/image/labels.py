@@ -61,6 +61,8 @@ ENGINE_LABELS_OF: Mapping[str, tuple[str, ...]] = MappingProxyType({
 CORE_ROOT = "/opt/rby1/core"
 CORE_APP_DIR = CORE_ROOT + "/app"  # Core's <exe_dir>: build_info.json names the control JSON relative to it
 BUILD_INFO_PATH = CORE_APP_DIR + "/build_info.json"
+# Notices of the third-party software in Core, from the Core image; docker/*/NOTICE.md refer to them.
+CORE_NOTICES_PATH = CORE_APP_DIR + "/licenses/THIRD_PARTY_NOTICES.md"
 
 
 def _field(*keys: str) -> Callable[[Mapping], str]:

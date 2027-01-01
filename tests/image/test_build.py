@@ -12,6 +12,7 @@ from image_fakes import CORE_COMMIT, CORE_DIGEST, CONTROL_SHA256, FakeImages, co
 from rby1_sim import release
 from rby1_sim.common.errors import ConfigError, MismatchError
 from rby1_sim.image import build
+from rby1_sim.image import labels as L
 from rby1_sim.models.registry import ModelId
 
 REPO = Path(__file__).resolve().parents[2]
@@ -177,6 +178,27 @@ def test_run_build_imports_with_the_base_python_before_it_names_the_image(
     assert calls[1][:7] == ["docker", "run", "--rm", "--network", "none", "--platform", "linux/amd64"]
     assert "/isaac-sim/python.sh" in calls[1]
     assert calls[2:] == [["docker", "tag", candidate, "t:1"], ["docker", "image", "rm", candidate]]
+
+
+def test_an_image_without_the_notices_of_core_is_named_with_a_note(monkeypatch: pytest.MonkeyPatch,
+                                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    planned = build.BuildPlan(M13, "t:1", "x@sha256:" + "0" * 64, {}, build.SourceTree(REPO, "a" * 40, True))
+    calls = record_docker(monkeypatch)
+    build.run_build(planned, FakeImages(), allow_dirty=True)
+    assert "do not publish this image" in capsys.readouterr().err
+    assert [argv for argv in calls if argv[1] == "tag"]
+
+    class WithNotices(FakeImages):
+        def read_file(self, reference: str, path: str) -> bytes | None:
+            return b"notices" if path == L.CORE_NOTICES_PATH else None
+
+    build.run_build(planned, WithNotices(), allow_dirty=True)
+    assert "do not publish" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("engine", ["isaac", "mujoco"])
+def test_the_notice_of_an_engine_image_points_to_the_notices_of_core(engine: str) -> None:
+    assert L.CORE_NOTICES_PATH in (REPO / "docker" / engine / "NOTICE.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("host", ["linux/amd64", "linux/arm64/v8"])

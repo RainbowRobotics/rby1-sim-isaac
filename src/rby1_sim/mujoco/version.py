@@ -116,7 +116,7 @@ def check_plant_mujoco_library(maps: Path = PROC_MAPS) -> Path:
     """Refuse (exit 4) a plant whose ``mujoco`` runs a libmujoco from outside its own package; returns its path.
 
     The version check above compares version strings. A ``LD_LIBRARY_PATH`` that names Core's directory would make
-    the binding load Core's source-built ``libmujoco.so.<version>`` instead (same name, another binary), which no
+    the binding load Core's own ``libmujoco.so.<version>`` instead (same name, another binary), which no
     version check can see. Linux only: ``maps`` is the process's memory map.
     """
     import mujoco

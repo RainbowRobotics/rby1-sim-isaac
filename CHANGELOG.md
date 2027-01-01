@@ -177,6 +177,10 @@ Behaviour changes (DEC-64):
 
 ### Added
 
+- **Engine images name the third-party software of Core** (P2.25b): with a Core after 0.12.0 they carry
+  `/opt/rby1/core/app/licenses/THIRD_PARTY_NOTICES.md`, the license texts and an SPDX 2.3 SBOM, which the Core image
+  build writes; `/opt/rby1/sim/licenses/NOTICE.md` points there. `python -m rby1_sim.image build` prints a note when
+  the Core image has none ([docs/image.md](docs/image.md)).
 - **An engine image is a whole simulator with one `docker run`** (DEC-93): it starts rby1 core beside the plant, prints
   `[rby1-sim] ready: ...`, and ends with one exit code when either of the two ends. A client needs rby1-sdk only.
   `docker exec CONTAINER rby1-reset` resets the robot and the world. [docs/docker.md](docs/docker.md) has the commands.
