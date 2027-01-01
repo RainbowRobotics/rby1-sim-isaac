@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import build_collision_layer as build
+import collider_geometry as geometry
 import collision_shapes as shapes
 import numpy as np
 import pytest
@@ -53,11 +54,24 @@ def test_the_layer_changes_exactly_what_the_table_says(asset: layers.RobotAsset)
     """Muted against composed: derived from the table and the base, not from the layer itself."""
     without, composed = open_robot(asset, collision_layer=False), open_robot(asset)
     expected: dict[str, object] = {}
+    root = without.GetDefaultPrim().GetPath()
+    for body, body_shapes in colliders_of(asset).bodies.items():
+        scope = without.GetPrimAtPath(root.AppendPath(f"{body}/collisions"))
+        if body not in colliders_of(asset).keep_base_colliders and _has_collider(scope):
+            expected[f"{scope.GetPath()}<active>"] = False
+            expected |= {str(prim.GetPath()): "<absent>" for child in scope.GetAllChildren()
+                         for prim in Usd.PrimRange(child, Usd.PrimAllPrimsPredicate)}
+        added = root.AppendPath(f"{body}/collision_shapes")
+        expected |= {str(path): "prim" for path in (added, *(added.AppendChild(shape.name) for shape in body_shapes))}
     for prim in without.Traverse():
         if layers.ROLLER_SPHERE_PATH.fullmatch(str(prim.GetPath())):
             expected[f"{prim.GetPath()}.radius"] = colliders_of(asset).rollers.radii[prim.GetName()]
     differences = {difference.path: difference.new for difference in layers.composed_differences(without, composed)}
     assert differences == expected
+
+
+def _has_collider(scope: Usd.Prim) -> bool:
+    return any(prim.HasAPI(UsdPhysics.CollisionAPI) for prim in Usd.PrimRange(scope, Usd.TraverseInstanceProxies()))
 
 
 @pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
@@ -70,6 +84,140 @@ def test_bodies_do_not_take_mass_properties_from_their_colliders(asset: layers.R
             assert mass.GetMassAttr().Get() > 0.0, prim.GetPath()
             assert mass.GetCenterOfMassAttr().HasAuthoredValue(), prim.GetPath()
             assert min(mass.GetDiagonalInertiaAttr().Get()) > 0.0, prim.GetPath()
+
+
+# ------------------------------------------------------------------
+# The shapes of the bodies
+# ------------------------------------------------------------------
+
+def _rotation(quaternion: tuple[float, ...]) -> np.ndarray:
+    w, x, y, z = quaternion
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def assert_colliders_follow_the_table(stage: Usd.Stage, bodies: shapes.Bodies, keep: frozenset[str] = frozenset()) -> None:
+    """Every body of the table collides with the table's shapes, at their place and size, and with nothing else. The
+    shapes are guides, or a render would show boxes and capsules over the meshes."""
+    poses, found = geometry.body_poses(stage), geometry.colliders(stage)
+    for body, body_shapes in bodies.items():
+        own = {collider.path.rsplit("/", 1)[1]: collider for collider in found
+               if collider.body == body and f"/{body}/collision_shapes/" in collider.path}
+        others = [collider.path for collider in found if collider.body == body and collider not in own.values()]
+        assert bool(others) is (body in keep), (body, others)
+        assert own.keys() == {shape.name for shape in body_shapes}, body
+        for shape in body_shapes:
+            collider, where = own[shape.name], f"{body}/{shape.name}"
+            assert UsdGeom.Imageable(stage.GetPrimAtPath(collider.path)).ComputePurpose() == UsdGeom.Tokens.guide, where
+            in_body = np.linalg.inv(poses[body]) @ collider.pose
+            assert in_body[:3, 3] == pytest.approx(shape.center, abs=1e-6), where
+            if isinstance(shape, shapes.Box):
+                assert (collider.kind, collider.axis) == ("Cube", None), where
+                assert 2.0 * collider.half_extents == pytest.approx(shape.size, abs=1e-6), where
+                assert np.allclose(in_body[:3, :3], _rotation(shape.orientation), atol=1e-6), where
+            else:
+                assert (collider.kind, collider.axis) == ("Capsule", shapes.AXES.index(shape.axis)), where
+                assert collider.radius == pytest.approx(shape.radius, abs=1e-9), where
+                assert 2.0 * collider.half_extents[collider.axis] == pytest.approx(shape.height, abs=1e-9), where
+                assert np.allclose(in_body[:3, :3], np.eye(3), atol=1e-6), where
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_robot_colliders_follow_the_table(asset: layers.RobotAsset) -> None:
+    robot = colliders_of(asset)
+    assert_colliders_follow_the_table(open_robot(asset), robot.bodies, robot.keep_base_colliders)
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_shapes_report_their_own_extent(asset: layers.RobotAsset) -> None:
+    """An extent that does not fit its shape would give Kit and USD tools a wrong bounding box."""
+    stage = open_robot(asset)
+    for prim in stage.Traverse():
+        if prim.GetParent().GetName() == layers.COLLISION_SHAPES:
+            computed = UsdGeom.Boundable.ComputeExtentFromPlugins(UsdGeom.Boundable(prim), Usd.TimeCode.Default())
+            authored = prim.GetAttribute("extent").Get()
+            assert np.allclose(np.array(authored), np.array(computed), atol=1e-6), prim.GetPath()
+
+
+MIRROR_Y = np.diag([1.0, -1.0, 1.0])
+
+
+def assert_mirrored(left: shapes.Bodies, right: shapes.Bodies) -> None:
+    """The right side is the left side mirrored in y, within 0.1 mm."""
+    for body, left_shapes in left.items():
+        for shape, counterpart in zip(left_shapes, right[_right_name(body)], strict=True):
+            where = f"{body}/{shape.name}"
+            assert (type(shape), shape.name) == (type(counterpart), counterpart.name), where
+            assert counterpart.center == pytest.approx(MIRROR_Y @ shape.center, abs=1e-4), where
+            if isinstance(shape, shapes.Box):
+                assert counterpart.size == pytest.approx(shape.size, abs=1e-4), where
+                mirrored = MIRROR_Y @ _rotation(shape.orientation) @ MIRROR_Y
+                assert np.allclose(_rotation(counterpart.orientation), mirrored, atol=1e-6), where
+            else:
+                assert counterpart.axis == shape.axis, where
+                assert (counterpart.radius, counterpart.height) == pytest.approx((shape.radius, shape.height),
+                                                                                abs=1e-4), where
+
+
+def _right_name(left_body: str) -> str:
+    return left_body.replace("_left", "_right").replace("finger_l", "finger_r")
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_left_and_right_are_mirrored(asset: layers.RobotAsset) -> None:
+    bodies = colliders_of(asset).bodies
+    left = {body: body_shapes for body, body_shapes in bodies.items() if _right_name(body) != body}
+    assert len(left) >= 7
+    assert {_right_name(body) for body in left} == {body for body in bodies if "_right" in body or "finger_r" in body}
+    assert_mirrored(left, bodies)
+
+
+# Active colliders without and with the collision layer: 15 base capsules go, 30, 29 and 31 shapes come.
+COLLIDER_COUNTS = {"a_1.2": (23, 38), "m_1.2": (214, 228), "m_1.3": (214, 230)}
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_number_of_colliders(asset: layers.RobotAsset) -> None:
+    counts = tuple(len(geometry.colliders(open_robot(asset, layer))) for layer in (False, True))
+    assert counts == COLLIDER_COUNTS[str(asset.model)]
+
+
+# The raised front of Model A's base reaches up to 77 mm above the top of its box, and nothing else covers it.
+COVERAGE_GAPS = {("a_1.2", "base"): 0.045}
+LINK_COVERAGE, ROBOT_COVERAGE = 0.01, 0.003
+
+
+def uncovered_shares(stage: Usd.Stage, bodies: list[str]) -> dict[str, float]:
+    """By body, the share of its visible surface that is more than 20 mm outside every collider of the asset."""
+    found = geometry.colliders(stage)
+    return {body: geometry.outside_share(geometry.surface_samples(stage, body, 5000), found, 0.02) for body in bodies}
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_the_colliders_cover_the_visible_robot(asset: layers.RobotAsset) -> None:
+    """A surface outside every collider passes through objects. The robot's share is the mean of its links: weighted
+    by area, the base and the torso would hide a wrist without a collider."""
+    stage, base = open_robot(asset), open_robot(asset, collision_layer=False)
+    links = [body for body in geometry.body_poses(stage) if not re.match("wheel_|Hub|Roller", body)]
+    shares, base_shares = uncovered_shares(stage, links), uncovered_shares(base, links)
+    for link, share in shares.items():
+        assert share <= COVERAGE_GAPS.get((str(asset.model), link), LINK_COVERAGE), link
+    assert np.mean(list(shares.values())) <= ROBOT_COVERAGE < np.mean(list(base_shares.values()))
+
+
+@pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
+def test_only_wheels_and_casters_reach_the_ground(asset: layers.RobotAsset) -> None:
+    """Every other collider keeps its distance from flat ground: 40 mm, and 35 mm for the base hull of Model M, which
+    is in the frozen base."""
+    for collider in geometry.colliders(open_robot(asset)):
+        if re.match("wheel_|Hub|Roller", collider.body):
+            continue
+        if collider.kind == "Cylinder":
+            assert collider.body == "base" and collider.lowest() == pytest.approx(0.0, abs=1e-6), collider.path
+        else:
+            in_the_table = f"/{layers.COLLISION_SHAPES}/" in collider.path
+            assert collider.lowest() >= (0.040 if in_the_table else 0.035) - 1e-6, collider.path
 
 
 # ------------------------------------------------------------------
@@ -214,6 +362,8 @@ EDITS_AGAINST_THE_TABLE = {
     "another radius": _author(SPHERE, "radius", Sdf.ValueTypeNames.Double, 0.012),
     "an extra shape": _shape(SHAPE),
     "base colliders off that the table keeps": _activate("/link_torso_1/collisions", False),
+    "a moved shape": _author("/link_torso_5/collision_shapes/box_0", "xformOp:translate", Sdf.ValueTypeNames.Double3,
+                             (-0.0385, 0.0, 0.05)),
 }
 
 
@@ -239,10 +389,13 @@ EDITS_AGAINST_THE_CONTRACT = {
                               f"{SPHERE}.xformOp:translate is not an attribute of a roller sphere"),
     "a roller sphere of its own": (_author("/wheel_fl_link/Roller_08/Sphere_0", "radius", Sdf.ValueTypeNames.Double,
                                            0.01), "/wheel_fl_link/Roller_08/Sphere_0 is not in the base"),
-    "colliders switched on": (_activate("/link_torso_1/collisions", True),
-                              "/link_torso_1/collisions does not switch the base colliders off"),
+    "base colliders on beside the shapes": (_activate("/link_torso_0/collisions", True),
+                                            "/link_torso_0/collisions does not switch the base colliders off"),
     "visuals switched off": (_activate("/link_torso_1/visuals", False), "/link_torso_1/visuals authors active"),
     "a shape of another type": (_shape(SHAPE, "Sphere"), f"{SHAPE} is authored as 'def Sphere'"),
+    "a density on a shape": (_author("/link_torso_5/collision_shapes/box_0", "physics:density",
+                                     Sdf.ValueTypeNames.Float, 1000.0),
+                             "box_0.physics:density is not an attribute of a collision shape"),
     "a shape that collides with nothing": (_shape(SHAPE, api=False), f"{SHAPE} applies []"),
     "a material": (_shape(SHAPE, relationship="material:binding:physics"), f"{SHAPE} authors relationships"),
     "shapes of a prim that is no body": (_shape("/joints/collision_shapes/box_0"),

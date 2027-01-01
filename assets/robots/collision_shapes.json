@@ -1,7 +1,139 @@
 {
   "schema_version": "1.0",
   "units": "m; shapes are in the frame of their body; capsule height excludes the caps; orientation is a unit quaternion (w, x, y, z)",
-  "shape_sets": {},
+  "shape_sets": {
+    "base_a": {
+      "source": "Simulation URDFs of Model A and Model M v1.2 (Rainbow Robotics), made from the rby1-sdk v0.10.2 URDFs",
+      "bodies": {
+        "base": [
+          {"name": "box_0", "type": "box", "center": [-0.010316, 0.0, 0.107], "size": [0.633368, 0.454, 0.13]}
+        ]
+      }
+    },
+    "upper_body": {
+      "source": "Simulation URDFs of Model A and Model M v1.2 (Rainbow Robotics), made from the rby1-sdk v0.10.2 URDFs",
+      "bodies": {
+        "link_torso_0": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.115, 0.0, 0.0], "axis": "X", "radius": 0.108511, "height": 0.23}
+        ],
+        "link_torso_4": [
+          {"name": "box_0", "type": "box", "center": [-0.06675, 0.0, 0.02971], "size": [0.280182, 0.130791, 0.17828]}
+        ],
+        "link_torso_5": [
+          {"name": "box_0", "type": "box", "center": [-0.0385, -1.5e-05, 0.040611], "size": [0.313338, 0.244313, 0.162701]},
+          {"name": "box_1", "type": "box", "center": [-0.0385, -1.5e-05, -0.117048], "size": [0.278284, 0.185495, 0.151703]}
+        ],
+        "link_head_1": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.0, 0.01, 0.0], "axis": "Y", "radius": 0.05, "height": 0.075}
+        ],
+        "link_left_arm_0": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.015, -0.018, -0.008], "axis": "X", "radius": 0.075, "height": 0.074807}
+        ],
+        "link_left_arm_1": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.0, 0.0, -0.037134], "axis": "Z", "radius": 0.05, "height": 0.074267}
+        ],
+        "link_left_arm_2": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.031, -0.001, -0.276], "axis": "Y", "radius": 0.044082, "height": 0.08},
+          {"name": "capsule_1", "type": "capsule", "center": [0.0, 0.0, -0.177], "axis": "Z", "radius": 0.048081, "height": 0.137921},
+          {"name": "box_0", "type": "box", "center": [0.002374, -0.00367, -0.248617], "size": [0.066006, 0.113753, 0.088127]}
+        ],
+        "link_left_arm_3": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.031, 0.0, -0.090633], "axis": "Z", "radius": 0.04, "height": 0.129789}
+        ],
+        "link_right_arm_0": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.015, 0.018, -0.008], "axis": "X", "radius": 0.075, "height": 0.074807}
+        ],
+        "link_right_arm_1": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.0, 0.0, -0.037134], "axis": "Z", "radius": 0.05, "height": 0.074267}
+        ],
+        "link_right_arm_2": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.031, 0.001, -0.276], "axis": "Y", "radius": 0.044082, "height": 0.08},
+          {"name": "capsule_1", "type": "capsule", "center": [0.0, 0.0, -0.177], "axis": "Z", "radius": 0.048081, "height": 0.137921},
+          {"name": "box_0", "type": "box", "center": [0.002374, 0.00367, -0.248617], "size": [0.066006, 0.113753, 0.088127]}
+        ],
+        "link_right_arm_3": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.031, 0.0, -0.090633], "axis": "Z", "radius": 0.04, "height": 0.129789}
+        ]
+      }
+    },
+    "wrist_v1.2": {
+      "source": "Simulation URDFs of Model A and Model M v1.2 (Rainbow Robotics), made from the rby1-sdk v0.10.2 URDFs",
+      "bodies": {
+        "link_left_arm_4": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.046163, 0.020723], "size": [0.065047, 0.022193, 0.107665]},
+          {"name": "box_1", "type": "box", "center": [0.0, 0.031405, 0.076], "size": [0.065448, 0.039345, 0.034352], "orientation": [0.923879564, -0.382683357, 0.0, 0.0]}
+        ],
+        "link_left_arm_5": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.0, -0.014, 0.0], "axis": "Y", "radius": 0.038655, "height": 0.055148},
+          {"name": "capsule_1", "type": "capsule", "center": [-0.000199, 0.0, -0.035039], "axis": "Z", "radius": 0.048563, "height": 0.050326},
+          {"name": "capsule_2", "type": "capsule", "center": [0.0525, 0.0, -0.019367], "axis": "Z", "radius": 0.02, "height": 0.08182}
+        ],
+        "link_left_arm_6": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.00043, -0.002365, -0.10285], "axis": "Z", "radius": 0.048937, "height": 0.016494}
+        ],
+        "link_right_arm_4": [
+          {"name": "box_0", "type": "box", "center": [0.0, -0.046163, 0.020723], "size": [0.065047, 0.022193, 0.107665]},
+          {"name": "box_1", "type": "box", "center": [0.0, -0.031405, 0.076], "size": [0.065448, 0.039345, 0.034352], "orientation": [0.923879564, 0.382683357, 0.0, 0.0]}
+        ],
+        "link_right_arm_5": [
+          {"name": "capsule_0", "type": "capsule", "center": [0.0, 0.014, 0.0], "axis": "Y", "radius": 0.038655, "height": 0.055148},
+          {"name": "capsule_1", "type": "capsule", "center": [-0.000199, 0.0, -0.035039], "axis": "Z", "radius": 0.048563, "height": 0.050326},
+          {"name": "capsule_2", "type": "capsule", "center": [0.0525, 0.0, -0.019367], "axis": "Z", "radius": 0.02, "height": 0.08182}
+        ],
+        "link_right_arm_6": [
+          {"name": "capsule_0", "type": "capsule", "center": [-0.00043, 0.002365, -0.10285], "axis": "Z", "radius": 0.048937, "height": 0.016494}
+        ]
+      }
+    },
+    "wrist_v1.3": {
+      "source": "Boxes around the visual meshes of the Model M v1.3 wrist",
+      "bodies": {
+        "link_left_arm_4": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, 0.0708], "size": [0.076, 0.11, 0.1695]}
+        ],
+        "link_left_arm_5": [
+          {"name": "box_0", "type": "box", "center": [-0.006, -0.0029, 0.0], "size": [0.1, 0.086, 0.0651]}
+        ],
+        "link_left_arm_6": [
+          {"name": "box_0", "type": "box", "center": [0.0045, 0.0, -0.0535], "size": [0.0971, 0.088, 0.0371]},
+          {"name": "box_1", "type": "box", "center": [0.034, 0.0, -0.0013], "size": [0.0381, 0.0651, 0.0676]}
+        ],
+        "link_right_arm_4": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, 0.0708], "size": [0.076, 0.11, 0.1695]}
+        ],
+        "link_right_arm_5": [
+          {"name": "box_0", "type": "box", "center": [-0.006, 0.0029, 0.0], "size": [0.1, 0.086, 0.0651]}
+        ],
+        "link_right_arm_6": [
+          {"name": "box_0", "type": "box", "center": [0.0045, 0.0, -0.0535], "size": [0.0971, 0.088, 0.0371]},
+          {"name": "box_1", "type": "box", "center": [0.034, 0.0, -0.0013], "size": [0.0381, 0.0651, 0.0676]}
+        ]
+      }
+    },
+    "hand_v1.3": {
+      "source": "Boxes around the visual meshes of the Model M v1.3 built-in gripper",
+      "bodies": {
+        "ee_left": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, 0.0332], "size": [0.088, 0.12, 0.0665]}
+        ],
+        "ee_right": [
+          {"name": "box_0", "type": "box", "center": [0.0, 0.0, 0.0332], "size": [0.088, 0.12, 0.0665]}
+        ],
+        "ee_finger_l1": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ],
+        "ee_finger_l2": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ],
+        "ee_finger_r1": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ],
+        "ee_finger_r2": [
+          {"name": "box_0", "type": "box", "center": [0.005, 0.0, -0.0295], "size": [0.016, 0.032, 0.062]}
+        ]
+      }
+    }
+  },
   "roller_sets": {
     "mecanum_76": {
       "source": "r = wheel_radius - sqrt(roller_center_radius^2 + y^2 / 2) for a sphere at y on a roller axis at 45 deg: every sphere touches the wheel's circle",
@@ -19,17 +151,30 @@
   },
   "robots": {
     "a_1.2": {
-      "shape_sets": [],
-      "keep_base_colliders": [],
+      "shape_sets": [
+        "base_a",
+        "upper_body",
+        "wrist_v1.2"
+      ],
+      "keep_base_colliders": [
+        "base"
+      ],
       "roller_set": null
     },
     "m_1.2": {
-      "shape_sets": [],
+      "shape_sets": [
+        "upper_body",
+        "wrist_v1.2"
+      ],
       "keep_base_colliders": [],
       "roller_set": "mecanum_76"
     },
     "m_1.3": {
-      "shape_sets": [],
+      "shape_sets": [
+        "upper_body",
+        "wrist_v1.3",
+        "hand_v1.3"
+      ],
       "keep_base_colliders": [],
       "roller_set": "mecanum_76"
     }

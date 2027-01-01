@@ -122,6 +122,20 @@ Behaviour changes (DEC-64):
   and sphere positions. A bitwise replay of a Model M recording made with the old rollers
   ([tests/golden/udp/TOLERANCES.md](tests/golden/udp/TOLERANCES.md)) no longer matches: run it with the assets the
   recording was made with.
+- **In Isaac Sim the robots collide with the shapes they show** (DEC-95). New colliders: the base of Model A (a box
+  from 42 to 172 mm above the ground), `link_head_1`, `link_*_arm_6` and the built-in gripper of Model M v1.3 with its
+  fingers. New shapes, closer to the meshes: `link_torso_4`, `link_torso_5` and `link_*_arm_1` to `link_*_arm_5`. The
+  capsules of `link_torso_0` and `link_*_arm_0` are a few mm larger and now cover their meshes. On average over the
+  links, the share of the visible surface more than 20 mm outside every collider falls from 3.8 to 0.2 % (Model A
+  v1.2), from 0.8 to below 0.1 % (M v1.2) and from 4.3 to below 0.1 % (M v1.3). The largest gap left is the raised
+  front of Model A's base, above its box. What this changes in a run:
+  - objects that used to pass through the base of Model A, through parts of the head, or through parts of the wrist and
+    the built-in gripper of Model M v1.3 are now touched and pushed;
+  - objects can now come closer to the torso, the arms and the wrists: the former capsule of `link_*_arm_1`, for
+    example, stood out of its mesh by up to 158 mm, the new one by up to 33 mm;
+  - the friction of these colliders is the engine's default, so a grasp is not guaranteed to hold;
+  - self-collision stays off: links still pass through each other;
+  - masses, centers of mass and inertias are authored and do not follow the colliders.
 - **Each robot has a fifth USD layer, `collision.usda`** (DEC-95): the collision shapes that replace or extend those of
   the frozen base. Their source is the table `assets/robots/collision_shapes.json`; `tools/build_collision_layer.py`
   writes the layers and `--check` (CI) compares them. `interface.usda` composes the layer, so a tool that copies the

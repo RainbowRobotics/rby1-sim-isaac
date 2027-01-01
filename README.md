@@ -547,7 +547,7 @@ Each robot model is a layered USD in `assets/robots/<robot>/<version>/isaac/` (P
 | `interface.usda` | Only the stage settings (units, time codes, saved camera and render settings), which USD reads from the opened layer; it composes the four below. Open or reference this one. | `tools/freeze_usd_base.py` |
 | `urdf.usda` | Mass, center of mass, inertia and joint limits of the bodies and joints the rby1-sdk URDF describes | `tools/sync_urdf_to_usd.py` only |
 | `physics.usda` | Engine tuning: drives (stiffness and damping 0, `maxForce`), joint speed limits, solver iterations, collision offsets, physics materials | hand, reviewed |
-| `collision.usda` | Collision shapes that replace or extend those of the base (DEC-95): the radii of the mecanum roller spheres of Model M | `tools/build_collision_layer.py` only |
+| `collision.usda` | Collision shapes that replace or extend those of the base (DEC-95): boxes and capsules of the torso, the head, the arms, the base of Model A and the built-in gripper of Model M v1.3, and the radii of the mecanum roller spheres of Model M | `tools/build_collision_layer.py` only |
 | `robot.usd` | Frozen base: geometry, colliders, visuals, mecanum rollers, joint frames | never (frozen from the earlier assets) |
 
 Armature and joint friction are in no layer: the simulator applies them from the control JSON at run time, the
@@ -596,8 +596,10 @@ what (`--check` fails when it no longer matches the URDFs). Commit the changed l
 the layers' new sha256 in `release.toml` `[assets]` (`python -m rby1_sim.release --check` lists them).
 
 The collision shapes of the USD assets have one source, the table `assets/robots/collision_shapes.json` (the MuJoCo
-engine uses those of its MJCF). After an edit of it, write the layers and update their sha256 in `release.toml` as
-above:
+engine uses those of its MJCF). They decide what the robot touches in Isaac Sim: objects and the ground, not itself,
+because self-collision is off (links without a joint between them overlap). Their friction is the engine's default;
+only the wheels and the casters have a friction of their own. After an edit of the table, write the layers and update
+their sha256 in `release.toml` as above:
 
 ```bash
 python tools/build_collision_layer.py --check   # exit 1 if a collision layer is not what the table says

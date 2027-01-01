@@ -8,6 +8,624 @@
 
 over "RBY1_M_v1_3"
 {
+    over "link_torso_0"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                float3[] extent = [(-0.223511, -0.108511, -0.108511), (0.223511, 0.108511, 0.108511)]
+                double height = 0.23
+                uniform token purpose = "guide"
+                double radius = 0.108511
+                double3 xformOp:translate = (-0.115, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_torso_4"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.280182, 0.130791, 0.17828)
+                double3 xformOp:translate = (-0.06675, 0, 0.02971)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_torso_5"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.313338, 0.244313, 0.162701)
+                double3 xformOp:translate = (-0.0385, -0.000015, 0.040611)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "box_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.278284, 0.185495, 0.151703)
+                double3 xformOp:translate = (-0.0385, -0.000015, -0.117048)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_head_1"
+    {
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Y"
+                float3[] extent = [(-0.05, -0.0875, -0.05), (0.05, 0.0875, 0.05)]
+                double height = 0.075
+                uniform token purpose = "guide"
+                double radius = 0.05
+                double3 xformOp:translate = (0, 0.01, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_left_arm_0"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                float3[] extent = [(-0.1124035, -0.075, -0.075), (0.1124035, 0.075, 0.075)]
+                double height = 0.074807
+                uniform token purpose = "guide"
+                double radius = 0.075
+                double3 xformOp:translate = (-0.015, -0.018, -0.008)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_left_arm_1"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.05, -0.05, -0.0871335), (0.05, 0.05, 0.0871335)]
+                double height = 0.074267
+                uniform token purpose = "guide"
+                double radius = 0.05
+                double3 xformOp:translate = (0, 0, -0.037134)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_left_arm_2"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Y"
+                float3[] extent = [(-0.044082, -0.084082, -0.044082), (0.044082, 0.084082, 0.044082)]
+                double height = 0.08
+                uniform token purpose = "guide"
+                double radius = 0.044082
+                double3 xformOp:translate = (0.031, -0.001, -0.276)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Capsule "capsule_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.048081, -0.048081, -0.1170415), (0.048081, 0.048081, 0.1170415)]
+                double height = 0.137921
+                uniform token purpose = "guide"
+                double radius = 0.048081
+                double3 xformOp:translate = (0, 0, -0.177)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.066006, 0.113753, 0.088127)
+                double3 xformOp:translate = (0.002374, -0.00367, -0.248617)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_left_arm_3"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.04, -0.04, -0.1048945), (0.04, 0.04, 0.1048945)]
+                double height = 0.129789
+                uniform token purpose = "guide"
+                double radius = 0.04
+                double3 xformOp:translate = (-0.031, 0, -0.090633)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_right_arm_0"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "X"
+                float3[] extent = [(-0.1124035, -0.075, -0.075), (0.1124035, 0.075, 0.075)]
+                double height = 0.074807
+                uniform token purpose = "guide"
+                double radius = 0.075
+                double3 xformOp:translate = (-0.015, 0.018, -0.008)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_right_arm_1"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.05, -0.05, -0.0871335), (0.05, 0.05, 0.0871335)]
+                double height = 0.074267
+                uniform token purpose = "guide"
+                double radius = 0.05
+                double3 xformOp:translate = (0, 0, -0.037134)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_right_arm_2"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Y"
+                float3[] extent = [(-0.044082, -0.084082, -0.044082), (0.044082, 0.084082, 0.044082)]
+                double height = 0.08
+                uniform token purpose = "guide"
+                double radius = 0.044082
+                double3 xformOp:translate = (0.031, 0.001, -0.276)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Capsule "capsule_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.048081, -0.048081, -0.1170415), (0.048081, 0.048081, 0.1170415)]
+                double height = 0.137921
+                uniform token purpose = "guide"
+                double radius = 0.048081
+                double3 xformOp:translate = (0, 0, -0.177)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.066006, 0.113753, 0.088127)
+                double3 xformOp:translate = (0.002374, 0.00367, -0.248617)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_right_arm_3"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Capsule "capsule_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                float3[] extent = [(-0.04, -0.04, -0.1048945), (0.04, 0.04, 0.1048945)]
+                double height = 0.129789
+                uniform token purpose = "guide"
+                double radius = 0.04
+                double3 xformOp:translate = (-0.031, 0, -0.090633)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+    }
+
+    over "link_left_arm_4"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.076, 0.11, 0.1695)
+                double3 xformOp:translate = (0, 0, 0.0708)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_left_arm_5"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.1, 0.086, 0.0651)
+                double3 xformOp:translate = (-0.006, -0.0029, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_left_arm_6"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.0971, 0.088, 0.0371)
+                double3 xformOp:translate = (0.0045, 0, -0.0535)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "box_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.0381, 0.0651, 0.0676)
+                double3 xformOp:translate = (0.034, 0, -0.0013)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_right_arm_4"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.076, 0.11, 0.1695)
+                double3 xformOp:translate = (0, 0, 0.0708)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_right_arm_5"
+    {
+        over "collisions" (
+            active = false
+        )
+        {
+        }
+
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.1, 0.086, 0.0651)
+                double3 xformOp:translate = (-0.006, 0.0029, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "link_right_arm_6"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.0971, 0.088, 0.0371)
+                double3 xformOp:translate = (0.0045, 0, -0.0535)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "box_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.0381, 0.0651, 0.0676)
+                double3 xformOp:translate = (0.034, 0, -0.0013)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_left"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.088, 0.12, 0.0665)
+                double3 xformOp:translate = (0, 0, 0.0332)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_right"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.088, 0.12, 0.0665)
+                double3 xformOp:translate = (0, 0, 0.0332)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_finger_l1"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.016, 0.032, 0.062)
+                double3 xformOp:translate = (0.005, 0, -0.0295)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_finger_l2"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.016, 0.032, 0.062)
+                double3 xformOp:translate = (0.005, 0, -0.0295)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_finger_r1"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.016, 0.032, 0.062)
+                double3 xformOp:translate = (0.005, 0, -0.0295)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "ee_finger_r2"
+    {
+        def Xform "collision_shapes"
+        {
+            def Cube "box_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                uniform token purpose = "guide"
+                double size = 1
+                double3 xformOp:scale = (0.016, 0.032, 0.062)
+                double3 xformOp:translate = (0.005, 0, -0.0295)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+    }
+
     over "wheel_fl_link"
     {
         over "Roller_00"

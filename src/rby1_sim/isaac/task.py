@@ -240,8 +240,8 @@ class RBY1Task(BaseTask):
         self.robot = scene.add(self.rby_robot)
         self.rby_robot.set_joint_properties(scene.stage)
         self.rby_robot.set_properties(scene.stage)
-        # Self-collision left disabled — enabling it with the current USD collision
-        # geometry causes joint instability. A USD collision fix is planned.
+        # Self-collision stays off: colliders of links without a joint between them overlap, for example link_torso_2
+        # and link_torso_4, and PhysX would push them apart until such pairs are filtered (DEC-95 lists them).
         self.robot.set_enabled_self_collisions(False)
         self.robot.set_solver_position_iteration_count(4)
         self.robot.set_solver_velocity_iteration_count(1)
