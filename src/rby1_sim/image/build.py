@@ -219,7 +219,7 @@ def plan_build(release: Release, model: ModelId, core_reference: str, images: Do
     }
     if engine == L.ISAAC_ENGINE:
         build_args |= {
-            # the robot's layered USD directory below assets/ (P5.04): all four layers go into the image
+            # the robot's layered USD directory below assets/ (P5.04): all its layers go into the image
             "MODEL_ASSET_DIR": PurePosixPath(model_config(model).usd_relative_path).parent.as_posix(),
         }
     return BuildPlan(model, tag or default_tag(release, model, core_labels[L.CORE_VERSION], engine), core_image,

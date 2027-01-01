@@ -1,0 +1,8 @@
+#usda 1.0
+(
+    doc = "RB-Y1 Model A v1.2: collision shapes of assets/robots/collision_shapes.json. Written by tools/build_collision_layer.py; do not edit by hand."
+    metersPerUnit = 1
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The layered robot USD (plan task P5.04): which layer owns which attribute, and the checks that keep it so.
 
-Every robot model has one directory ``assets/robots/<robot>/<version>/isaac/`` with four layers:
+Every robot model has one directory ``assets/robots/<robot>/<version>/isaac/`` with five layers:
 
 ==================  =====================================================================================
 ``robot.usd``       Frozen base: the hand-tuned crate of the 4bb8828 assets (geometry, colliders, visuals,
@@ -11,14 +11,21 @@ Every robot model has one directory ``assets/robots/<robot>/<version>/isaac/`` w
                     URDF describes. Written only by ``tools/sync_urdf_to_usd.py``.
 ``physics.usda``    Engine tuning: drives (stiffness and damping 0, ``maxForce``), joint speed limits,
                     articulation solver settings, collision offsets, physics materials. Reviewed by hand.
-``interface.usda``  The layer to open or reference: it sublayers the three (strongest first) and carries the
+``collision.usda``  Collision shapes of ``assets/robots/collision_shapes.json`` that replace or extend those of the
+                    base. Written only by ``tools/build_collision_layer.py``.
+``interface.usda``  The layer to open or reference: it sublayers the four (strongest first) and carries the
                     root-layer metadata of the 4bb8828 crate (USD reads it from the opened layer only).
 ==================  =====================================================================================
 
 Armature and joint friction are in no layer: the plant applies them at run time from the control JSON, the single
-source of joint physics (DEC-03). The two overlays own disjoint attributes, so their order does not matter; the
-base is weakest, and :func:`ownership_problems` makes sure it authors nothing an overlay owns, so an overlay value
-is never shadowed and never only a duplicate.
+source of joint physics (DEC-03). The overlays own disjoint attributes, so their order does not matter; the base is
+weakest, and :func:`ownership_problems` makes sure it authors nothing ``urdf.usda`` or ``physics.usda`` owns, so a
+value of theirs is never shadowed and never only a duplicate.
+
+``collision.usda`` owns prims instead of attribute names (DEC-95). It switches off the ``collisions`` scope of a body
+and defines ``collision_shapes`` beside it, which the base does not have. Its only override of a base value is the
+``radius`` of the mecanum roller spheres, a deliberate exception: the plant's wheel friction and the wheels'
+collision groups find these spheres by path, so they can be neither replaced nor renamed.
 
 Needs ``pxr`` (usd-core) and ``numpy``; Isaac Sim is not started.
 """
@@ -27,6 +34,7 @@ from __future__ import annotations
 import enum
 import json
 import math
+import re
 import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -42,8 +50,9 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from rby1_sim.models import registry  # noqa: E402  (tools run from a checkout without an install)
 
 BASE, URDF, PHYSICS, INTERFACE = "robot.usd", "urdf.usda", "physics.usda", "interface.usda"
+COLLISION = "collision.usda"
 # interface.usda subLayers, strongest first
-SUBLAYERS = (f"./{URDF}", f"./{PHYSICS}", f"./{BASE}")
+SUBLAYERS = (f"./{URDF}", f"./{PHYSICS}", f"./{COLLISION}", f"./{BASE}")
 # Crate version of the frozen base: the version of the 4bb8828 files, which every Isaac Sim 5.x/6.x reads.
 BASE_CRATE_VERSION = "0.9.0"
 TIME_CODES_PER_SECOND = 60.0
@@ -98,6 +107,7 @@ class Owner(enum.Enum):
     BASE = BASE
     URDF = URDF
     PHYSICS = PHYSICS
+    COLLISION = COLLISION
     RUNTIME = "control JSON at run time"
 
 
@@ -155,7 +165,11 @@ def committed_urdf_names(asset: RobotAsset, assets_dir: Path = ASSETS_DIR) -> Ur
 
 
 def owner_of(prim_name: str, attribute: str, urdf: UrdfNames) -> Owner:
-    """The layer that may author ``attribute`` on a prim named ``prim_name``."""
+    """The layer that may author ``attribute`` on a prim named ``prim_name``.
+
+    Never :attr:`Owner.COLLISION`: what ``collision.usda`` may author depends on the prim's path, not on the
+    attribute's name (:func:`_collision_problems`).
+    """
     if attribute in URDF_INERTIAL_ATTRIBUTES and prim_name in urdf.inertial_links:
         return Owner.URDF
     if attribute in URDF_LIMIT_ATTRIBUTES and prim_name in urdf.limited_joints:
@@ -197,9 +211,100 @@ def _overlay_problems(layer: Sdf.Layer, owner: Owner, urdf: UrdfNames) -> list[s
     return problems
 
 
+# collision.usda: below a rigid body, the scope of the base's colliders and the scope of the table's shapes.
+BASE_COLLIDERS, COLLISION_SHAPES = "collisions", "collision_shapes"
+COLLISION_API = "PhysicsCollisionAPI"
+_PLACEMENT_ATTRIBUTES = frozenset({"extent", "purpose", "xformOp:translate", "xformOpOrder"})
+# The attributes of each shape type. A contact offset, a material or a mass is not among them: the first two are
+# engine tuning (physics.usda, the plant), and a body's mass properties are the URDF's whatever its colliders are.
+SHAPE_ATTRIBUTES = {
+    "Cube": _PLACEMENT_ATTRIBUTES | {"size", "xformOp:orient", "xformOp:scale"},
+    "Capsule": _PLACEMENT_ATTRIBUTES | {"axis", "radius", "height"},
+}
+# What the layer may hold beside prims. A sublayer or a relocation would change prims that are not its own.
+_HEADER = frozenset({"documentation", "timeCodesPerSecond", "upAxis", "metersPerUnit"})
+# An attribute that holds nothing but one value: no time samples, connections or metadata.
+_PLAIN_ATTRIBUTE = frozenset({"typeName", "variability", "custom", "default"})
+ROLLER_SPHERE_PATH = re.compile(r"/[^/]+/wheel_[a-z]+_link/Roller_\d+/Sphere_[0-5]")
+
+
+def api_schemas(spec: Sdf.PrimSpec) -> list[str]:
+    """The API schemas a prim spec applies."""
+    return list(spec.GetInfo("apiSchemas").ApplyOperations([])) if spec.HasInfo("apiSchemas") else []
+
+
+def _is_body(layer: Sdf.Layer, path: Sdf.Path) -> bool:
+    spec = layer.GetPrimAtPath(path)
+    return spec is not None and "PhysicsRigidBodyAPI" in api_schemas(spec)
+
+
+@dataclass(frozen=True)
+class _PrimRule:
+    """What ``collision.usda`` may author on one prim."""
+
+    role: str
+    specifier: Sdf.Specifier = Sdf.SpecifierOver
+    type_names: frozenset[str] = frozenset({""})
+    metadata: frozenset[str] = frozenset()
+    attributes: frozenset[str] = frozenset()
+    in_base: bool = True
+    """Whether the base has the prim (an override) or must not have it (a prim of the collision layer)."""
+
+
+def _collision_rule(spec: Sdf.PrimSpec, base: Sdf.Layer) -> _PrimRule:
+    path, parent = spec.path, spec.path.GetParentPath()
+    if path.name == BASE_COLLIDERS and _is_body(base, parent):
+        return _PrimRule("the base colliders of a body", metadata=frozenset({"active"}))
+    if path.name == COLLISION_SHAPES and _is_body(base, parent):
+        return _PrimRule("the shapes of a body", Sdf.SpecifierDef, frozenset({"Xform"}), in_base=False)
+    if parent.name == COLLISION_SHAPES and _is_body(base, parent.GetParentPath()):
+        return _PrimRule("a collision shape", Sdf.SpecifierDef, frozenset(SHAPE_ATTRIBUTES), frozenset({"apiSchemas"}),
+                         SHAPE_ATTRIBUTES.get(spec.typeName, frozenset()), in_base=False)
+    if ROLLER_SPHERE_PATH.fullmatch(str(path)):
+        return _PrimRule("a roller sphere", attributes=frozenset({"radius"}))
+    return _PrimRule("a parent of the prims above")
+
+
+def _is_plain_value(attribute: Sdf.AttributeSpec) -> bool:
+    return (set(attribute.ListInfoKeys()) == _PLAIN_ATTRIBUTE
+            and not isinstance(attribute.default, Sdf.ValueBlock))  # a block hides the base's value
+
+
+def _collision_problems(layer: Sdf.Layer, base: Sdf.Layer, urdf: UrdfNames) -> list[str]:
+    """``collision.usda`` switches base colliders off, defines shapes beside them and sets roller radii; no more.
+
+    Whether the values are those of the shape table is up to ``tools/build_collision_layer.py --check``.
+    """
+    problems = [f"{COLLISION}: has {key}" for key in sorted(set(layer.pseudoRoot.ListInfoKeys()) - _HEADER)]
+    for spec in prim_specs(layer):
+        rule = _collision_rule(spec, base)
+        where = f"{COLLISION}: {spec.path}"
+        if spec.specifier != rule.specifier or spec.typeName not in rule.type_names:
+            authored = f"{spec.specifier.displayName.lower()} {spec.typeName}".strip()
+            problems.append(f"{where} is authored as '{authored}', which {rule.role} may not be")
+        if (base.GetPrimAtPath(spec.path) is not None) is not rule.in_base:
+            problems.append(f"{where} is {'not in' if rule.in_base else 'also in'} the base")
+        metadata = sorted(set(spec.ListInfoKeys()) - {"specifier", "typeName"} - rule.metadata)
+        if metadata:
+            problems.append(f"{where} authors {', '.join(metadata)}")
+        if "active" in rule.metadata and not (spec.HasInfo("active") and spec.active is False):
+            problems.append(f"{where} does not switch the base colliders off (active = false)")
+        if "apiSchemas" in rule.metadata and api_schemas(spec) != [COLLISION_API]:
+            problems.append(f"{where} applies {api_schemas(spec)}, expected [{COLLISION_API}]")
+        if spec.relationships:
+            problems.append(f"{where} authors relationships")
+        for name in sorted(set(spec.attributes.keys()) - rule.attributes):
+            found = owner_of(spec.name, name, urdf)
+            problems.append(f"{where}.{name} " + (f"belongs to {found.value}" if found is not Owner.BASE else
+                                                  f"is not an attribute of {rule.role}"))
+        problems += [f"{where}.{name} is not a plain value" for name, attribute in spec.attributes.items()
+                     if name in rule.attributes and not _is_plain_value(attribute)]
+    return problems
+
+
 def ownership_problems(asset: RobotAsset, urdf: UrdfNames, assets_dir: Path = ASSETS_DIR) -> list[str]:
     """Everything that breaks the layer contract of one robot directory (empty when it holds)."""
-    paths = {layer: asset.path(layer, assets_dir) for layer in (BASE, URDF, PHYSICS, INTERFACE)}
+    paths = {layer: asset.path(layer, assets_dir) for layer in (BASE, URDF, PHYSICS, COLLISION, INTERFACE)}
     missing = [str(path) for path in paths.values() if not path.is_file()]
     if missing:
         return [f"missing {', '.join(missing)}"]
@@ -213,6 +318,7 @@ def ownership_problems(asset: RobotAsset, urdf: UrdfNames, assets_dir: Path = AS
                 problems.append(f"{BASE}: {spec.path}.{name} belongs to {found.value}")
     problems += _overlay_problems(layers[URDF], Owner.URDF, urdf)
     problems += _overlay_problems(layers[PHYSICS], Owner.PHYSICS, urdf)
+    problems += _collision_problems(layers[COLLISION], base, urdf)
     interface = layers[INTERFACE]
     if tuple(interface.subLayerPaths) != SUBLAYERS:
         problems.append(f"{INTERFACE}: subLayers {list(interface.subLayerPaths)}, expected {list(SUBLAYERS)}")
@@ -321,7 +427,9 @@ def composed_differences(old: Usd.Stage, new: Usd.Stage) -> list[Difference]:
 
 
 # The changes P5.04 declares between the 4bb8828 crate and the layered asset, as (name, rule). A rule takes the
-# prim name, the attribute name and the new value and says whether a difference is that change.
+# prim name, the attribute name and the new value and says whether a difference is that change. They do not cover
+# collision.usda, which changes the colliders on purpose: the comparison mutes that layer, and the shape table says
+# what it changes.
 SOLVER_ITERATIONS = {"physxArticulation:solverPositionIterationCount": 4,
                      "physxArticulation:solverVelocityIterationCount": 1}
 DRIVE_GAINS = frozenset({"drive:angular:physics:stiffness", "drive:angular:physics:damping"})

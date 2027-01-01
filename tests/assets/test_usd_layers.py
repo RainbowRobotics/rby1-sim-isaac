@@ -66,7 +66,7 @@ def test_a_urdf_attribute_moved_into_the_base_breaks_the_layer_contract(tmp_path
     assets = tmp_path / "assets"
     directory = assets / asset.directory
     directory.mkdir(parents=True)
-    for layer in (layers.BASE, layers.URDF, layers.PHYSICS, layers.INTERFACE):
+    for layer in (layers.BASE, layers.URDF, layers.PHYSICS, layers.COLLISION, layers.INTERFACE):
         (directory / layer).write_bytes(asset.path(layer).read_bytes())
     overlay = Sdf.Layer.FindOrOpen(str(directory / layers.URDF))
     base = Sdf.Layer.FindOrOpen(str(directory / layers.BASE))
@@ -131,9 +131,16 @@ def test_a_flat_path_composes_the_layered_robot() -> None:
 
 @pytest.mark.parametrize("asset", layers.ROBOT_ASSETS, ids=ASSET_IDS)
 def test_composed_robot_is_the_4bb8828_robot_but_the_declared_changes(asset: layers.RobotAsset, frozen_crate) -> None:
-    """The P5.04 acceptance: flatten(interface.usda) vs the old crate differs only in the declared list."""
+    """The P5.04 acceptance: flatten(interface.usda) vs the old crate differs only in the declared list.
+
+    collision.usda is muted: it changes the colliders on purpose, and test_collision_layer.py checks that it changes
+    exactly what the shape table says.
+    """
     old = Usd.Stage.Open(str(frozen_crate(asset)))
     new = Usd.Stage.Open(str(asset.path(layers.INTERFACE)))
+    new.MuteLayer(str(asset.path(layers.COLLISION)))
+    assert [Path(layer.realPath).name for layer in new.GetLayerStack(includeSessionLayers=False)] == [
+        layers.INTERFACE, layers.URDF, layers.PHYSICS, layers.BASE]
     differences = layers.composed_differences(old, new)
     assert layers.undeclared_differences(asset, differences) == []
     changed = {difference.path.rpartition(".")[2] for difference in differences}
@@ -168,6 +175,7 @@ def test_freeze_reproduces_the_committed_layers(asset: layers.RobotAsset, frozen
                     ",".join(sorted(names.limited_joints))], check=True, capture_output=True, env=environment)
     for layer in (layers.URDF, layers.PHYSICS, layers.INTERFACE):
         assert (tmp_path / layer).read_bytes() == asset.path(layer).read_bytes(), layer
+    assert not (tmp_path / layers.COLLISION).exists()  # tools/build_collision_layer.py is its only writer
     # the crate bytes depend on the usd-core release; the content must not
     rebuilt, committed = Usd.Stage.Open(str(tmp_path / layers.BASE)), Usd.Stage.Open(str(asset.path(layers.BASE)))
     assert layers.composed_differences(committed, rebuilt) == []
@@ -224,9 +232,10 @@ def tiny(tmp_path: Path) -> tuple[Path, Path, sync.Target]:
                                   Sdf.ValueTypeNames.Float)
     stiffness.default = 0.0
     physics.Save()
-    urdf = Sdf.Layer.CreateNew(str(directory / layers.URDF))
-    _header(urdf)
-    urdf.Save()
+    for name in (layers.URDF, layers.COLLISION):
+        empty = Sdf.Layer.CreateNew(str(directory / name))
+        _header(empty)
+        empty.Save()
     interface = Sdf.Layer.CreateNew(str(directory / layers.INTERFACE))
     _header(interface)
     interface.subLayerPaths = list(layers.SUBLAYERS)
@@ -278,7 +287,7 @@ def test_check_fails_on_a_mass_injected_into_urdf_usda(tiny) -> None:
     assert _check(assets, sdk, target) == 0
 
 
-@pytest.mark.parametrize("layer", [layers.BASE, layers.PHYSICS])
+@pytest.mark.parametrize("layer", [layers.BASE, layers.PHYSICS, layers.COLLISION])
 def test_check_fails_on_a_mass_injected_into_another_layer(tiny, layer: str, capsys) -> None:
     """The URDF value in urdf.usda still wins, so only the layer check can see the shadowed duplicate."""
     assets, sdk, target = tiny

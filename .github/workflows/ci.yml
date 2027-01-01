@@ -182,7 +182,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # the sync tool needs only pxr and numpy; the pin helper needs only the standard library and src/
+      # the asset tools need only pxr and numpy; the pin helper needs only the standard library and src/
       - run: python -m pip install usd-core numpy
       - id: sdk
         run: python tools/ci/sdk_pin.py --github-output
@@ -211,17 +211,22 @@ jobs:
           identical=$(grep -c ': identical (' sync.log || true)
           echo "sync_urdf_to_usd exit $status, $identical of $targets USD targets identical"
           if [ "$status" -ne 0 ] || [ "$identical" -ne "$targets" ]; then exit 1; fi
+      # DEC-95: collision.usda of every robot is what the tool makes of assets/robots/collision_shapes.json.
+      - name: Compare the collision layers with the shape table
+        run: python tools/build_collision_layer.py --check
       # The gate itself (P5.05): a mass edited by hand into urdf.usda (a value the URDF does not give) or into the
-      # frozen base (a value shadowed by urdf.usda, caught by the layer check) must turn --check red.
+      # frozen base or the collision layer (a value shadowed by urdf.usda, caught by the layer check) must turn
+      # --check red.
       - name: The check fails on an injected mass
         run: |
-          for layer in urdf.usda robot.usd; do
+          for layer in urdf.usda collision.usda robot.usd; do
             rm -rf _injected && cp -R assets _injected
             python - "_injected/robots/a/1.2/isaac/$layer" <<'EOF'
           import sys
           from pxr import Sdf
           layer = Sdf.Layer.FindOrOpen(sys.argv[1])
-          prim = layer.GetPrimAtPath("/RBY1_A_v1_2/link_torso_5")
+          path = "/RBY1_A_v1_2/link_torso_5"
+          prim = layer.GetPrimAtPath(path) or Sdf.CreatePrimInLayer(layer, path)
           mass = prim.attributes.get("physics:mass") or Sdf.AttributeSpec(prim, "physics:mass", Sdf.ValueTypeNames.Float)
           mass.default = 99.0
           layer.Save()

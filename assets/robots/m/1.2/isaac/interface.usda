@@ -24,13 +24,14 @@
         }
     }
     defaultPrim = "RBY1_M_v1_2"
-    doc = "RB-Y1 Model M v1.2: open or reference this layer. It composes urdf.usda, physics.usda and the frozen base robot.usd (strongest first)."
+    doc = "RB-Y1 Model M v1.2: open or reference this layer. It composes urdf.usda, physics.usda, collision.usda and the frozen base robot.usd (strongest first)."
     endTimeCode = 1000000
     metersPerUnit = 1
     startTimeCode = 0
     subLayers = [
         @./urdf.usda@,
         @./physics.usda@,
+        @./collision.usda@,
         @./robot.usd@
     ]
     timeCodesPerSecond = 60

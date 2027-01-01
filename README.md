@@ -544,14 +544,16 @@ Each robot model is a layered USD in `assets/robots/<robot>/<version>/isaac/` (P
 
 | Layer | Holds | Written by |
 |---|---|---|
-| `interface.usda` | Only the stage settings (units, time codes, saved camera and render settings), which USD reads from the opened layer; it composes the three below. Open or reference this one. | `tools/freeze_usd_base.py` |
+| `interface.usda` | Only the stage settings (units, time codes, saved camera and render settings), which USD reads from the opened layer; it composes the four below. Open or reference this one. | `tools/freeze_usd_base.py` |
 | `urdf.usda` | Mass, center of mass, inertia and joint limits of the bodies and joints the rby1-sdk URDF describes | `tools/sync_urdf_to_usd.py` only |
 | `physics.usda` | Engine tuning: drives (stiffness and damping 0, `maxForce`), joint speed limits, solver iterations, collision offsets, physics materials | hand, reviewed |
+| `collision.usda` | Collision shapes that replace or extend those of the base (DEC-95): the radii of the mecanum roller spheres of Model M | `tools/build_collision_layer.py` only |
 | `robot.usd` | Frozen base: geometry, colliders, visuals, mecanum rollers, joint frames | never (frozen from the earlier assets) |
 
 Armature and joint friction are in no layer: the simulator applies them from the control JSON at run time, the
 same file rby1 core runs its servo with. A layer may author only what it owns (`tools/usd_layers.py`), and
-`tools/sync_urdf_to_usd.py --check` fails otherwise. The flat files `assets/model_v_1_2_a.usd`,
+`tools/sync_urdf_to_usd.py --check` fails otherwise. Only `collision.usda` overrides values of the base, the radii of
+the roller spheres. The flat files `assets/model_v_1_2_a.usd`,
 `model_v_1_2_m.usd` and `model_v_1_3_m.usd` are deprecated: they only forward to `interface.usda`
 ([docs/deprecations.md](docs/deprecations.md)). The rby1 core computes gravity compensation and joint
 limits from the URDF of the rby1-sdk release it is built with, so the assets and the image must be of the same
@@ -593,11 +595,20 @@ with P5.06), so a gripper difference keeps the exit status at 1 until it is fixe
 what (`--check` fails when it no longer matches the URDFs). Commit the changed layers and that file together with
 the layers' new sha256 in `release.toml` `[assets]` (`python -m rby1_sim.release --check` lists them).
 
-The tool does not copy the URDF `effort`: `drive:*:physics:maxForce` in `physics.usda` is the measured servo
-saturation (841 / 369 / 136.5 / 78 / 70 / 21.8 N·m for torso_0-2 / torso_3-5 / arm_0-2 / arm_3 / arm_4-5 / arm_6;
-Model M v1.3 arm_6 70 N·m, see above), while the URDF value is the gear's momentary rating (647 / 232.3 / 110 / 54
-/ 31 / 31 N·m). Joint speed limits, drive gains, colliders and meshes are not touched either. The torque plant does
-not use this value: it sets `maxForce` to the safety bound of the control JSON after each reset
+The collision shapes of the USD assets have one source, the table `assets/robots/collision_shapes.json` (the MuJoCo
+engine uses those of its MJCF). After an edit of it, write the layers and update their sha256 in `release.toml` as
+above:
+
+```bash
+python tools/build_collision_layer.py --check   # exit 1 if a collision layer is not what the table says
+python tools/build_collision_layer.py           # write collision.usda of each robot
+```
+
+`tools/sync_urdf_to_usd.py` does not copy the URDF `effort`: `drive:*:physics:maxForce` in `physics.usda` is the
+measured servo saturation (841 / 369 / 136.5 / 78 / 70 / 21.8 N·m for torso_0-2 / torso_3-5 / arm_0-2 / arm_3 /
+arm_4-5 / arm_6; Model M v1.3 arm_6 70 N·m, see above), while the URDF value is the gear's momentary rating (647 /
+232.3 / 110 / 54 / 31 / 31 N·m). Joint speed limits, drive gains, colliders and meshes are not touched either. The
+torque plant does not use this value: it sets `maxForce` to the safety bound of the control JSON after each reset
 ([docs/control-json.md](docs/control-json.md#torque-plant)).
 
 ## Docker image tag convention

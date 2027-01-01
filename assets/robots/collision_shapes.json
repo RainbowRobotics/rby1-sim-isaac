@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "units": "m; shapes are in the frame of their body; capsule height excludes the caps; orientation is a unit quaternion (w, x, y, z)",
+  "shape_sets": {},
+  "roller_sets": {
+    "mecanum_76": {
+      "source": "r = wheel_radius - sqrt(roller_center_radius^2 + y^2 / 2) for a sphere at y on a roller axis at 45 deg: every sphere touches the wheel's circle",
+      "wheel_radius": 0.076,
+      "roller_center_radius": 0.06116,
+      "radii": {
+        "Sphere_0": 0.010971,
+        "Sphere_1": 0.013419,
+        "Sphere_2": 0.014681,
+        "Sphere_3": 0.014681,
+        "Sphere_4": 0.013419,
+        "Sphere_5": 0.010971
+      }
+    }
+  },
+  "robots": {
+    "a_1.2": {
+      "shape_sets": [],
+      "keep_base_colliders": [],
+      "roller_set": null
+    },
+    "m_1.2": {
+      "shape_sets": [],
+      "keep_base_colliders": [],
+      "roller_set": "mecanum_76"
+    },
+    "m_1.3": {
+      "shape_sets": [],
+      "keep_base_colliders": [],
+      "roller_set": "mecanum_76"
+    }
+  },
+  "grippers": {}
+}

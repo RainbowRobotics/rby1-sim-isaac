@@ -115,6 +115,18 @@ Behaviour changes (DEC-64):
   gripper USDs are checked but no longer rewritten in place (their layering is P5.06). Write mode exits 1 when
   something it may not fix remains. It also writes `assets/robots/urdf_names.json`, the URDF names the offline
   layer tests use, and `--check` fails when that record no longer matches the URDFs.
+- **The mecanum wheels of Model M roll on one radius in Isaac Sim** (DEC-95): over a revolution the height of a
+  wheel's axis varies by 0.16 mm instead of 2.30 mm, because every collision sphere of a roller now touches the
+  wheel's 76 mm circle (the two outer pairs have a radius of 13.419 and 10.971 mm instead of 12.126 and 7.016 mm).
+  The largest rolling radius, and with it the height the robot stands at, is unchanged, and so are the joints, masses
+  and sphere positions. A bitwise replay of a Model M recording made with the old rollers
+  ([tests/golden/udp/TOLERANCES.md](tests/golden/udp/TOLERANCES.md)) no longer matches: run it with the assets the
+  recording was made with.
+- **Each robot has a fifth USD layer, `collision.usda`** (DEC-95): the collision shapes that replace or extend those of
+  the frozen base. Their source is the table `assets/robots/collision_shapes.json`; `tools/build_collision_layer.py`
+  writes the layers and `--check` (CI) compares them. `interface.usda` composes the layer, so a tool that copies the
+  layers of a robot one by one must copy this one too. The MuJoCo engine uses no USD: its collision shapes, those of
+  the MJCF, do not change.
 - **The shipped gripper moved to `assets/grippers/rb_gripper/`** (P5.06): `gripper.json` schema 1.0 and
   `isaac/rb_gripper_{left,right}.usd`, re-saved without the authoring machine's paths in their metadata (the
   composed prims are unchanged). `assets/gripper/rb_gripper/` keeps text layers that only forward to the new files,

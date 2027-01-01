@@ -1,0 +1,1079 @@
+#usda 1.0
+(
+    doc = "RB-Y1 Model M v1.2: collision shapes of assets/robots/collision_shapes.json. Written by tools/build_collision_layer.py; do not edit by hand."
+    metersPerUnit = 1
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+over "RBY1_M_v1_2"
+{
+    over "wheel_fl_link"
+    {
+        over "Roller_00"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_01"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_02"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_03"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_04"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_05"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_06"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_07"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+    }
+
+    over "wheel_fr_link"
+    {
+        over "Roller_00"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_01"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_02"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_03"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_04"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_05"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_06"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_07"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+    }
+
+    over "wheel_rr_link"
+    {
+        over "Roller_00"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_01"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_02"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_03"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_04"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_05"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_06"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_07"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+    }
+
+    over "wheel_rl_link"
+    {
+        over "Roller_00"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_01"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_02"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_03"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_04"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_05"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_06"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+
+        over "Roller_07"
+        {
+            over "Sphere_0"
+            {
+                double radius = 0.010971
+            }
+
+            over "Sphere_1"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_2"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_3"
+            {
+                double radius = 0.014681
+            }
+
+            over "Sphere_4"
+            {
+                double radius = 0.013419
+            }
+
+            over "Sphere_5"
+            {
+                double radius = 0.010971
+            }
+        }
+    }
+}
+

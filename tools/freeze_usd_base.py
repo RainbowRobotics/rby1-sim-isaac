@@ -11,7 +11,9 @@ the built crates, not regenerated (Model M v1.3 cannot be rebuilt: its build scr
     python tools/freeze_usd_base.py --sdk-dir ~/rby1-sdk               # all models, crates from git history
     python tools/freeze_usd_base.py --sdk-dir ~/rby1-sdk --model m_1.3 --source old/model_v_1_3_m.usd
 
-Writes all four layers of a model, replacing existing ones. Needs ``pxr`` (usd-core).
+Writes the layers of a model except ``collision.usda``, replacing existing ones: the collision shapes are not in the
+4bb8828 crates but in a table of their own (``tools/build_collision_layer.py``). ``interface.usda`` composes that layer
+too, so another ``--assets-dir`` also needs a copy of the model's committed ``collision.usda``. Needs ``pxr`` (usd-core).
 """
 from __future__ import annotations
 
@@ -55,8 +57,8 @@ def _documentation(asset: layers.RobotAsset, layer: str) -> str:
         layers.PHYSICS: f"RB-Y1 {name}: engine tuning (drives, joint speed limits, solver, collision offsets, "
                         "physics materials). Drive gains are 0: rby1 core runs the servo. Armature and joint "
                         "friction come from the control JSON at run time.",
-        layers.INTERFACE: f"RB-Y1 {name}: open or reference this layer. It composes urdf.usda, physics.usda and "
-                          "the frozen base robot.usd (strongest first).",
+        layers.INTERFACE: f"RB-Y1 {name}: open or reference this layer. It composes urdf.usda, physics.usda, "
+                          "collision.usda and the frozen base robot.usd (strongest first).",
     }[layer]
 
 
@@ -72,7 +74,7 @@ def _new_layer(path: Path, asset: layers.RobotAsset, kind: str, source: Sdf.Laye
 
 
 def split(source_path: Path, asset: layers.RobotAsset, urdf: layers.UrdfNames, out_dir: Path) -> SplitReport:
-    """Write the four layers of ``asset`` into ``out_dir`` from the flat crate ``source_path``."""
+    """Write the layers of ``asset`` but ``collision.usda`` into ``out_dir`` from the flat crate ``source_path``."""
     source = Sdf.Layer.OpenAsAnonymous(str(source_path))
     if source.subLayerPaths:
         raise SystemExit(f"{source_path}: has subLayers; only a flat crate can be split")
