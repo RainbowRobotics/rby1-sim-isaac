@@ -58,8 +58,9 @@ def delta_tar(path: Path, core_files: dict[str, bytes], skip: frozenset[str] = f
         add(tar, "opt/rby1/sim/site-packages/rby1_sdk/__init__.py", b"" if not big else b"x" * big)
         add(tar, "opt/rby1/sim/assets")
         add(tar, "opt/rby1/sim/assets/model_v_1_3_m.usd", b"usd")
-        if ib.ENTRYPOINT not in skip:
-            add(tar, ib.ENTRYPOINT, b"#!/bin/sh\n", owner=(0, 0), mode=0o755)
+        for name in ib.ISAAC_EXECUTABLES:
+            if name not in skip:
+                add(tar, name, b"#!/bin/sh\n", owner=(0, 0), mode=0o755)
         if ib.LEGACY_CORE_LINK[0] not in skip:
             add(tar, ib.LEGACY_CORE_LINK[0], owner=(0, 0), link=ib.LEGACY_CORE_LINK[1])
     return tarfile.open(path)
@@ -84,7 +85,7 @@ def test_the_stub_core_passes_the_image_check_of_a_built_image(tmp_path: Path) -
         report = verify_built_image("delta", M13, ib.DeltaImage("delta", delta, planned_labels(core)))
         assert report.problems == ()
         assert ib.delta_problems(delta) == ([], sum(len(data) for data in files.values()) + len(b"usd")
-                                            + len(b"#!/bin/sh\n"))
+                                            + len(ib.ISAAC_EXECUTABLES) * len(b"#!/bin/sh\n"))
     assert "app_main" not in " ".join(files)  # a stub, nothing that could run as Core
 
 
@@ -111,7 +112,7 @@ def test_the_labels_are_those_of_the_runtime_stage_with_the_build_args(tmp_path:
 
 @pytest.mark.parametrize("skip, expected", [
     (frozenset({"opt/rby1"}), "/opt/rby1 must be a directory owned by root"),
-    (frozenset({ib.ENTRYPOINT}), "must be an executable file"),
+    *((frozenset({name}), f"/{name} must be an executable file") for name in ib.ISAAC_EXECUTABLES),
     (frozenset({ib.LEGACY_CORE_LINK[0]}), "must be a link to /opt/rby1/core"),
 ])
 def test_a_broken_layout_is_found(tmp_path: Path, skip: frozenset[str], expected: str) -> None:
@@ -265,7 +266,8 @@ SITE = "opt/rby1/sim/venv/lib/python3.10/site-packages"
 
 
 def mujoco_image_tar(path: Path, core_files: dict[str, bytes], mujoco: tuple[str, ...] = ("3.2.0",),
-                     sim_owner: tuple[int, int] = SIM, venv: bool = True) -> tarfile.TarFile:
+                     sim_owner: tuple[int, int] = SIM, venv: bool = True,
+                     executable_mode: int = 0o755) -> tarfile.TarFile:
     """The file system of a MuJoCo image as the tar exporter writes it (the base trimmed to what is checked)."""
     with tarfile.open(path, "w") as tar:
         for name in ("opt", "opt/rby1", "opt/rby1/sim", "opt/rby1/sim/venv", "opt/rby1/sim/venv/bin"):
@@ -280,6 +282,8 @@ def mujoco_image_tar(path: Path, core_files: dict[str, bytes], mujoco: tuple[str
             add(tar, f"opt/rby1/core/{name}", data, mode=0o755 if name.endswith("app_main") else 0o644)
         add(tar, "opt/rby1/sim/src", owner=sim_owner)
         add(tar, "opt/rby1/sim/src/rby1_sim/__init__.py", b"", owner=sim_owner)
+        for name in ib.EXECUTABLES:
+            add(tar, name, b"#!/bin/sh\n", owner=(0, 0), mode=executable_mode)
     return tarfile.open(path)
 
 
@@ -313,7 +317,16 @@ def test_a_stub_core_mujoco_image_passes_the_checks(tmp_path: Path) -> None:
         report = verify_built_image("image", M13, ib.DeltaImage("image", image, mujoco_labels(core)), "mujoco")
         assert report.problems == ()
         problems, size = ib.mujoco_image_problems(image, None)
-    assert problems == [] and size == sum(len(data) for data in files.values()) + len(b"Name: mujoco\n")
+    assert problems == [] and size == (sum(len(data) for data in files.values()) + len(b"Name: mujoco\n")
+                                       + len(ib.EXECUTABLES) * len(b"#!/bin/sh\n"))
+
+
+def test_a_mujoco_image_whose_scripts_cannot_run_is_refused(tmp_path: Path) -> None:
+    _, files = stub_core_files(tmp_path)
+    with mujoco_image_tar(tmp_path / "image.tar", files, executable_mode=0o644) as image:
+        problems, _ = ib.mujoco_image_problems(image, None)
+    assert [problem for problem in problems if "executable" in problem] == [
+        f"/{name} must be an executable file" for name in ib.EXECUTABLES]
 
 
 def test_an_isaac_labelled_image_is_not_a_mujoco_image(tmp_path: Path) -> None:

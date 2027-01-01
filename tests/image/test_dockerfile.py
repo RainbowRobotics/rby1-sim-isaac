@@ -145,3 +145,13 @@ def test_core_is_installed_where_the_install_paths_say() -> None:
     assert "/out/opt/rby1/core/" in DOCKERFILE and L.CORE_ROOT == "/opt/rby1/core"
     assert "ln -s /opt/rby1/core /out/opt/rby1-sim-isaac/sdk" in DOCKERFILE
     assert 'ENTRYPOINT ["/opt/rby1/sim/bin/entrypoint.sh"]' in DOCKERFILE
+
+
+def test_the_image_replaces_the_health_check_of_its_base() -> None:
+    # The base's reads the log of an app this image does not run: the container stayed "unhealthy" for its whole life.
+    assert 'CMD ["/opt/rby1/sim/bin/healthcheck.sh"]' in next(
+        line for line in stages()["runtime"] if line.startswith("HEALTHCHECK"))
+
+
+def test_the_image_never_accepts_the_license_itself() -> None:
+    assert "ACCEPT_EULA" not in DOCKERFILE  # DEC-94: the user types it

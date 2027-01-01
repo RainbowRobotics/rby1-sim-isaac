@@ -475,7 +475,8 @@ class SessionLaunch:
         if runtime.nvidia_license_env:
             # DEC-45: ACCEPT_EULA only after the stored consent (checked before this runs).
             args += ["--env", "ACCEPT_EULA=Y", *self._usage_data_args()]
-        args += ["--env", "PYTHONUNBUFFERED=1"]
+        # External: this run starts Core itself (core_exec_args), for its own log and for rby1-sim core restart.
+        args += ["--env", "PYTHONUNBUFFERED=1", "--env", "RBY1_SIM_CORE=external"]
         for volume in self.volumes:
             args += ["--mount", _mount("volume", volume.name, volume.target)]
         if runtime.reads_profile:

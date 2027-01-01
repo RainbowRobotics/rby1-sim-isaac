@@ -73,6 +73,10 @@ ROOT_OWNED_DIRS = ("opt", "opt/rby1", "opt/rby1/sim")
 SIM_OWNED_TREES = ("opt/rby1/core", "opt/rby1/sim/src", "opt/rby1/sim/site-packages", "opt/rby1/sim/assets")
 LEGACY_CORE_LINK = ("opt/rby1-sim-isaac/sdk", L.CORE_ROOT)
 ENTRYPOINT = "opt/rby1/sim/bin/entrypoint.sh"
+# What Docker and the user run in a container (DEC-93), in both engine images.
+EXECUTABLES = (ENTRYPOINT, "opt/rby1/sim/bin/healthcheck.sh", "usr/local/bin/rby1-reset")
+ISAAC_EXECUTABLES = (*EXECUTABLES, "opt/rby1/sim/bin/isaac_plant.sh", "opt/rby1/sim/bin/kit_python_status.sh",
+                     "opt/rby1/sim/bin/kit_python.sh")
 CORE_APP_MAIN = Path("root") / "exe" / "app" / "app_main"
 # ELF e_machine of the Core executable per target architecture (TARGETARCH): a Core image of the host's
 # architecture copied into an image of another one would pass every label check and fail only at run time.
@@ -278,6 +282,11 @@ def owner_problems(members: Mapping[str, tarfile.TarInfo], sim_owned_trees: Sequ
     return problems
 
 
+def executable_problems(members: dict[str, tarfile.TarInfo], names: Sequence[str]) -> list[str]:
+    return [f"/{name} must be an executable file" for name in names
+            if (member := members.get(name)) is None or not member.isfile() or not member.mode & 0o111]
+
+
 def delta_problems(delta: tarfile.TarFile, max_bytes: int = MAX_DELTA_BYTES) -> tuple[list[str], int]:
     """The layout and size checks of the delta; returns the problems and the bytes the image adds."""
     members = _members(delta)
@@ -285,9 +294,7 @@ def delta_problems(delta: tarfile.TarFile, max_bytes: int = MAX_DELTA_BYTES) -> 
     link, target = LEGACY_CORE_LINK
     if not (link in members and members[link].issym() and members[link].linkname == target):
         problems.append(f"/{link} must be a link to {target} (DEC-10)")
-    entrypoint = members.get(ENTRYPOINT)
-    if entrypoint is None or not entrypoint.isfile() or not entrypoint.mode & 0o111:
-        problems.append(f"/{ENTRYPOINT} must be an executable file")
+    problems += executable_problems(members, ISAAC_EXECUTABLES)
     size = sum(member.size for member in members.values() if member.isfile())
     if size > max_bytes:
         problems.append(f"the image adds {size / 1e9:.3f} GB to the base, more than {max_bytes / 1e9:.3f} GB (P3.06)")
@@ -299,7 +306,7 @@ def mujoco_image_problems(image: tarfile.TarFile, core_mujoco: str | None,
     """The layout, MuJoCo and size checks of the whole MuJoCo image's file system; returns the problems and its
     size. ``core_mujoco`` is the MuJoCo version of the Core copied in, None for a stub Core (nothing to compare)."""
     members = _members(image)
-    problems = owner_problems(members, MUJOCO_SIM_OWNED_TREES)
+    problems = owner_problems(members, MUJOCO_SIM_OWNED_TREES) + executable_problems(members, EXECUTABLES)
     python = members.get(MUJOCO_PYTHON)
     if python is None or not (python.issym() or python.isfile()):
         problems.append(f"/{MUJOCO_PYTHON} is missing: no plant venv")

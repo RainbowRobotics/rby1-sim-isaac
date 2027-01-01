@@ -108,12 +108,12 @@ def test_paths_have_no_empty_entries() -> None:
 
 def test_the_image_sets_no_library_path_for_the_plant() -> None:
     # Core's directory holds its own libmujoco.so.3.2.0: an image-wide LD_LIBRARY_PATH would make the plant's Python
-    # load it instead of the wheel's (DEC-11). Core gets the path with `docker exec --env` (rby1_sim.cli.isolation).
+    # load it instead of the wheel's (DEC-11). Core's process alone gets the path (rby1_sim.container.supervisor, rby1_sim.cli.isolation).
     runtime = " ".join(stages()["runtime"])
     assert "LD_LIBRARY_PATH" not in runtime
 
 
-def test_the_plant_is_the_entry_point_under_tini() -> None:
-    # tini forwards TERM/INT to the plant and returns its exit code (DEC-08); Core is started with docker exec.
-    assert ('ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/opt/rby1/sim/venv/bin/python", "-m", "rby1_sim.mujoco"]'
-            in DOCKERFILE)
+def test_the_entry_point_and_the_health_check() -> None:
+    # What the entry point runs, with and without Core: tests/image/test_entrypoint.py.
+    assert 'ENTRYPOINT ["/opt/rby1/sim/bin/entrypoint.sh"]' in DOCKERFILE
+    assert 'CMD ["/opt/rby1/sim/bin/healthcheck.sh"]' in DOCKERFILE

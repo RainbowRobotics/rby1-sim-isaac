@@ -29,10 +29,12 @@ from rby1_sim.common.constants import (
     ROBOT_STATE_PORT,
     STAGE_UNITS_IN_METERS,
 )
-from rby1_sim.common.errors import ExitCode, MismatchError, SimError, UsageError, exit_on_sim_error
+from rby1_sim.common.errors import ConfigError, ExitCode, MismatchError, SimError, UsageError, exit_on_sim_error
 from rby1_sim.common.grpc_address import GrpcAddress
+from rby1_sim.common.link_status import LinkStatusFile, is_supervised
 from rby1_sim.common.reset_marker import DEFAULT_RESET_MARKER, ResetMarker
 from rby1_sim.common.stop_request import StopRequest
+from rby1_sim.config import core_command
 from rby1_sim.config import flags as run_flags
 from rby1_sim.config import profile as run_profile
 from rby1_sim.config import schema as profile_schema
@@ -119,7 +121,8 @@ def friction_model_check(control: control_json.EffectiveControl):
 
 
 def build_core_link(robot_model: str, state_ip: str, state_port: int, cmd_port: int, core_restart_ok: bool,
-                    control: control_json.EffectiveControl | None = None, cmd_bind: str | None = None):
+                    control: control_json.EffectiveControl | None = None, cmd_bind: str | None = None,
+                    on_phase: Callable[..., None] | None = None):
     """The torque-mode link (plant protocol v1, P3.01) of a plant that simulates ``robot_model``.
 
     With ``control`` (the torque plant, P3.02) HELLO carries its effective sha256, the plant claims engine
@@ -153,7 +156,7 @@ def build_core_link(robot_model: str, state_ip: str, state_port: int, cmd_port: 
     if cmd_bind is None:
         cmd_bind = "127.0.0.1" if core_is_local else "0.0.0.0"
     return CoreLink(identity, state_ip, state_port, cmd_port, cmd_recv_ip=cmd_bind,
-                    core_restart_ok=core_restart_ok, configure_friction=configure_friction)
+                    core_restart_ok=core_restart_ok, configure_friction=configure_friction, on_phase=on_phase)
 
 
 def load_torque_plant_control(robot_model: str,
@@ -273,6 +276,7 @@ class Simulation:
         physics_thread: PhysicsThreadOptions | None = None,
         udp_cmd_bind: str | None = None,
         core_dir: os.PathLike | str | None = None,
+        link_status: LinkStatusFile | None = None,
     ):
         """The entry point passes every setting from the resolved profile (rby1_sim.config). ``None`` keeps
         the earlier defaults for code that builds a Simulation itself: the legacy environment variable, parsed
@@ -287,6 +291,8 @@ class Simulation:
 
         ``udp_cmd_bind`` and ``core_dir`` serve a plant outside the engine image (P5.07): the command port's bind
         address, and a copy of Core's install that replaces the image's for the control JSON and the URDF.
+
+        ``link_status`` publishes the link's state to the other processes of an engine image (DEC-93).
         """
         if not use_udp:
             raise UsageError(STANDALONE_REMOVED)
@@ -329,7 +335,8 @@ class Simulation:
                         else load_torque_plant_control(self.robot_model, core_dir=core_dir))
         self.core_link = build_core_link(self.robot_model, udp_state_send_ip, udp_state_send_port,
                                          udp_cmd_recv_port, _profile_default(core_restart_ok, "link.core_restart_ok"),
-                                         control=self.control, cmd_bind=udp_cmd_bind)
+                                         control=self.control, cmd_bind=udp_cmd_bind,
+                                         **({"on_phase": link_status.publish} if link_status is not None else {}))
         # The task reads the image's URDF itself; another Core install hands its limits in (kwarg only then: tools
         # replace RBY1Task with classes that may not take it).
         task_extra = {}
@@ -781,6 +788,16 @@ def _run(argv: list[str] | None = None) -> None:
     control = load_torque_plant_control(profile.robot.legacy_key, config.control_overrides,
                                         **({"core_dir": run.core_dir} if run.core_dir is not None else {}))
     print(f"[Simulation] {describe_torque_plant_control(control, CONTROL_WORK_DIR)}")
+    link_status = core_command.link_status_file(
+        os.environ, control=control, work_dir=Path(CONTROL_WORK_DIR), reset_settle_s=profile.core.reset_settle_s,
+        reset_marker=host_plant_options(run).get("reset_marker_path", DEFAULT_RESET_MARKER),
+        headless=profile.engine.headless, state_host=run.state_ip,
+        endpoints={"link.state_port": profile.link.state_port, "link.cmd_port": profile.link.cmd_port,
+                   "core.grpc_address": str(profile.core.grpc_address)})
+    if is_supervised(os.environ) and not profile.engine.headless and not os.environ.get("DISPLAY"):
+        # Kit would fail minutes later, without naming the reason.
+        raise ConfigError("a window needs an X display, and DISPLAY is not set in the container: remove "
+                          "--no-headless, or start a session with a window through rby1-sim run")
     # As at 4bb8828: --sim-gripper on the command line without a loaded gripper, whatever --no-sim-gripper says.
     if run_flags.flag_given(args, "gripper.bridge") and not profile.gripper.enabled:
         print("[Simulation] --sim-gripper ignored because --no-gripper is set.")
@@ -831,6 +848,7 @@ def _run(argv: list[str] | None = None) -> None:
         control=control,
         **({"gripper_dir": profile.gripper.dir} if profile.gripper.dir is not None else {}),
         **({"physics_thread": physics_thread} if physics_thread is not None else {}),
+        **({"link_status": link_status} if link_status is not None else {}),
         **host_plant_options(run),
     )
     simulation.initial_reset()

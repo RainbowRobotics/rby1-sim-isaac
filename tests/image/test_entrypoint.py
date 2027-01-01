@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
 # SPDX-License-Identifier: Apache-2.0
-"""The image entry point keeps the plant's exit code and refuses legacy invocations (P3.06) [오프].
+"""The entry points of the engine images: the plant's exit code, legacy invocations (P3.06), the license and who
+starts Core (DEC-93, DEC-94) [오프].
 
 A fake Isaac Sim tree stands in for /isaac-sim: its python.sh ends with `$python_exe ... || error_exit` like
 NVIDIA's, and its Kit Python is a script that exits with the code it is asked for.
@@ -10,6 +11,7 @@ from __future__ import annotations
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -19,6 +21,9 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 ENTRYPOINT = REPO / "docker" / "isaac" / "entrypoint.sh"
+PLANT = REPO / "docker" / "isaac" / "isaac_plant.sh"
+MUJOCO_ENTRYPOINT = REPO / "docker" / "mujoco" / "entrypoint.sh"
+HEALTHCHECK = REPO / "docker" / "common" / "healthcheck.sh"
 SHIM = REPO / "docker" / "isaac" / "kit_python_status.sh"
 LEGACY = REPO / "docker" / "isaac" / "legacy_entrypoint.sh"
 
@@ -75,10 +80,6 @@ def isaac(tmp_path: Path) -> dict[str, str]:
     for path, text in ((root / "python.sh", FAKE_PYTHON_SH), (root / "kit/python/bin/python3", FAKE_KIT_PYTHON)):
         path.write_text(text)
         path.chmod(0o755)
-    # The entry point runs the shim from its image path; the test copy of the entry point points at the checkout.
-    entry = tmp_path / "entrypoint.sh"
-    entry.write_text(ENTRYPOINT.read_text().replace("/opt/rby1/sim/bin/kit_python_status.sh", str(SHIM)))
-    entry.chmod(0o755)
     env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "ISAAC_PATH": str(root),
@@ -86,7 +87,10 @@ def isaac(tmp_path: Path) -> dict[str, str]:
         "RBY1_LEGACY_APP_DIR": str(tmp_path / "no-legacy-mount"),
         "FAKE_ARGS_FILE": str(tmp_path / "args"),
         "RBY1_SIM_VERSION": "1.2.3",
-        "ENTRY": str(entry),
+        "ENTRY": str(ENTRYPOINT),
+        # As rby1-sim run starts it: the plant alone, after the consent.
+        "RBY1_SIM_CORE": "external",
+        "ACCEPT_EULA": "Y",
         "FAKE_PYTHON3": sys.executable,
         "FAKE_INT_PLANT": FAKE_INT_PLANT,
     }
@@ -162,3 +166,90 @@ def test_ctrl_c_reaches_the_plant_as_a_keyboard_interrupt(isaac: dict[str, str],
     process.send_signal(signal.SIGINT)
     assert process.wait(timeout=10) == 42  # the plant's own code after its KeyboardInterrupt
     assert marker.read_text() == "int"
+
+
+# --- who starts Core, and the license ------------------------------------------------------------------------------------
+
+
+def arguments(env: dict[str, str]) -> list[str]:
+    return Path(env["FAKE_ARGS_FILE"]).read_text().splitlines()
+
+
+def alone(env: dict[str, str], **extra: str) -> dict[str, str]:
+    """The environment of a plain docker run."""
+    return {**{key: value for key, value in env.items() if key != "RBY1_SIM_CORE"}, **extra}
+
+
+def test_plain_docker_run_starts_the_supervisor_with_the_plant_and_no_window(isaac: dict[str, str]) -> None:
+    result = run(alone(isaac), "--gripper", FAKE_EXIT="5")
+    assert result.returncode == 5
+    assert arguments(isaac) == ["-m", "rby1_sim.container.supervisor", "--", str(PLANT), "--udp", "--headless",
+                                "--gripper"]
+
+
+def test_a_display_in_the_container_opens_the_window(isaac: dict[str, str]) -> None:
+    run(alone(isaac, DISPLAY=":1"))
+    assert arguments(isaac)[-1] == "--udp"
+
+
+@pytest.mark.parametrize("value", [None, "", "yes", "y", "N"])
+@pytest.mark.parametrize("args", [(), ("renderer", "--headless"), ("--kit-args", "--help")])
+def test_without_the_consent_nothing_starts(isaac: dict[str, str], value: str | None, args: tuple[str, ...]) -> None:
+    for env in (isaac, alone(isaac)):
+        env = {key: text for key, text in env.items() if key != "ACCEPT_EULA"}
+        result = run(env if value is None else {**env, "ACCEPT_EULA": value}, *args)
+        assert result.returncode == 3
+        assert "-e ACCEPT_EULA=Y" in result.stderr and "https://www.nvidia.com/" in result.stderr
+        assert not Path(isaac["FAKE_ARGS_FILE"]).exists()
+
+
+@pytest.mark.parametrize("args", [("--help",), ("-h",), ("--profile", "/p.toml", "--print-config")])
+def test_what_starts_no_simulator_needs_no_consent(isaac: dict[str, str], args: tuple[str, ...]) -> None:
+    env = {key: text for key, text in alone(isaac).items() if key != "ACCEPT_EULA"}
+    assert run(env, *args).returncode == 0
+    assert arguments(isaac) == ["-m", "rby1_sim.isaac", *args]
+
+
+def test_a_renderer_container_never_starts_core(isaac: dict[str, str]) -> None:
+    run(alone(isaac), "renderer", "--headless")
+    assert arguments(isaac) == ["-m", "rby1_sim.isaac", "renderer", "--headless"]
+
+
+def test_an_unknown_core_choice_is_a_configuration_error(isaac: dict[str, str]) -> None:
+    result = run(isaac, RBY1_SIM_CORE="none")
+    assert result.returncode == 3 and "RBY1_SIM_CORE=none" in result.stderr
+
+
+@pytest.mark.parametrize(("core", "expected"), [
+    (None, ["python", "-m", "rby1_sim.container.supervisor", "--", "{python}", "-m", "rby1_sim.mujoco", "--gripper"]),
+    ("internal", ["python", "-m", "rby1_sim.container.supervisor", "--", "{python}", "-m", "rby1_sim.mujoco", "--gripper"]),
+    ("external", ["tini", "-g", "--", "{python}", "-m", "rby1_sim.mujoco", "--gripper"]),
+])
+def test_the_mujoco_entry_point(tmp_path: Path, core: str | None, expected: list[str]) -> None:
+    for name in ("python", "tini"):
+        (tmp_path / name).write_text(f"#!/bin/bash\nprintf '%s\\n' {name} \"$@\"\nexit 4\n")
+        (tmp_path / name).chmod(0o755)
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "RBY1_PLANT_PYTHON": str(tmp_path / "python"),
+           "RBY1_TINI": str(tmp_path / "tini"), **({} if core is None else {"RBY1_SIM_CORE": core})}
+    result = subprocess.run([str(MUJOCO_ENTRYPOINT), "--gripper"], env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 4
+    assert result.stdout.splitlines() == [part.format(python=tmp_path / "python") for part in expected]
+    refused = subprocess.run([str(MUJOCO_ENTRYPOINT)], env={**env, "RBY1_SIM_CORE": "x"}, capture_output=True, timeout=30)
+    assert refused.returncode == 3
+
+
+@pytest.mark.parametrize("phase", [None, "waiting", "closed", "linked"])
+def test_the_health_check_needs_the_link_and_the_sdk_port(tmp_path: Path, phase: str | None) -> None:
+    from rby1_sim.common.link_status import LinkPhase, LinkStatus, LinkStatusFile
+
+    path = tmp_path / "link.json"
+    if phase is not None:
+        LinkStatusFile(path, LinkStatus(LinkPhase.WAITING)).publish(LinkPhase(phase), 1, "")
+    script = tmp_path / "healthcheck.sh"
+    with socket.create_server(("127.0.0.1", 0)) as sdk:
+        for port, listening in ((sdk.getsockname()[1], True), (9, False)):
+            script.write_text(HEALTHCHECK.read_text().replace("/127.0.0.1/50051", f"/127.0.0.1/{port}"))
+            result = subprocess.run(["bash", str(script)], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                                                                "RBY1_LINK_STATUS_FILE": str(path)},
+                                    capture_output=True, timeout=30)
+            assert (result.returncode == 0) == (listening and phase == "linked")

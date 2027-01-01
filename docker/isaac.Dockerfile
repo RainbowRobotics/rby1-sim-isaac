@@ -104,8 +104,9 @@ COPY --chown=1234:1234 assets/grippers/rb_gripper/ /out/opt/rby1/sim/assets/grip
 #   legacy entry point, which says what replaced it.
 FROM tree-base AS skeleton
 COPY --chmod=0755 docker/isaac/legacy_entrypoint.sh /out/opt/rby1-sim-isaac/entrypoint.sh
-COPY --chmod=0755 docker/isaac/entrypoint.sh docker/isaac/kit_python_status.sh docker/isaac/kit_python.sh \
-    /out/opt/rby1/sim/bin/
+COPY --chmod=0755 docker/isaac/entrypoint.sh docker/isaac/isaac_plant.sh docker/isaac/kit_python_status.sh \
+    docker/isaac/kit_python.sh docker/common/healthcheck.sh /out/opt/rby1/sim/bin/
+COPY --chmod=0755 docker/common/rby1-reset.sh /out/usr/local/bin/rby1-reset
 COPY LICENSE NOTICE docker/isaac/NOTICE.md /out/opt/rby1/sim/licenses/
 RUN set -eu; \
     root=/out/isaac-sim; \
@@ -149,9 +150,17 @@ ENV ROBOT_MODEL_NAME=${ROBOT_MODEL_NAME} \
     RBY1_SKIP_CONTROL_TIMEOUT=1 \
     RBY1_SKIP_RT_LOOP_TIMEOUT=1 \
     OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1 \
+    RBY1_LINK_STATUS_FILE=/tmp/rby1-sim/link.json \
     LD_LIBRARY_PATH=/opt/rby1/core/app \
-    PYTHONPATH=/opt/rby1/sim/src:/opt/rby1/sim/site-packages
+    PYTHONPATH=/opt/rby1/sim/src:/opt/rby1/sim/site-packages \
+    PYTHONUNBUFFERED=1
 # No trailing ':' in LD_LIBRARY_PATH or PYTHONPATH: an empty entry is the working directory.
+
+# For docker ps and docker run -P only: 50051 is the SDK, 5007 the gripper bridge of --gripper.
+EXPOSE 50051/tcp 5007/udp
+# Instead of the base's check, which reads the log of an app this image does not run and so never succeeds. The first
+# start compiles GPU code for minutes (README "First start"); the first success ends the start period.
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=1500s CMD ["/opt/rby1/sim/bin/healthcheck.sh"]
 
 USER 1234:1234
 ENTRYPOINT ["/opt/rby1/sim/bin/entrypoint.sh"]

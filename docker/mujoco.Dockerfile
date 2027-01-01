@@ -34,7 +34,7 @@ FROM ${UBUNTU_BASE} AS base
 # - libx11-6, libudev1: app_main's libraries outside its directory (ldd), as in the Core image;
 # - libgl1, libglx-mesa0, libgl1-mesa-dri, libegl1 and the X libraries GLFW opens: the passive viewer through the
 #   host's X socket, rendered by Mesa on the CPU (no GPU runtime needed);
-# - tini: PID 1 that forwards TERM/INT to the plant and returns its exit code (DEC-08).
+# - tini: PID 1 of a container that runs the plant alone (docker/mujoco/entrypoint.sh).
 # - user rby1 (uid 1234, as in the Isaac Sim image): its home, where Mesa may keep a shader cache, is a system
 #   directory, so no path of the image looks like a person's home.
 RUN set -eu; \
@@ -74,6 +74,8 @@ FROM tree-base AS sim-tree
 COPY pyproject.toml README.md LICENSE NOTICE /work/
 COPY src/rby1_sim /work/src/rby1_sim
 COPY LICENSE NOTICE docker/mujoco/NOTICE.md /out/opt/rby1/sim/licenses/
+COPY --chmod=0755 docker/mujoco/entrypoint.sh docker/common/healthcheck.sh /out/opt/rby1/sim/bin/
+COPY --chmod=0755 docker/common/rby1-reset.sh /out/usr/local/bin/rby1-reset
 RUN set -eu; \
     target=/out/opt/rby1/sim/src; \
     /opt/rby1/sim/venv/bin/pip install --no-cache-dir --no-compile --disable-pip-version-check --no-deps \
@@ -95,6 +97,7 @@ ENV ROBOT_MODEL_NAME=${ROBOT_MODEL_NAME} \
     RBY1_SIM_VERSION=${SIM_VERSION} \
     RBY1_SKIP_CONTROL_TIMEOUT=1 \
     RBY1_SKIP_RT_LOOP_TIMEOUT=1 \
+    RBY1_LINK_STATUS_FILE=/tmp/rby1-sim/link.json \
     PYTHONPATH=/opt/rby1/sim/src \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -102,15 +105,16 @@ ENV ROBOT_MODEL_NAME=${ROBOT_MODEL_NAME} \
 # No trailing ':' in PYTHONPATH: an empty entry is the working directory.
 # No LD_LIBRARY_PATH for the whole image: Core's directory holds its own source-built libmujoco.so.3.2.0, which would
 # then replace the wheel's library in the plant's Python, and the plant would run a MuJoCo binary that no check of
-# DEC-11 looks at. app_main has no RUNPATH, so only Core's process gets the variable (`docker exec --env` below).
+# DEC-11 looks at. app_main has no RUNPATH, so only Core's process gets the variable (rby1_sim.container.supervisor,
+# or `docker exec --env` of rby1-sim run).
 
 USER 1234:1234
 WORKDIR /var/lib/rby1
-# The plant is the entry point; arguments go to `python -m rby1_sim.mujoco` (docs/mujoco.md). Core runs in the
-# same container:
-#   docker exec --env LD_LIBRARY_PATH=/opt/rby1/core/app <container> \
-#       /opt/rby1/core/app/app_main isaac --headless --plant-protocol torque
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/opt/rby1/sim/venv/bin/python", "-m", "rby1_sim.mujoco"]
+# For docker ps and docker run -P only: 50051 is the SDK, 5007 the gripper bridge of --gripper.
+EXPOSE 50051/tcp 5007/udp
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=60s CMD ["/opt/rby1/sim/bin/healthcheck.sh"]
+# The plant and Core (docs/docker.md); arguments go to the plant, `python -m rby1_sim.mujoco` (docs/mujoco.md).
+ENTRYPOINT ["/opt/rby1/sim/bin/entrypoint.sh"]
 CMD []
 
 # Last, so new values only rewrite the image config. docs/image.md "Labels"; the Core labels repeat the Core

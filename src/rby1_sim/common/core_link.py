@@ -57,6 +57,7 @@ from dataclasses import dataclass, field, fields
 import numpy as np
 
 from rby1_sim.common.errors import MismatchError, PeerLostError
+from rby1_sim.common.link_status import LinkPhase
 from rby1_sim.common.rt_protocol import MAX_DOF, PacketCheck, TorqueCommandParser, TorqueStatePacketEncoder
 from rby1_sim.common.udp_link import DEFAULT_COMMAND_PORT, DEFAULT_STATE_PORT, WAITING_FOR_CORE_MARKER
 from rby1_sim.vendor.plant_protocol import plant_protocol as pp
@@ -200,6 +201,9 @@ class CoreLink:
     engine, or raises :class:`MismatchError` (exit 4) when the plant cannot (spec 5.3). Without it, the plant
     is taken to apply engine friction exactly when ``identity.engine_friction`` is set and to have none
     otherwise, so only an ``engine`` ACK to a plant without engine friction is refused.
+
+    ``on_phase`` (Observer) is told when a link begins, stands and is closed: phase, epoch, Core version. An error
+    it raises ends the plant.
     """
 
     def __init__(
@@ -214,6 +218,7 @@ class CoreLink:
         timeouts: CoreLinkTimeouts | None = None,
         configure_friction: Callable[[pp.FrictionModel], None] | None = None,
         plant_instance_id: int | None = None,
+        on_phase: Callable[[LinkPhase, int, str], None] | None = None,
     ) -> None:
         """Open both sockets and bind the command port (``cmd_recv_port=0``: an ephemeral one).
 
@@ -227,6 +232,7 @@ class CoreLink:
         self._timeouts = CoreLinkTimeouts() if timeouts is None else timeouts
         self._core_restart_ok = core_restart_ok
         self._configure_friction = configure_friction
+        self._on_phase = on_phase
         # Random and non-zero (spec 5.2, S0.02 proposal 11): tells a plant restart from a reset in Core's log.
         self.plant_instance_id = plant_instance_id or (int.from_bytes(os.urandom(8), "little") | 1)
 
@@ -274,6 +280,7 @@ class CoreLink:
             raise
         self._recv_sock.setblocking(False)
         self._running = True
+        self._closed = False
         print(f"{_LOG} plant protocol v1 (torque): HELLO/state -> {state_send_ip}:{state_send_port}, "
               f"commands <- {cmd_recv_ip}:{self.command_recv_address[1]}")
 
@@ -347,6 +354,7 @@ class CoreLink:
         else:
             print(f"{WAITING_FOR_CORE_MARKER}: HELLO sent (plant protocol v1, epoch {self._epoch}), "
                   "no physics step until Core acknowledges it", flush=True)
+        self._announce(LinkPhase.WAITING)
         next_hello = start
         while True:
             self._require_open()
@@ -429,6 +437,7 @@ class CoreLink:
         print(f"{_LOG} linked with rby1 core {version or '?'} (epoch {self._epoch}, friction "
               f"{friction.name.lower()}, servo model {ack.servo_model}, protection "
               f"{'on' if ack.protection_enabled else 'off'})", flush=True)
+        self._announce(LinkPhase.LINKED, version)
         self._link_info = info
         self._last_core_instance_id = ack.core_instance_id
         self._ever_linked = True
@@ -747,7 +756,14 @@ class CoreLink:
         return f"CoreLink dropped datagrams: {', '.join(parts)} ({c.state_resends} state resend(s), " \
                f"{c.relinks} relink(s){resets})"
 
+    def _announce(self, phase: LinkPhase, core_version: str = "") -> None:
+        if self._on_phase is not None:
+            self._on_phase(phase, self._epoch, core_version)
+
     def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            self._announce(LinkPhase.CLOSED)
         self._running = False
         self._send_sock.close()
         self._recv_sock.close()

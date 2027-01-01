@@ -2,23 +2,25 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Rainbow Robotics
 # SPDX-License-Identifier: Apache-2.0
 #
-# Entry point of the Isaac Sim engine image (P3.06): runs the rby1_sim package built into the image
-# (`python -m rby1_sim.isaac`, the plant) under Isaac Sim's python.sh and exits with the plant's own code (DEC-08).
-#
-# python.sh ends with `$python_exe ... || error_exit`, which turns every failure into exit 1. It runs $PYTHONEXE
-# instead of Kit's Python when that is set, so the plant runs under kit_python_status.sh, which writes its status
-# to a file this script reads after python.sh has returned. That keeps NVIDIA's environment setup in python.sh (no
-# copy of it here) and the plant's code: 3 configuration, 4 mismatch, 5 Core lost, 70 internal.
+# Entry point of the Isaac Sim engine image: a whole simulator, the Isaac Sim plant and rby1 Core (DEC-93), with
+#     docker run --gpus all -e ACCEPT_EULA=Y -p 127.0.0.1:50051:50051 IMAGE [plant arguments]
+# docs/docker.md describes it. Two callers want the plant alone:
+# - RBY1_SIM_CORE=external: `rby1-sim run` starts Core itself with docker exec;
+# - `renderer` as the first argument: the second container of a session with a separate renderer.
 #
 # An old checkout that mounts its src/ at the legacy path cannot run here: the image runs its own package, and the
 # mounted sources would be silently ignored. That combination exits 4 with what to use instead (DEC-08).
 set -u
 
-readonly ISAAC_PYTHON_SH="${ISAAC_PATH:-/isaac-sim}/python.sh"
-readonly STATUS_SHIM=/opt/rby1/sim/bin/kit_python_status.sh
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly BIN_DIR
+readonly PLANT="${BIN_DIR}/isaac_plant.sh"
+# Kit's Python without python.sh: the supervisor needs the standard library only, and no Isaac Sim environment.
+readonly PYTHON="${ISAAC_PATH:-/isaac-sim}/kit/python/bin/python3"
 # Internal override for the entry point tests, which have no image file system.
 readonly LEGACY_APP_DIR="${RBY1_LEGACY_APP_DIR:-/opt/rby1-sim-isaac/app}"
-readonly EXIT_MISMATCH=4 EXIT_INTERNAL=70
+readonly LICENSE_URL="https://www.nvidia.com/en-us/agreements/enterprise-software/isaac-sim-additional-software-and-materials-license/"
+readonly EXIT_CONFIG=3 EXIT_MISMATCH=4
 
 if [[ -e "${LEGACY_APP_DIR}" ]]; then
     {
@@ -31,49 +33,46 @@ if [[ -e "${LEGACY_APP_DIR}" ]]; then
     exit "${EXIT_MISMATCH}"
 fi
 
-status_file="$(mktemp "${TMPDIR:-/tmp}/rby1-sim-status.XXXXXX")" || {
-    echo "[entrypoint] ERROR: cannot create a status file in ${TMPDIR:-/tmp}" >&2
-    exit "${EXIT_INTERNAL}"
-}
-trap 'rm -f -- "${status_file}"' EXIT
-
-# PID 1 gets no default signal handling, so TERM (docker stop) and INT (Ctrl-C) are forwarded. The plant runs in
-# its own process group (setsid) and the signal goes to the whole group, so it reaches the plant whatever python.sh
-# does with it. python.sh dies of it; the status shim outlives it (it ignores the signal until the plant has
-# exited) and records the plant's code, which this script waits for. docker stop's own timeout still bounds the
-# wait.
-child=""
-signalled=0
-# shellcheck disable=SC2329  # run by the INT and TERM traps
-forward() {
-    signalled=1
-    [[ -z "${child}" ]] || kill "-$1" -- "-${child}" 2>/dev/null
-}
-trap 'forward TERM' TERM
-trap 'forward INT' INT
-
-# python.sh splits $PYTHONEXE into words: the interpreter (bash) and the shim.
-# A non-interactive bash starts its background jobs with INT and QUIT ignored, and an ignored signal stays ignored
-# through every exec down to the plant (bash cannot trap it, Python then installs no KeyboardInterrupt), so the
-# forwarded INT would do nothing: --default-signal (coreutils >= 8.31) gives the plant the default handling back.
-setsid env --default-signal=INT,QUIT PYTHONEXE="/bin/bash ${STATUS_SHIM}" RBY1_ENTRY_STATUS_FILE="${status_file}" \
-    "${ISAAC_PYTHON_SH}" -m rby1_sim.isaac "$@" &
-child=$!
-# wait returns early (status > 128) when a trapped signal arrives; wait again until python.sh has exited.
-while :; do
-    wait "${child}"
-    status=$?
-    kill -0 "${child}" 2>/dev/null || break
+# Help and --print-config start no Isaac Sim. With --kit-args, whose value may look like any flag, nothing is assumed.
+only_prints=0
+for argument in "$@"; do
+    case "${argument}" in
+        -h | --help | --print-config) only_prints=1 ;;
+        --kit-args | --kit-args=*) only_prints=0; break ;;
+    esac
 done
-# After a forwarded signal python.sh is gone at once; the plant and the shim finish in their own time.
-if ((signalled)); then
-    while kill -0 -- "-${child}" 2>/dev/null; do
-        sleep 0.1
-    done
+if ((only_prints)); then
+    exec "${PLANT}" "$@"
 fi
 
-recorded="$(head -n 1 -- "${status_file}" 2>/dev/null)"
-if [[ "${recorded}" =~ ^[0-9]+$ ]]; then
-    status=${recorded}
+# DEC-94: the value the user types on the docker command line is the consent. Nothing in this repository sets it for
+# them, apart from rby1-sim run, which has asked before.
+if [[ "${ACCEPT_EULA:-}" != Y ]]; then
+    {
+        echo "[entrypoint] ERROR: Isaac Sim starts only after you accept the NVIDIA Isaac Sim Additional Software and"
+        echo "[entrypoint]   Materials License: ${LICENSE_URL}"
+        echo "[entrypoint]   If you accept it, add to docker run: -e ACCEPT_EULA=Y"
+    } >&2
+    exit "${EXIT_CONFIG}"
 fi
-exit "${status}"
+
+if [[ "${1:-}" == renderer ]]; then
+    exec "${PLANT}" "$@"
+fi
+case "${RBY1_SIM_CORE:-internal}" in
+    external)
+        exec "${PLANT}" "$@"
+        ;;
+    internal) ;;
+    *)
+        echo "[entrypoint] ERROR: RBY1_SIM_CORE=${RBY1_SIM_CORE}: internal (default, this image's rby1 core) or external" >&2
+        exit "${EXIT_CONFIG}"
+        ;;
+esac
+
+# First, so that the same flag from the user (or its opposite) comes later and wins.
+defaults=(--udp)
+if [[ -z "${DISPLAY:-}" ]]; then
+    defaults+=(--headless)
+fi
+exec "${PYTHON}" -m rby1_sim.container.supervisor -- "${PLANT}" "${defaults[@]}" "$@"

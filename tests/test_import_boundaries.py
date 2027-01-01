@@ -74,6 +74,9 @@ ALLOWED_DEPENDENCIES: dict[str, frozenset[str]] = {
     # core: the world reset's Core half (P3.10 for MuJoCo), the Isaac plant's own.
     "mujoco": _BASE | {"config", "models", "release", "devices", "core"},
     "isaac": _BASE | {"config", "models", "release", "devices", "core"},
+    # Inside an engine image started with docker run (DEC-93): the supervisor and rby1-reset. isaac only for
+    # session_power, which loads without Isaac Sim.
+    "container": _BASE | {"config", "models", "isaac"},
     # The pip path (P5.07): a host launcher like cli, plus the Isaac plant's link and control loading for its
     # engine-less link probe (rby1_sim.isaac.app imports no simulator module when it loads).
     "isaac_pip": _BASE | {"cli", "config", "models", "isaac"},

@@ -10,9 +10,22 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from rby1_sim.common.errors import ConfigError
+from rby1_sim.common.link_status import (
+    STATUS_FILE_VARIABLE,
+    LinkPhase,
+    LinkStatus,
+    LinkStatusFile,
+    is_supervised,
+    status_file_from_environ,
+)
 from rby1_sim.config import schema
+
+if TYPE_CHECKING:
+    from rby1_sim.models.control import EffectiveControl
 
 # The ports of Core inside an engine image's container: its defaults (Core's app_options.h). Nothing starts it there
 # with others, so the plant must use these.
@@ -72,3 +85,21 @@ def require_container_endpoints(settings: Mapping[str, object], state_host: str)
         raise ConfigError("the image starts rby1 core beside the simulator, in one container: remove "
                           + "; ".join(wrong) + ". To publish the SDK elsewhere, change docker run -p; to use a core "
                           "of your own, set RBY1_SIM_CORE=external")
+
+
+def link_status_file(environ: Mapping[str, str], *, control: EffectiveControl, work_dir: Path, reset_settle_s: float,
+                     reset_marker: Path, headless: bool, endpoints: Mapping[str, object],
+                     state_host: str) -> LinkStatusFile | None:
+    """The status file of a plant in an engine image, with the arguments its Core needs; None anywhere else.
+
+    Under the image's supervisor it first refuses settings that would leave the plant waiting for a Core that runs
+    beside it. ``control`` names Core's control JSON also without overrides, so that both read the same file.
+    """
+    if is_supervised(environ):
+        require_container_endpoints(endpoints, state_host)
+    if STATUS_FILE_VARIABLE not in environ:
+        return None
+    _, document = control.core_arguments(work_dir)
+    return status_file_from_environ(environ, LinkStatus(
+        LinkPhase.WAITING, core_args=tuple(core_arguments(reset_settle_s=reset_settle_s, control_json=document)),
+        reset_marker=str(reset_marker), headless=headless))

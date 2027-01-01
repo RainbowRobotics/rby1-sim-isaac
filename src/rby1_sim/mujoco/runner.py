@@ -56,7 +56,9 @@ from rby1_sim.common.constants import (
 )
 from rby1_sim.common.core_link import CoreLink, CoreLinkTimeouts
 from rby1_sim.common.errors import ConfigError, ExitCode, exit_on_sim_error
+from rby1_sim.common.link_status import LinkStatusFile
 from rby1_sim.common.reset_marker import DEFAULT_RESET_MARKER
+from rby1_sim.config import core_command
 from rby1_sim.config import schema as profile_schema
 from rby1_sim.models import control as control_json
 from rby1_sim.models import registry
@@ -510,7 +512,7 @@ def main(argv: list[str] | None = None) -> None:
     raise SystemExit(int(code))
 
 
-def _open_link(args: argparse.Namespace, identity, control) -> CoreLink:
+def _open_link(args: argparse.Namespace, identity, control, link_status: LinkStatusFile | None) -> CoreLink:
     """The link with the command port bound; a port in use or a bad address is a configuration error (exit 3)."""
     cmd_bind = _command_bind_address(args.state_host, args.cmd_bind)
     try:
@@ -521,7 +523,8 @@ def _open_link(args: argparse.Namespace, identity, control) -> CoreLink:
     try:
         return CoreLink(identity, args.state_host, args.state_port, args.cmd_port, cmd_recv_ip=cmd_bind,
                         core_restart_ok=args.core_restart_ok, timeouts=CoreLinkTimeouts(),
-                        configure_friction=torque_plant.friction_model_check(control))
+                        configure_friction=torque_plant.friction_model_check(control),
+                        on_phase=None if link_status is None else link_status.publish)
     except OSError as error:
         raise ConfigError(f"cannot bind the command port {cmd_bind}:{args.cmd_port} (--cmd-bind, --cmd-port): "
                           f"{error}. Another plant may hold it; pick a free port and start Core with the same one") \
@@ -579,6 +582,12 @@ def _run(argv: list[str] | None) -> ExitCode:
               f"{' '.join(control.core_arguments(args.control_work_dir))}, or HELLO and ACK digests differ",
               flush=True)
 
+    link_status = core_command.link_status_file(
+        os.environ, control=control, work_dir=args.control_work_dir, reset_settle_s=args.core_reset_settle_s,
+        reset_marker=args.reset_marker, headless=not args.viewer, state_host=args.state_host,
+        endpoints={"link.state_port": args.state_port, "link.cmd_port": args.cmd_port,
+                   "core.grpc_address": args.core_grpc_address})
+
     with ExitStack() as resources:
         # Device observers after each step, and their FAULT-hold variants (the hold has no step to wait for).
         observers: list[Callable[[MujocoTorquePlant], None]] = []
@@ -605,7 +614,7 @@ def _run(argv: list[str] | None) -> ExitCode:
             print(f"{_LOG} RB gripper driven"
                   + (f", bridge on UDP {args.gripper_cmd_bind}:{args.gripper_cmd_port}" if args.gripper_bridge
                      else ", no bridge (the fingers hold)"), flush=True)
-        link = _open_link(args, torque_plant.plant_identity(model, control, PLANT_KIND), control)
+        link = _open_link(args, torque_plant.plant_identity(model, control, PLANT_KIND), control, link_status)
         resources.callback(_close_link, link)
         marker = MujocoResetMarker(args.reset_marker)
         marker.prepare()

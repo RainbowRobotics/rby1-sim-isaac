@@ -7,7 +7,8 @@ session's network namespace and reaches only the session's own Core at 127.0.0.1
 or of another session. Sending the source instead of importing it from the image keeps a reset working with any
 engine image that carries rby1_sdk; that is also why it imports nothing but the standard library (and rby1_sdk,
 when it runs). It sits in the ``isaac`` area, the one that may use rby1_sdk (tests/test_import_boundaries.py): the
-host command reads it as text and never imports it.
+host command reads it as text and never imports it. ``rby1-reset`` (rby1_sim.container.reset), which runs in the image,
+imports it.
 
 By the time it runs, the plant has reset Core (cancel, disable the control manager, power off; P1.08) and the world
 (epoch + 1). It powers the robot on again, which clears the simulated boards' protection latches as a power cycle
@@ -121,6 +122,15 @@ def _wait_until(condition: Callable[[], bool], clock: Callable[[], float], sleep
         sleep(POLL_S)
 
 
+def finish_session_reset(model: str, version: str, power_on: bool = True) -> dict:
+    """:func:`finish_reset` with the image's own rby1_sdk."""
+    try:
+        from rby1_sdk import create_robot
+    except ImportError as error:
+        return {"error": f"rby1_sdk is not importable in the session image: {error}", "fault": True}
+    return finish_reset(create_robot(CORE_ADDRESS, model), model=model, version=version, power_on=power_on)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Power the session's Core on after a reset and report it")
     parser.add_argument("--model", required=True, help="Robot model of the session: a, m")
@@ -128,13 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-power-on", dest="power_on", action="store_false",
                         help="Leave the robot powered off; only report")
     args = parser.parse_args(argv)
-    try:
-        from rby1_sdk import create_robot
-    except ImportError as error:
-        result = {"error": f"rby1_sdk is not importable in the session image: {error}", "fault": True}
-    else:
-        result = finish_reset(create_robot(CORE_ADDRESS, args.model), model=args.model, version=args.version,
-                              power_on=args.power_on)
+    result = finish_session_reset(args.model, args.version, args.power_on)
     print(RESULT_PREFIX + json.dumps(result, sort_keys=True), flush=True)
     return 0
 

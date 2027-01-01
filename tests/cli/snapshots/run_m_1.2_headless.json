@@ -102,6 +102,8 @@
         "OMNI_TELEMETRY_DISABLE_ANONYMOUS_DATA=1",
         "--env",
         "PYTHONUNBUFFERED=1",
+        "--env",
+        "RBY1_SIM_CORE=external",
         "--mount",
         "type=volume,source=rby1-sim-default-cache,target=/isaac-sim/.cache",
         "--mount",
