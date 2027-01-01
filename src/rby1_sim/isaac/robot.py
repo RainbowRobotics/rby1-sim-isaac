@@ -36,12 +36,13 @@ MECANUM_ROLLER_TARGET_VELOCITY = 0.0
 # sideways. 3e-4 is a compromise found by simulation (DEC-96).
 MECANUM_ROLLER_ARMATURE = 0.0003
 
-# Model-A only: extra base collision geometry that needs a frictionless material.
+# Model-A only: the rear casters, cylinders fixed to the base that can neither roll nor swivel. Without friction they
+# follow the drive wheels; with friction they hold the base against a turn in place (DEC-97).
 MODEL_A_EXTRA_GEOMETRY_PRIM_PATH_EXPR = "/World/RBY1/base/collisions/mesh_.*/cylinder"
 MODEL_A_EXTRA_GEOMETRY_MATERIAL_CONFIG = {
     "prim_path": "/World/Physics_Materials/model_a_extra_geometry_material",
-    "dynamic_friction": 0.3,
-    "static_friction": 0.3,
+    "dynamic_friction": 0.0,
+    "static_friction": 0.0,
     "restitution": 0.0,
 }
 

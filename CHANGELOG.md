@@ -134,6 +134,10 @@ Behaviour changes (DEC-64):
   | Largest `torso_0` torque, turning / sideways | 337 / 332 N·m | 127 / 194 N·m |
 
   The base still falls short when it drives sideways, and turns by about 0.05 rad meanwhile.
+- **Model A turns in place in Isaac Sim** (DEC-97): at 0.5 rad/s for 5 s the base turns by 92 % of the commanded angle;
+  it used to turn by 16 %, because its casters, which can neither roll nor swivel, dragged over the ground. They have no
+  friction now. Driving straight stays within 0.2 % of the command. Recordings of a turning Model A made before no
+  longer match.
 - **In Isaac Sim the robots collide with the shapes they show** (DEC-95). New colliders: the base of Model A (a box
   from 42 to 172 mm above the ground), `link_head_1`, `link_*_arm_6` and the built-in gripper of Model M v1.3 with its
   fingers. New shapes, closer to the meshes: `link_torso_4`, `link_torso_5` and `link_*_arm_1` to `link_*_arm_5`. The
