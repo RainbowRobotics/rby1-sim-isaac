@@ -734,7 +734,8 @@ isaac_stubs.install()
 import isaacsim
 from rby1_sim.isaac import app
 
-class Reached(Exception):
+# A BaseException: a stop of this test, not an error of the start, which the app would turn into exit 70.
+class Reached(BaseException):
     pass
 
 def fake_simulation_app(config):
