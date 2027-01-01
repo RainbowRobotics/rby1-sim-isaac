@@ -462,6 +462,7 @@ plant protocol needs its own replay runner before it can use these gates.
   through Core protection (P2/P3) must expect this peak, or G5 must slow down
   first. Most of it came from the rollers: their collision spheres did not touch
   one circle, so the base moved up and down by 2.3 mm, and their joints carried
-  too much added inertia. Since DEC-95 and DEC-96 the peak is about 200 N·m on
-  Model M v1.3; what remains is not explained. The recordings here are older and
+  too much added inertia and could not turn fast enough. Since DEC-95, DEC-96
+  and DEC-98 the peak is about 200 N·m on Model M v1.3, in the turn; what
+  remains is not explained. The recordings here are older and
   keep the high peak.

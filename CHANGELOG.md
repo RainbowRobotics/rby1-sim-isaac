@@ -122,18 +122,20 @@ Behaviour changes (DEC-64):
   and sphere positions. A bitwise replay of a Model M recording made with the old rollers
   ([tests/golden/udp/TOLERANCES.md](tests/golden/udp/TOLERANCES.md)) no longer matches: run it with the assets and the
   simulator the recording was made with.
-- **Model M drives closer to its command in Isaac Sim** (DEC-95, DEC-96): besides the new spheres, each roller joint
-  has less added inertia (3e-4 instead of 5e-3 kg·m²). Simulated on Model M v1.3, at 0.2 m/s and 0.5 rad/s for 5 s:
+- **Model M drives closer to its command in Isaac Sim** (DEC-95, DEC-96, DEC-98): besides the new spheres, the roller
+  joints may turn at 20000 instead of 1000 deg/s, and each has less added inertia (3e-4 instead of 5e-3 kg·m²). The
+  former speed limit kept the base from moving sideways faster than about 0.18 m/s. Simulated on Model M v1.3, at
+  0.2 m/s and 0.5 rad/s for 5 s:
 
   | | before | now |
   |---|---:|---:|
   | Height variation of the base while driving forward | 2.3 mm | 0.16 mm |
   | Distance, forward | -1.0 % | -0.2 % |
   | Angle, turning in place | -2.0 % | -1.3 % |
-  | Distance, sideways | -20 % | -12 % |
-  | Largest `torso_0` torque, turning / sideways | 337 / 332 N·m | 127 / 194 N·m |
+  | Distance, sideways | -20 % | -4 % |
+  | Largest `torso_0` torque, turning / sideways | 337 / 332 N·m | 128 / 105 N·m |
 
-  The base still falls short when it drives sideways, and turns by about 0.05 rad meanwhile.
+  At 0.4 m/s sideways the base now covers 93 % of the commanded distance.
 - **Model A turns in place in Isaac Sim** (DEC-97): at 0.5 rad/s for 5 s the base turns by 92 % of the commanded angle;
   it used to turn by 16 %, because its casters, which can neither roll nor swivel, dragged over the ground. They have no
   friction now. Driving straight stays within 0.2 % of the command. Recordings of a turning Model A made before no

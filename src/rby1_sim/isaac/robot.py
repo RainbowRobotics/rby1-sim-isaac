@@ -31,9 +31,12 @@ MECANUM_ROLLER_REVOLUTE_JOINT_PATH_EXPR = "/World/RBY1/wheel_.*_link/Roller_.*/R
 MECANUM_ROLLER_DRIVE_STIFFNESS = 0.0
 MECANUM_ROLLER_DRIVE_DAMPING = 0.0005
 MECANUM_ROLLER_TARGET_VELOCITY = 0.0
+# Joint speed limit of the rollers [deg/s]. A base that moves sideways at v spins them at sqrt(2) v / 14.7 mm, so 1000
+# deg/s, the former limit, stopped the base at 0.18 m/s; this one is out of reach of the wheels (DEC-98).
+MECANUM_ROLLER_MAX_VELOCITY_DEG = 20000.0
 # Inertia added to each roller joint for the solver [kg m^2]; a roller's own is about 2e-5. The ground spins up every
-# roller that takes over the wheel's load, so a large value makes the wheels slip and the base turn while it drives
-# sideways. 3e-4 is a compromise found by simulation (DEC-96).
+# roller that takes over the wheel's load, so a large value makes the wheels slip and the base turn in fast sideways
+# driving. 3e-4 is a compromise found by simulation (DEC-96).
 MECANUM_ROLLER_ARMATURE = 0.0003
 
 # Model-A only: the rear casters, cylinders fixed to the base that can neither roll nor swivel. Without friction they
@@ -271,7 +274,7 @@ class RBY1Robot(SingleArticulation):
         drive.CreateDampingAttr().Set(MECANUM_ROLLER_DRIVE_DAMPING)
         drive.CreateTargetVelocityAttr(MECANUM_ROLLER_TARGET_VELOCITY)
 
-        joint_api.CreateMaxJointVelocityAttr().Set(1000.0)
+        joint_api.CreateMaxJointVelocityAttr().Set(MECANUM_ROLLER_MAX_VELOCITY_DEG)
         joint_api.CreateJointFrictionAttr().Set(0.0)
         joint_api.CreateArmatureAttr().Set(MECANUM_ROLLER_ARMATURE)
 
